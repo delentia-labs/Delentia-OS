@@ -358,9 +358,31 @@ def test_p6_only_the_known_choke_points_call_a_tool():
                     owner = parents[owner]
                 sites.setdefault(module, []).append(getattr(owner, "name", "?"))
     assert {m: sorted(v) for m, v in sites.items()} == {
-        "autonomous_loop.py": ["invoke", "run"],          # the single-call path (after pre_dispatch_gate) and the DAG batch path (every call gated first)
+        "autonomous_loop.py": ["_dispatch_tool"],          # RCT-7 R-2: the single-call path and the DAG batch path both go through this one method; who may call it is pinned below
         "governed_autonomous_loop.py": ["_execute_approved", "_warm_lookup"],   # warm recall replays read-only evidence; _execute_approved runs ONE approved action (Round 101: resume and a confirmed plan both reach it, only after claim_for_execution)
     }
+
+
+def test_p6_the_dispatch_method_is_reached_only_from_the_two_gated_paths():
+    """RCT-7 R-2 moved the tool-server call of `run` (after pre_dispatch_gate) and of the batch's `invoke` (every call gated first) into `_dispatch_tool`, so the governed loop can answer its own
+    plan tool there. Its callers are pinned: in the base loop only `run` and `invoke`; in the governed loop only its own override (which calls the base method)."""
+    import ast
+    from pathlib import Path
+    root = Path(approvals.__file__).resolve().parent
+    callers = {}
+    for module in ("governed_autonomous_loop.py", "autonomous_loop.py"):
+        tree = ast.parse((root / module).read_text(encoding="utf-8"))
+        parents = {}
+        for node in ast.walk(tree):
+            for child in ast.iter_child_nodes(node):
+                parents[child] = node
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "_dispatch_tool":
+                owner = node
+                while owner in parents and not isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    owner = parents[owner]
+                callers.setdefault(module, set()).add(getattr(owner, "name", "?"))
+    assert callers == {"autonomous_loop.py": {"run", "invoke"}, "governed_autonomous_loop.py": {"_dispatch_tool"}}, callers
 
 
 def test_p6_the_approved_action_runner_is_reached_only_from_resume_and_the_plan_runner():

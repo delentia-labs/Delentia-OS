@@ -48,6 +48,19 @@ def enabled() -> bool:
     return (os.environ.get(ENV) or "").strip().lower() in ("1", "on", "true", "yes")
 
 
+async def tool_definition() -> Dict[str, Any]:
+    """The plan tool's definition as the model sees it: the real one from the runtime's tool server (its description and argument names)."""
+    try:
+        from rct_control_plane.mcp_server import mcp
+        for t in await mcp.list_tools():
+            if t.name == TOOL:
+                return {"name": t.name, "description": t.description, "input_schema": getattr(t, "inputSchema", None) or getattr(t, "input_schema", None) or {}}
+    except Exception:                         # noqa: BLE001 - the fallback below says the same in fewer words
+        pass
+    return {"name": TOOL, "description": "Record a finding in the working plan. kind: found|fixed|verified|dropped; item: the finding or its id (F1); evidence: a word-for-word quote from a tool result of this episode; why: for dropped.",
+            "input_schema": {"type": "object", "properties": {k: {"type": "string"} for k in ("kind", "item", "evidence", "why")}, "required": ["kind", "item"]}}
+
+
 _COMPILER: Any = None
 
 

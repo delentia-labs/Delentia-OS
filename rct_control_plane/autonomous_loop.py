@@ -948,8 +948,7 @@ class AutonomousLoop:
                 continue
 
             try:
-                raw_result = await self._mcp.call_tool(tool_name, tool_args)
-                tool_result = json.loads(raw_result.content[0].text)
+                tool_result = await self._dispatch_tool(tool_name, tool_args)
             except Exception as e:
                 tool_result = {"error": str(e)}
 
@@ -975,6 +974,11 @@ class AutonomousLoop:
         if on_episode_end is not None:
             await _maybe_await(on_episode_end(result))
         return result
+
+    async def _dispatch_tool(self, tool_name: str, tool_args: Dict[str, Any]) -> Any:
+        """The one place a gated call reaches the tool server (single calls and batches). RCT-7 R-2: the governed loop answers its own plan tool here instead."""
+        raw = await self._mcp.call_tool(tool_name, tool_args)
+        return json.loads(raw.content[0].text)
 
     def _finish_check(self, goal: str, decision: Dict[str, Any], history: list, steps_left: bool) -> Optional[str]:
         """RCT-7 R-2: None = accept the finish. A string is put to the model as one more step instead (the governed loop's working plan asks at most once). The base loop never asks."""
@@ -1045,8 +1049,7 @@ class AutonomousLoop:
 
         async def invoke(name: str, args: Dict[str, Any]) -> Any:
             try:
-                raw = await self._mcp.call_tool(name, args)
-                return json.loads(raw.content[0].text)
+                return await self._dispatch_tool(name, args)
             except Exception as exc:  # noqa: BLE001 - reported to the model like a single failing call
                 return {"error": str(exc)}
 

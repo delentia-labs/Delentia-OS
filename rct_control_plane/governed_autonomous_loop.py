@@ -1179,6 +1179,9 @@ class GovernedAutonomousLoop(AutonomousLoop):
         from rct_control_plane import law_pack
         if not law_pack.has_packs():
             tools = [t for t in tools if t["name"] != "delentia_law_lookup"]     # Round 90: no pack imported, no tool in the prompt (a tool costs ~170 tokens on every model call)
+        from rct_control_plane import working_plan
+        if working_plan.enabled() and not any(t["name"] == working_plan.TOOL for t in tools):
+            tools = [*tools, await working_plan.tool_definition()]            # RCT-7 R-2: the plan tool belongs to the loop, so a tool server (or a test world) that does not list it still gets it
         return tools
 
     def _retrieve_skills_counted(self, goal: str) -> List[Any]:
@@ -1616,6 +1619,11 @@ class GovernedAutonomousLoop(AutonomousLoop):
         if out.get("recorded"):
             self._save_working_plan()
         return out
+
+    async def _dispatch_tool(self, tool_name: str, tool_args: Dict[str, Any]) -> Any:
+        if tool_name == "delentia_plan_note":
+            return self._plan_note_result(tool_args)       # RCT-7 R-2: the loop owns the plan; the call never reaches the tool server (a recorded or outside world is not touched)
+        return await super()._dispatch_tool(tool_name, tool_args)
 
     def _persist_step(self, step: LoopStep) -> None:
         super()._persist_step(step)
@@ -3382,8 +3390,6 @@ class GovernedAutonomousLoop(AutonomousLoop):
         self, goal: str, tool_name: str, tool_args: Dict[str, Any], tool_result: Any,
     ) -> Any:
         """Result hash of what the tool actually returned (before compression)."""
-        if tool_name == "delentia_plan_note":
-            tool_result = self._plan_note_result(tool_args)      # RCT-7 R-2: the tool changes only the plan; the MCP function itself records nothing
         self._episode_evidence.append({"tool": tool_name, "args": tool_args, "sha256": _sha(tool_result)})
         # Amendment 15: a repeat counts only while the result is the same. A call that returns something new (the tests run again after an edit) is the first of a new run, not a loop.
         fingerprint, result_hash = str(_sha({"tool": tool_name, "args": tool_args})), str(_sha(tool_result))
