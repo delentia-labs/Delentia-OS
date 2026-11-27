@@ -254,6 +254,14 @@ async def delentia_ask_user(question: str, why: str = "") -> dict:
 
 
 @mcp.tool()
+async def delentia_plan_note(kind: str, item: str, evidence: str = "", why: str = "") -> dict:
+    """Record a finding in the working plan, so it is not lost across steps, approvals or a restart. kind: found (a new problem or fact; item = what it is), fixed, verified or
+    dropped (item = its id, F1, F2, ...). evidence: a word-for-word quote from the result of a tool you ran in this episode (for fixed, the text of a write that ran also counts);
+    dropped needs why instead. Changes only the plan: it reads, writes and sends nothing, and it approves nothing."""
+    return {"recorded": False, "note": "The working plan is kept by a governed episode with the plan switched on (DELENTIA_RCT7_PLAN=on); nothing was recorded here."}
+
+
+@mcp.tool()
 async def delentia_schedule_reminder(goal: str, fire_in_seconds: float, namespace: str = "kernel_default") -> dict:
     """Schedule a real, session-scoped reminder that runs a real
     AutonomousLoop for `goal` once it becomes due. Session-local, not a

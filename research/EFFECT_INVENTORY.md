@@ -54,6 +54,7 @@ authority resolver (token -> person, role), canonicalisation of arguments, the F
 | `delentia_list_forged_tools` | read | the tools a human signed | FDIA gate; reviewed inert | person-neutral (reviewed) |
 | `delentia_list_worktrees` | read | the active worktrees | FDIA gate; reviewed inert | person-neutral (reviewed) |
 | `delentia_patch_repo_file` | local-write | one workspace file; secret-looking files refused; the previous content is stored for rollback | a signature on every call | person-neutral (reviewed) |
+| `delentia_plan_note` | compute | records a finding in the episode's own working plan (sealed per person); reads, writes and sends nothing, approves nothing | FDIA gate; reviewed inert | person-neutral (reviewed) |
 | `delentia_process_intent` | code-exec | the deep pipeline, which can execute generated code in the sandbox | FDIA gate; a signature once the episode has read outside text | person-neutral (reviewed) |
 | `delentia_query_audit_log` | read | raw audit rows, which contain every person's goals (owner-only on chat and API) | FDIA gate; reviewed inert | owner only on chat channels and the HTTP agent API |
 | `delentia_query_intents` | read | every person's compiled goals (owner-only on chat and API) | FDIA gate; reviewed inert | owner only on chat channels and the HTTP agent API |

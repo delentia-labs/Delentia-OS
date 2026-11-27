@@ -846,6 +846,14 @@ class AutonomousLoop:
                 break
 
             if decision["action"] == "finish":
+                # RCT-7 R-2 (R7 compare): the governed loop may put ONE question to the model before a finish is accepted. The base loop never asks.
+                question = await _maybe_await(self._finish_check(goal, decision, history, i < iterations_allowed))
+                if question:
+                    step = LoopStep(iteration=i, tool_name=None, tool_args={}, tool_result={"plan_check": question}, llm_reasoning=decision["reasoning"])
+                    history.append(step)
+                    self._persist_step(step)
+                    await _notify(step)
+                    continue
                 stopped_reason = "llm_finished"
                 final_answer = decision.get("final_answer")
                 if on_answer_token is not None:
@@ -967,6 +975,10 @@ class AutonomousLoop:
         if on_episode_end is not None:
             await _maybe_await(on_episode_end(result))
         return result
+
+    def _finish_check(self, goal: str, decision: Dict[str, Any], history: list, steps_left: bool) -> Optional[str]:
+        """RCT-7 R-2: None = accept the finish. A string is put to the model as one more step instead (the governed loop's working plan asks at most once). The base loop never asks."""
+        return None
 
     def _plan_first_kind(self, tool_name: str, tool_args: Dict[str, Any]) -> Optional[str]:
         """Round 101: the kind of action (delete, outward, ...) the owner wants confirmed as a plan, or None. The base loop has no such rule."""

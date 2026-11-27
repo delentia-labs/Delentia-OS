@@ -1,11 +1,11 @@
 {
   "generated_by": "scripts/readiness_snapshot.py",
-  "generated_at": "2026-11-14 10:26:34Z",
+  "generated_at": "2026-11-27 01:55:21Z",
   "offline": false,
   "git": {
-    "sha": "80c7184c950ad87a43e0547490ccf63132ba41fa",
-    "short": "80c7184",
-    "branch": "round113/launch-prep",
+    "sha": "76f30bee91e36045118288ac5d7485da22ad01d2",
+    "short": "76f30be",
+    "branch": "round116/rct7-r2-working-plan",
     "dirty": true
   },
   "canonical_checkpoint": {
@@ -17,18 +17,18 @@
     "last_updated": "2026-11-14"
   },
   "latest_completed_ci_on_main": {
-    "run": "43570824206",
+    "run": "45525355281",
     "conclusion": "success",
-    "sha": "98b0688",
-    "created_at": "2026-11-14T07:22:46Z"
+    "sha": "a60619d",
+    "created_at": "2026-11-25T01:23:10Z"
   },
   "tools": {
-    "count": 50,
+    "count": 51,
     "taint_source": 9,
     "taint_gated": 18,
-    "taint_inert": 23,
+    "taint_inert": 24,
     "owner_only": 3,
-    "person_neutral": 39,
+    "person_neutral": 40,
     "unclassified_for_taint": []
   },
   "gates": {
@@ -134,5 +134,5 @@
     "live_runner": 11,
     "live_result_with_a_capable_model": 0
   },
-  "canonical_matches_latest_ci": true
+  "canonical_matches_latest_ci": false
 }

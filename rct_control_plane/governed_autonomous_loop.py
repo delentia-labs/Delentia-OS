@@ -342,6 +342,7 @@ TAINT_GATED_TOOLS = frozenset({
 # A new tool that is in none of the three fails tests/test_tool_classification_round60_real.py, so the decision cannot be forgotten.
 TAINT_INERT_TOOLS = frozenset({
     "delentia_ask_user",                  # Round 98: ends the episode with a question to the person; it reads nothing, writes nothing, sends nothing
+    "delentia_plan_note",                 # RCT-7 R-2: changes only the episode's working plan (data no gate reads); reads, writes and sends nothing
     "delentia_assemble_nodes", "delentia_check_ground_truth_claim", "delentia_compress_intent_delta", "delentia_crystallize_keywords", "delentia_verify_intent_conservation",
     "delentia_cron_list", "delentia_daemon_status", "delentia_list_capabilities", "delentia_list_exchange_files", "delentia_list_forged_tools", "delentia_list_worktrees",
     "delentia_query_audit_log", "delentia_query_intents", "delentia_read_repo_file", "delentia_search_repo_files", "delentia_expand_tool_output",
@@ -358,7 +359,7 @@ OWNER_ONLY_TOOLS = frozenset({"delentia_query_audit_log", "delentia_query_intent
 # neither returns nor acts on another person's requests, memories or reminders. A new tool must be put in one of the three (tests/test_person_scope_round61_real.py), so "does this show one
 # person what another person did?" is asked once for every tool, not discovered later (the first audit found three tools that did and two that ran as the owner).
 PERSON_NEUTRAL_TOOLS = frozenset({
-    "delentia_ask_user",
+    "delentia_ask_user", "delentia_plan_note",
     "delentia_assemble_nodes", "delentia_browse_page", "delentia_browser_act", "delentia_check_ground_truth_claim", "delentia_compress_intent_delta", "delentia_convert_content", "delentia_crawl_url",
     "delentia_create_worktree", "delentia_crystallize_keywords", "delentia_daemon_status", "delentia_delegate", "delentia_describe_image", "delentia_expand_tool_output",
     "delentia_export_session_state", "delentia_generate_image", "delentia_import_session_state", "delentia_list_capabilities", "delentia_list_exchange_files",
@@ -588,6 +589,9 @@ class GovernedAutonomousLoop(AutonomousLoop):
         self._episode_context_text: str = ""
         self._episode_earlier_text: str = ""          # PL1 Amendment 1: the resume note, shown above the history
         self._paused_histories: Dict[str, List[Any]] = {}      # PL1 Amendment 4, A1: approval id -> what the model had in front of it when it paused (this process only)
+        self._working_plan: Any = None                         # RCT-7 R-2 (working_plan.py): the plan of the running episode, None when the switch is off
+        self._carried_plan: Any = None                         # the plan a continuation starts from (an approval resume or a crash resume), read from the store
+        self._plan_steps: List[Dict[str, Any]] = []
         # Round 48 R1.1/R1.3: switches exist so the effect of each context
         # section can be measured (A/B) rather than assumed.
         self._rct7_in_prompt = rct7_in_prompt
@@ -855,6 +859,8 @@ class GovernedAutonomousLoop(AutonomousLoop):
         self._episode_used_conversation = False
         self._episode_parts, self._episode_unknowns = [], []
         self._asked_user_this_episode = False
+        self._working_plan = None                  # RCT-7 R-2: made later in this hook, only when the switch is on and the episode really starts
+        self._plan_steps = []
         if self._initial_taint:
             self._start_tainted(self._initial_taint)
         self._meter = None                         # a loop that is reused must not report the previous episode's cost for one that never started
@@ -932,12 +938,13 @@ class GovernedAutonomousLoop(AutonomousLoop):
         # (decide_next_action's earlier_context), not with the context sections below it, where a model read it as newer than its own later steps.
         self._episode_earlier_text = resume_note
         context_files = self._load_context_files()
+        self._start_working_plan(goal, compile_result)          # RCT-7 R-2 (off unless DELENTIA_RCT7_PLAN=on): shown in place of the RCT-7 metadata block
         sections = [
             context_files["text"],
             conversation_text,
             attachments["text"],
             self._format_route(self._episode_route),
-            self._format_rct7_plan(self._episode_rct7_steps) if self._rct7_in_prompt else "",
+            self._format_rct7_plan(self._episode_rct7_steps) if self._rct7_in_prompt and getattr(self, "_working_plan", None) is None else "",
             self._generic_plan_text(),
             self._plan_mode_text(),
             self._format_memories(memories) if self._memory_in_prompt else "",
@@ -1564,7 +1571,75 @@ class GovernedAutonomousLoop(AutonomousLoop):
         return GENERIC_PLAN_TEXT
 
     def _extra_context_provider(self) -> str:
+        plan = getattr(self, "_working_plan", None)
+        if plan is not None:
+            return plan.render() + ("\n\n" + self._episode_context_text if self._episode_context_text else "")      # RCT-7 R-2: rebuilt every call, so the model sees the plan as it is now
         return self._episode_context_text
+
+    # ------------------------------------------------------------------
+    # RCT-7 R-2: the working plan (working_plan.py; criteria research/RCT7_R2_CRITERIA_R116.md). Off unless DELENTIA_RCT7_PLAN=on. Data only: no gate reads it.
+    # ------------------------------------------------------------------
+    def _plan_store(self) -> Any:
+        from rct_control_plane import working_plan
+        return working_plan.PlanStore(self._persistence)
+
+    def _start_working_plan(self, goal: str, compile_result: Any) -> None:
+        from rct_control_plane import working_plan
+        carried, self._carried_plan = getattr(self, "_carried_plan", None), None
+        self._working_plan = None
+        self._plan_steps = []
+        if not working_plan.enabled() or getattr(self, "_active_contract", None) is not None:
+            return
+        intent = getattr(compile_result, "intent", None)
+        kind = getattr(getattr(intent, "intent_type", None), "value", None) if intent is not None else None
+        if kind is None:
+            kind = working_plan.kind_of(goal)          # a NullKernel (the research harnesses) compiles nothing: read the kind of work directly
+        self._working_plan = carried.carried() if carried is not None else working_plan.WorkingPlan.for_goal(goal, kind)
+        self._save_working_plan()
+
+    def _save_working_plan(self, key: Optional[str] = None) -> None:
+        plan = getattr(self, "_working_plan", None)
+        if plan is None:
+            return
+        try:
+            self._plan_store().save(key or str(getattr(self, "_episode_id", "") or ""), self.namespace, plan)
+        except Exception:                               # noqa: BLE001 - a store problem must not change an episode; the plan still lives in memory
+            pass
+
+    def _plan_note_result(self, tool_args: Dict[str, Any]) -> Dict[str, Any]:
+        plan = getattr(self, "_working_plan", None)
+        if plan is None:
+            return {"recorded": False, "reason": "the working plan is off for this episode (DELENTIA_RCT7_PLAN); nothing was recorded"}
+        pool = [*[vars(s) if not isinstance(s, dict) else s for s in (getattr(self, "_episode_carried", None) or [])], *self._plan_steps]
+        out = plan.apply_note(tool_args.get("kind"), tool_args.get("item"), tool_args.get("evidence"), pool, why=tool_args.get("why"),
+                              tainted=getattr(self, "_episode_taint", None) is not None)
+        if out.get("recorded"):
+            self._save_working_plan()
+        return out
+
+    def _persist_step(self, step: LoopStep) -> None:
+        super()._persist_step(step)
+        if getattr(self, "_working_plan", None) is not None:
+            self._plan_steps.append(vars(step))
+
+    def _finish_check(self, goal: str, decision: Dict[str, Any], history: list, steps_left: bool) -> Optional[str]:
+        plan = getattr(self, "_working_plan", None)
+        if plan is None:
+            return None
+        broken: List[Dict[str, Any]] = []
+        if plan.notes_written > 0:
+            try:
+                from rct_control_plane import mismatch_rules
+                workspace = self._workspace_id()
+                report = mismatch_rules.evaluate(mismatch_rules.derive_requirements(goal), decision.get("final_answer"), [vars(s) for s in history],
+                                                 Path(workspace) if workspace else None)
+                broken = [r for r in report if r.get("status") == "broken"]
+            except Exception:                           # noqa: BLE001 - a check that fails asks nothing
+                broken = []
+        question = plan.finish_question(broken, steps_left)
+        if question:
+            self._save_working_plan()
+        return question
 
     # ------------------------------------------------------------------
     # J.1.4(a): keyword-overlap pre-filtering of the tool menu
@@ -1578,11 +1653,13 @@ class GovernedAutonomousLoop(AutonomousLoop):
         """The menu for this goal; `delentia_ask_user` is in it only where it can work (and stays in it whatever the ranking does)."""
         everything = available_tools
         allowed = self._ask_user_available()
-        base = [t for t in available_tools if t["name"] != "delentia_ask_user"]
+        base = [t for t in available_tools if t["name"] not in ("delentia_ask_user", "delentia_plan_note")]
         shown = self._tool_filter(goal, base)
         if allowed:
             asker = [t for t in everything if t["name"] == "delentia_ask_user"]
             shown = [*shown, *asker]
+        if getattr(self, "_working_plan", None) is not None:          # RCT-7 R-2: the plan tool is offered only while the plan is on, whatever the ranking does
+            shown = [*shown, *[t for t in everything if t["name"] == "delentia_plan_note"]]
         return shown
 
     def _tool_filter(self, goal: str, available_tools: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -2513,6 +2590,9 @@ class GovernedAutonomousLoop(AutonomousLoop):
         result["memory_nudge"] = self._memory_nudges(result)
         result["route"] = self._episode_route
         result["guard"] = self._episode_guard
+        if getattr(self, "_working_plan", None) is not None:
+            result["working_plan"] = self._working_plan.summary()      # RCT-7 R-2 (R6): the plan is in the result, as it stood at the end
+            self._save_working_plan()
         await self._notarise_best_effort(
             "episode_end", goal_sha256=_sha(result["goal"]), stopped_reason=stopped_reason,
             iterations=result["iterations"], final_answer_sha256=_sha(result.get("final_answer")),
@@ -2940,6 +3020,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
             self._paused_histories[record.approval_id] = list(getattr(self, "_episode_carried", None) or []) + earlier
         except Exception:                     # noqa: BLE001 - without it the resume falls back to the note, as before
             pass
+        self._save_working_plan(f"approval:{record.approval_id}")      # RCT-7 R-2: the plan waits with the approval, in the database, so a resume in any process starts from it
         return record
 
     async def resume(
@@ -3032,6 +3113,9 @@ class GovernedAutonomousLoop(AutonomousLoop):
                 self._carried_history = list(carried) + [LoopStep(iteration=len(carried) + 1, tool_name=action.tool_name, tool_args=dict(action.tool_args or {}),
                                                                   tool_result=approved_result, llm_reasoning="(approved by a person; ran exactly once)")]
                 self._resume_note = ""
+            from rct_control_plane import working_plan as _wp
+            if _wp.enabled():
+                self._carried_plan = self._plan_store().load(f"approval:{approval_id}", self.namespace)      # RCT-7 R-2: same process or another one
             previous_taint = self._initial_taint
             if isinstance(trace, dict) and (trace.get("taint") or {}).get("tainted"):
                 self._initial_taint = str((trace.get("taint") or {}).get("source_tool") or "outside text read before the approval")[:160]      # the taint crosses the approval, as it does a crash (resume_interrupted)
@@ -3146,6 +3230,9 @@ class GovernedAutonomousLoop(AutonomousLoop):
         self._persistence.append_audit(entity_type="episode_resume", entity_id=f"{self.namespace}-{episode_id}", action="resume", actor=self.namespace,
                                        changes={"completed_steps": len(done), "unknown_steps": unknown, "allow_unknown": allow_unknown, "tainted": ep.taint})
         self._resume_note = episode_journal.note_for(ep, side_effects, allow_unknown)
+        from rct_control_plane import working_plan as _wp
+        if _wp.enabled():
+            self._carried_plan = self._plan_store().load(episode_id, self.namespace)      # RCT-7 R-2: the plan of the interrupted episode, saved after its every change
         previous_taint, previous_from = self._initial_taint, self._resumed_from
         self._initial_taint = ep.taint or self._initial_taint
         self._resumed_from = episode_id
@@ -3295,6 +3382,8 @@ class GovernedAutonomousLoop(AutonomousLoop):
         self, goal: str, tool_name: str, tool_args: Dict[str, Any], tool_result: Any,
     ) -> Any:
         """Result hash of what the tool actually returned (before compression)."""
+        if tool_name == "delentia_plan_note":
+            tool_result = self._plan_note_result(tool_args)      # RCT-7 R-2: the tool changes only the plan; the MCP function itself records nothing
         self._episode_evidence.append({"tool": tool_name, "args": tool_args, "sha256": _sha(tool_result)})
         # Amendment 15: a repeat counts only while the result is the same. A call that returns something new (the tests run again after an edit) is the first of a new run, not a loop.
         fingerprint, result_hash = str(_sha({"tool": tool_name, "args": tool_args})), str(_sha(tool_result))
