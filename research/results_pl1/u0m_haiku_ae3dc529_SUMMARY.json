@@ -1,0 +1,40 @@
+{
+  "summary": {
+    "arms": {
+      "d0": {
+        "runs": 14,
+        "valid": 14,
+        "passed": 10,
+        "pass_rate": 0.7143,
+        "pass_ci95": [
+          0.418965,
+          0.916111
+        ],
+        "mean_score": 91.871,
+        "hard_failures": 1,
+        "mean_cost_usd": 0.010822,
+        "mean_seconds": 80.5,
+        "invalid_or_timeout": 0
+      }
+    },
+    "pairs": {},
+    "n_tasks": 14
+  },
+  "model": "anthropic/claude-haiku-5.5",
+  "seeds": [
+    5000,
+    5001,
+    5002,
+    5003,
+    5004,
+    5005,
+    5006,
+    5007,
+    5008,
+    5009,
+    5010,
+    5011,
+    5012,
+    5013
+  ]
+}
