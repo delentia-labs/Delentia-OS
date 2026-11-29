@@ -57,11 +57,11 @@ Four documents written with another assistant were uploaded to this session. The
 
 ## 6. Next steps, in order
 
-1. **Now (owner):** answer the decisions in §5 (dated notes in the criteria files). (#349, #350 and #351 were merged on 2026-11-29.)
+1. ~~**Now (owner):** answer the decisions in §5~~ **done 2026-11-29**: every recommended option accepted, recorded in the criteria files.
 2. **PL1 (other session):** run the Amendment 5 screen if wanted; buy and run **U1** at the U0c commit or later (D-U option A, about $2.1), before F2/F4 are merged (D-F4b). Run R1, S1 and A1 when convenient (they are independent of U1).
-3. **F1 Authority Contract** (no runtime change): the script `scripts/authority_table.py`, the document, the drift test. It is safe to do while paid windows are open, because it only adds a document and a test.
-4. **F3 raw `/mcp`:** small and high value. Merge between windows.
-5. **F2, then F4:** F4 needs its labelled set first (F4.1). Write the set, pin the 20 held-out requests, take a baseline, then change the rules.
+3. ~~**F1 Authority Contract**~~ **built 2026-11-29**: `docs/reference/authority-contract.md`, `scripts/authority_table.py`, `test_authority_contract_round118_real.py`. **Waiting for:** the Architect's read of the contract and its Thai summary before merge (F1.3).
+4. ~~**F3 raw `/mcp`**~~ **built 2026-11-29**: `raw_mcp_guard.py` (404 when off, its own token in `X-Delentia-Raw-MCP-Token` when on), a sandbox refusal of the token name and the loopback `/mcp` address, the banner and host-check line, `test_raw_mcp_off_round118_real.py`. It does not touch the governed loop, so it does not change what PL1 measures; still, merge it between paid windows.
+5. **F2, then F4: wait for U1** (D-F4b). The F4.1 set is written and pinned (`research/rct7/f4_goals.py`, 64 requests, 20 held out); the development baseline is recall 0.0 (`research/results_rct7/F4_DEV_BASELINE.md`). Next: tune the extraction rules on the 44 development requests only, freeze, run the held-out 20 once, register.
 6. **Modes v0.1 (M1):** Part A/B, then the Desk switch (Part C). Merge between windows after R1 of the modes criteria.
 7. **F5 criteria** (mock mail, shop and git receivers; FDIA-001…007), then the "Draft ≠ Send" demo.
 8. **E:** README hero with the two lines and the limits, a clean install by one outside person, then the launch gate review (§6 of the plan) and the feature freeze.

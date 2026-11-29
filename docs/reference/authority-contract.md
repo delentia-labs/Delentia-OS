@@ -51,7 +51,7 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
 * external MCP tools, which are judged as risky, with their results treated as outside text, and a signature on every call unless the owner listed the tool as read-only.
 
 **Not covered today:**
-* **The raw `/mcp` gateway.** It is the owner's maintenance route, outside the loop. On a machine with no `DELENTIA_API_TOKEN` it accepts any local client. **(Planned, F3:** off by default, token-only when on.)
+* **The raw `/mcp` gateway**, when the owner turns it on. It is the owner's maintenance route, outside the loop. It is **off by default** (`DELENTIA_RAW_MCP=1` turns it on), and when on every request needs its own token (`X-Delentia-Raw-MCP-Token`), even from this machine. The agent's shell refuses a command that names the token or aims at the route.
 * **What a process does after a person approved it.** The agent's shell is a local process with a time limit, an output cap and a denylist, not a container. An approved command runs with the owner's own rights.
 * **The meaning of the answer's words**, beyond the answer guard (addresses that could leak data).
 * **Effects outside this machine once they are sent.**
@@ -139,6 +139,6 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
   ระดับล่างลบล้างระดับบนไม่ได้ ลายเซ็นปลดได้เฉพาะ "ต้องมีลายเซ็น" ปลดข้อห้ามอื่นไม่ได้
 * **ขอบเขต:** gate ครอบคลุมทุกคำสั่งที่ผ่านวงจรของ agent
 * **นอกขอบเขต:**
-  * ช่อง `/mcp` แบบดิบ (กำลังแก้ให้ปิดเป็นค่าเริ่มต้น)
+  * ช่อง `/mcp` แบบดิบ เมื่อเจ้าของเปิดใช้ (ปิดเป็นค่าเริ่มต้น และเมื่อเปิดต้องใช้ token ของตัวเองทุกครั้ง)
   * สิ่งที่โปรแกรมทำหลังได้รับอนุมัติแล้ว (shell ไม่ใช่ container)
 * **บันทึก audit** ตรวจพบการแก้ไขได้ แต่ยังไม่ถึงระดับแก้ไขไม่ได้เลย

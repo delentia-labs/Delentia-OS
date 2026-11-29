@@ -3827,6 +3827,8 @@ def serve_command(host: str, port: int, reload: bool, workers: int, allow_no_aut
     click.echo(f"  Swagger: http://{host}:{port}/docs")
     click.echo(f"  Health: http://{host}:{port}/health")
     click.echo("  Daemon: reminder polling + gateways active (GET /v1/daemon/status)")
+    from rct_control_plane import raw_mcp_guard
+    click.echo("  " + raw_mcp_guard.status_line())
     from rct_control_plane import update_check
     update_notice = update_check.banner_line(update_check.cached_state())      # last known answer; the Desk refreshes it, this line never waits for the internet
     if update_notice:
