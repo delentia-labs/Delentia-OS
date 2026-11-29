@@ -27,9 +27,10 @@
 * **M-D3: who a mode belongs to.**
   * **(a) Recommended:** one stored mode per person (namespace), server-side, plus a per-run override that can only tighten.
   * **(b)** One mode for the whole host.
-* **M-D4: when it reaches main.** The PL1 stop rule holds until U0b has a verdict.
-  * **(a) Recommended:** the code may be written and reviewed now, and is merged after U0b's verdict. R1 below proves `flow` identical, so later PL1 stages are not changed by it.
-  * **(b)** Merge as soon as R1 passes.
+* **M-D4: when it reaches main.** (Updated 2026-11-29: U0b failed, R0126; U0c passed both rules at `c7da8e86`, PR #349, not yet merged. The paid stages that follow, U1/U2, R1 and S1, each run at their own freeze commit.)
+  * **(a) Recommended:** the code may be written and reviewed now. It is merged only when no paid PL1 window is open, and only after R1 below has shown `flow` identical at the merge commit, so a later freeze that includes it measures the same gate.
+  * **(b)** Merge as soon as R1 passes, whatever windows are open.
+* **M-D6: the Authority Contract comes first.** (Added 2026-11-29.) `research/FOUNDATION_CLOSURE_PLAN_R117.md`, workstream F, item F1, writes the order of authority (hard invariants, owner policy, mode layer, approvals) before Part A is coded. v0.1 only tightens, so it cannot contradict the contract; the contract fixes the words that Part C shows.
 * **M-D5: the Thai words.** Proposed: "การคุม: เข้มงวด" and "การคุม: ลื่นไหล". The author is not a native speaker, so the Architect decides (as T5 of `DESK_THAI_SKILLS_CRITERIA_R115.md`).
 
 ---
@@ -245,7 +246,7 @@ No number about speed or approvals appears.
 
 ## Done when
 
-1. M-D1 to M-D5 are recorded here by dated notes.
+1. M-D1 to M-D6 are recorded here by dated notes.
 2. Parts A to D are implemented, and R1, R2, R3, R5 to R9 pass in CI.
 3. R4's table and R10's review are in the pull request.
 4. The pull request is merged no earlier than M-D4 allows.
