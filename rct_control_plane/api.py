@@ -1398,7 +1398,8 @@ class ControlPlaneAPI:
                                                         namespace=(websocket.scope.get("state") or {}).get("delentia_user"),
                                                         structured=bool(payload.get("structured")),
                                                         acceptance_criteria=payload.get("acceptance_criteria"),
-                                                        planning_context=payload.get("planning_context")):
+                                                        planning_context=payload.get("planning_context"),
+                                                        autonomy=payload.get("autonomy") if payload.get("autonomy") in ("flow", "strict") else None):
                             await websocket.send_text(json.dumps(event, default=str))
                         continue
 

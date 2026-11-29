@@ -648,6 +648,38 @@ def evaluate(policy: Policy, tool_name: str, tool_args: Optional[Dict[str, Any]]
     return verdict(policy.default_fallback_A, "no rule matched; the policy's fallback A applies", "FALLBACK_ALLOW", "ALLOW")
 
 
+def _severity(e: "Evaluation") -> int:
+    """blocked > jury > signature > conditional > allow."""
+    if e.A <= 0.0 and not e.needs_signature:
+        return 4
+    if e.needs_signature and e.jury_tier:
+        return 3
+    if e.needs_signature:
+        return 2
+    return 1 if e.action_type == "CONDITIONAL" else 0
+
+
+def combine_strictest(*evaluations: "Evaluation") -> "Evaluation":
+    """Autonomy modes v0.1 (A3): one verdict from several policies, never weaker than any of them. The strictest verdict is the base (the first
+    one on a tie, so the owner's policy keeps its wording); A is the minimum, the signatures the maximum, the approver roles the union, the jury
+    the higher tier, and a signature or a jury any of them asks for is asked for."""
+    if not evaluations:
+        raise ValueError("nothing to combine")
+    base = max(enumerate(evaluations), key=lambda pair: (_severity(pair[1]), -pair[0]))[1]
+    tiers = [e.jury_tier for e in evaluations if e.jury_tier]
+    jury = max(tiers, key=lambda t: JURY_TIERS.index(t) if t in JURY_TIERS else len(JURY_TIERS)) if tiers else ""
+    needs = any(e.needs_signature for e in evaluations) and _severity(base) < 4
+    roles: List[str] = []
+    for e in evaluations:
+        roles += [r for r in e.approver_roles if r not in roles]
+    matched: List[str] = []
+    for e in evaluations:
+        matched += [r for r in e.matched_rules if r not in matched]
+    return Evaluation(A=min(e.A for e in evaluations), reason=base.reason, rule_id=base.rule_id, action_type=base.action_type, needs_signature=needs,
+                      required_signatures=max(e.required_signatures for e in evaluations), approver_roles=roles, jury_tier=jury if needs or _severity(base) == 3 else "",
+                      role=base.role, matched_rules=matched, policy_digest=base.policy_digest)
+
+
 # ------------------------------------------------------------------ starting points
 
 def template(name: str, tool_names: List[str]) -> Dict[str, Any]:

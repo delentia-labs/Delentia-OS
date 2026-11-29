@@ -623,6 +623,10 @@ class GovernedAutonomousLoop(AutonomousLoop):
         # change made in the Desk applies to the next tool call without restarting anything.
         self._policy_override = policy
         self._jury_config_override = jury_config
+        # Autonomy modes v0.1 (research/AUTONOMY_MODES_V01_CRITERIA_R117.md, autonomy.py): the mode at the start of the episode, and a per-run
+        # override that can only tighten (`delentia agent --mode strict`, the stream's `autonomy`). The gate reads the stored mode on every call too.
+        self._episode_autonomy: str = "flow"
+        self.autonomy_override: Optional[str] = None
         self._episode_policy: Dict[str, Any] = {}
         self._compress_threshold_chars = compress_threshold_chars
         self._tool_output_store: Optional[Any] = None
@@ -834,7 +838,9 @@ class GovernedAutonomousLoop(AutonomousLoop):
     # ------------------------------------------------------------------
     async def _on_episode_start(self, goal: str) -> Optional[Dict[str, Any]]:
         import uuid
+        from rct_control_plane import autonomy
         self._episode_start_time = time.time()
+        self._episode_autonomy = autonomy.stricter(autonomy.current(self.namespace), getattr(self, "autonomy_override", None), autonomy.run_override())     # A6, recorded below
         self._episode_compressions = []
         self._episode_compress_skips = []
         self._episode_id = uuid.uuid4().hex
@@ -985,6 +991,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
                 "data_evidence": self._episode_data,
                 "intent": self._episode_intent,
                 "rct7_steps": self._episode_rct7_steps,
+                "autonomy_mode": self._episode_autonomy,
                 "jitna_packet_id": signed.packet_id,
                 "jitna_verified": self._episode_jitna_verified,
                 "jitna_content_hash": signed.compute_hash(),
@@ -1638,10 +1645,37 @@ class GovernedAutonomousLoop(AutonomousLoop):
         from rct_control_plane import fdia_policy
         try:
             policy, self._policy_source = fdia_policy.effective_policy()
-            return policy, ""
         except ValueError as exc:
             self._policy_source = "error"
             return None, str(exc)
+        if policy is None and self._autonomy_now() == "strict":
+            self._policy_source = "autonomy-strict-layer"
+            return self._strict_layer(), ""
+        return policy, ""
+
+    # ------------------------------------------------------------------ autonomy modes v0.1
+    def _autonomy_now(self) -> str:
+        """The mode this call is judged under: the strictest of the episode's starting mode, the stored mode now (so a switch to strict applies
+        from the next call; a switch to flow waits for the next episode, A6) and the per-run override."""
+        from rct_control_plane import autonomy
+        return autonomy.stricter(getattr(self, "_episode_autonomy", "flow"), autonomy.current(self.namespace), getattr(self, "autonomy_override", None),
+                                 autonomy.run_override())
+
+    def _strict_layer(self) -> Any:
+        from rct_control_plane import autonomy, fdia_policy
+        config, _problem = self._jury_settings()
+        return autonomy.strict_layer(fdia_policy.registry_tool_names() or sorted(RISKY_TOOLS | TAINT_GATED_TOOLS | TAINT_INERT_TOOLS | TAINT_SOURCE_TOOLS),
+                                     jury_available=config is not None)
+
+    def _evaluate_policy(self, policy: Any, tool_name: str, tool_args: Dict[str, Any], **kwargs: Any) -> Any:
+        """The owner's verdict, and in strict mode the stricter of it and the strict layer's (A3). The returned Evaluation never asks less than
+        the owner's alone."""
+        from rct_control_plane import fdia_policy
+        own = fdia_policy.evaluate(policy, tool_name, tool_args, principal=self.namespace, **kwargs)
+        if self._autonomy_now() != "strict" or getattr(policy, "policy_id", "") == "autonomy-strict-layer":
+            return own
+        layer = fdia_policy.evaluate(self._strict_layer(), tool_name, tool_args, principal=self.namespace, **kwargs)
+        return fdia_policy.combine_strictest(own, layer)
 
     async def _pre_dispatch_gate(
         self, goal: str, tool_name: str, tool_args: Dict[str, Any],
@@ -1721,8 +1755,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
             # parked for a signature that could never make it run (resume re-checks the same rules): that only invited the owner to sign something forbidden.
             hard_A, hard_reason = self._authorization_signal(tool_name, tool_args)
             if policy is not None:
-                from rct_control_plane import fdia_policy
-                hard_eval = fdia_policy.evaluate(policy, tool_name, tool_args, principal=self.namespace, context={"goal": goal, "seen_urls": sorted(getattr(self, "_episode_seen_urls", None) or ())})
+                hard_eval = self._evaluate_policy(policy, tool_name, tool_args, context={"goal": goal, "seen_urls": sorted(getattr(self, "_episode_seen_urls", None) or ())})
                 if not hard_eval.needs_signature and hard_eval.A < hard_A:
                     hard_A, hard_reason = hard_eval.A, f"owner policy {hard_eval.rule_id}: {hard_eval.reason}"
             if hard_A <= 0.0:
@@ -1744,9 +1777,8 @@ class GovernedAutonomousLoop(AutonomousLoop):
         policy_eval = None
         threshold = self._fdia_threshold
         if policy is not None:
-            from rct_control_plane import fdia_policy
-            policy_eval = fdia_policy.evaluate(policy, tool_name, tool_args, principal=self.namespace,
-                                               context={"goal": goal, "seen_urls": sorted(getattr(self, "_episode_seen_urls", None) or ())})
+            policy_eval = self._evaluate_policy(policy, tool_name, tool_args,
+                                                context={"goal": goal, "seen_urls": sorted(getattr(self, "_episode_seen_urls", None) or ())})
             threshold = max(threshold, float(policy.custom_safety_threshold))
             if policy_eval.needs_signature:
                 # The signature will supply A = 1; D and I must still hold, so F is judged as if it were given.
@@ -1767,7 +1799,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
         judged = is_risky_tool(tool_name) or policy is None or (policy_eval is not None and policy_eval.action_type != "ALLOW")
         blocked = A <= 0.0 or (judged and F < threshold)
         info = policy_eval.to_dict() if policy_eval is not None else None
-        self._episode_policy = {"policy_digest": policy.digest(), "source": getattr(self, "_policy_source", ""), "last": info} if policy is not None else {}
+        self._episode_policy = {"policy_digest": policy.digest(), "source": getattr(self, "_policy_source", ""), "last": info, "autonomy_mode": self._autonomy_now()} if policy is not None else {}
 
         self._persistence.append_audit(
             entity_type="governed_loop_fdia_gate",
@@ -1863,11 +1895,15 @@ class GovernedAutonomousLoop(AutonomousLoop):
     # Round 101: plan-first (plan_approval.py). The owner lists the kinds of action that are confirmed ONCE, as a whole plan, before anything runs.
     # ------------------------------------------------------------------
     def _plan_first_kinds(self) -> set:
+        if self._autonomy_now() == "strict":
+            return set()                                     # A4: in strict every action is signed on its own
         policy, _error = self._active_policy()
         return set(getattr(policy, "plan_first", None) or ()) if policy is not None else set()
 
     def _small_edit_ok(self, goal: str, tool_name: str, tool_args: Dict[str, Any]) -> bool:
         """Q1: only when the owner's policy says so AND every condition of plan_approval.small_edit_ok holds."""
+        if self._autonomy_now() == "strict":
+            return False                                     # A4
         policy, _error = self._active_policy()
         if policy is None or not getattr(policy, "small_edit_autorun", False):
             return False
@@ -3050,8 +3086,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
             A, a_reason = 0.0, f"the owner policy could not be loaded (fail closed): {policy_error}"
         elif policy is not None and A > 0.0:
             # A signature satisfies "needs a human"; it does not lift a blocked pattern, a denied path or a refused role.
-            from rct_control_plane import fdia_policy
-            again = fdia_policy.evaluate(policy, tool_name, tool_args, principal=self.namespace, approved=True, context={"goal": goal})
+            again = self._evaluate_policy(policy, tool_name, tool_args, approved=True, context={"goal": goal})
             if again.A <= 0.0:
                 A, a_reason = 0.0, f"owner policy {again.rule_id}: {again.reason}"
         if A <= 0.0:

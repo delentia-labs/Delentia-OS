@@ -47,6 +47,29 @@ Not covered yet: egress by the crawl tool and the TypeScript MCP bridge are not 
 
 `delentia serve` rate-limits per caller (`DELENTIA_RATE_LIMIT`, default 600/60 s; an agent run costs 20 requests, a subagent fan-out 30). Model endpoints that keep failing are paused by a circuit breaker shared across episodes. Without `DELENTIA_API_TOKEN` the API answers only loopback clients; since Round 53 it also refuses a request whose `Origin` is a web page from another site or whose `Host` is not a loopback name (CORS used to be `*`, so any page the user opened could drive a local agent), and CORS answers only the local Desk and origins listed in `DELENTIA_CORS_ORIGINS`.
 
+### Guard: the autonomy modes `flow` and `strict` (`rct_control_plane/autonomy.py`)
+
+**What the two modes do:**
+* **`flow`** (the default) is the earlier behaviour, unchanged: your policy, or the default starter.
+* **`strict`** adds a layer, and the stricter verdict wins:
+  * every command asks, inspection commands such as `git status` included;
+  * plan-first approval and small-edit autorun do not apply;
+  * the score threshold is 0.6.
+
+`strict` asks more often. It protects nothing that `flow` leaves open against outside text: the taint rule is the same in both modes.
+
+**How to switch:**
+* the Desk: the Guard switch in the chat composer (Alt+Shift+G), or *Settings → Default guard*;
+* the terminal: `delentia mode set strict|flow`, or `delentia agent --mode strict` for one run;
+* chat channels: `/mode strict` or `/mode flow`;
+* the TUI: Ctrl+G.
+
+**When a switch applies:**
+* a switch to `strict` applies from the next action;
+* a switch back to `flow` applies from the next request.
+
+Every change is a row in the audit chain. A person cannot lift a `strict` the owner set. The criteria and what was measured are in `research/AUTONOMY_MODES_V01_CRITERIA_R117.md`.
+
 ### The owner's policy for A (`rct_control_plane/fdia_policy.py`, Desk page **FDIA**, `delentia fdia`)
 
 `F = D^I x A`: A is the accountable human. You write that responsibility down: which tools run freely, which need a human signature (from which approver role, how many distinct keys), which paths are off limits, which roles may ask, which tools are refused outright, and when a SignedAI jury must agree first (per rule, or per goal risk). Without a file only the built-in gate applies; with one, **every** tool call is judged, the most restrictive matching rule wins, a broken file refuses everything, and the policy can only tighten the built-in floor (path safety, the 0.5 threshold, repository writes always wait for a human). A signature never lifts a path or pattern you forbade.

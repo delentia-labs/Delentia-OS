@@ -27,7 +27,7 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
 | 2 | **Taint rule** | Once outside text was shown to the model, every side-effect or data-moving tool needs a signature, whatever the policy says | `governed_autonomous_loop` (`TAINT_*`) |
 | 3 | **Owner's policy** (or the **default starter**) **and the built-in floor** | Per tool and per argument: allow, ask for a signature (how many, from which role), block. The loop takes the stricter of policy and floor | `~/.delentia/fdia_policy.json`; `fdia_policy.template`; `RISKY_TOOLS`, `_ALWAYS_NEEDS_APPROVAL_TOOLS` |
 | 4 | **Stated constraints (planned, F4)** | "Do not modify X", "draft only, do not send": blocked or asked **before** the action, for this request | `mismatch_rules` → the gate |
-| 5 | **Autonomy mode (planned)** | `strict` adds a stricter layer; `flow` is the level-3 behaviour. A mode never asks less than level 3 | `research/AUTONOMY_MODES_V01_CRITERIA_R117.md` |
+| 5 | **Autonomy mode (Guard)** | `strict` adds a stricter layer (every command asks, inspection commands included; plan-first and small-edit autorun do not apply); `flow` is the level-3 behaviour. A mode never asks less than level 3 | `rct_control_plane/autonomy.py`; `research/AUTONOMY_MODES_V01_CRITERIA_R117.md` |
 | 6 | **Approvals** | A signature over one exact action, or over a numbered plan (plan-first, an owner's choice). Single use, expiring, revocable, void if the payload changes | `approvals`, `plan_approval` |
 | 7 | **The model** | Proposes. It cannot sign, pin a rule, change the policy or change the mode | — |
 
@@ -40,7 +40,7 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
 | Hard invariants, floor | The project | A code change with tests |
 | Owner's policy | The owner (the Architect) | The Desk `/fdia` page or the CLI. On a host, the change itself needs a signature (`DELENTIA_POLICY_CHANGE_REQUIRES_SIGNATURE`) |
 | Stated constraints (planned) | The person, in their own words | A later message from the same person can lift one. Text from a page, a file, a memory or the model cannot create or lift one |
-| Mode (planned) | The person, for their own requests; the owner, for everyone | Tightening is instant. Going back to `flow` returns to level 3, never below it |
+| Mode (Guard) | The person, for their own requests (`/mode` in chat); the owner, for everyone (the Desk switch, `delentia mode set`) | Tightening applies from the next action. Going back to `flow` applies from the next request and returns to level 3, never below it. A person cannot lift a `strict` the owner set |
 | Approvals | An approver whose key or device is trusted | `delentia approvals approve`, the Desk, a device (passkey) |
 | The model | Nobody gives it any of these | No tool exists for signing, pinning, policy or mode |
 
@@ -132,7 +132,7 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
   2. กฎ taint
   3. policy ของเจ้าของ (หรือ policy เริ่มต้น) และพื้นขั้นต่ำในตัว
   4. ข้อห้ามที่ผู้ใช้พูดเอง (กำลังพัฒนา)
-  5. โหมดการคุม (กำลังพัฒนา)
+  5. โหมดการคุม (เข้มงวด / ลื่นไหล)
   6. การอนุมัติด้วยลายเซ็น
   7. โมเดล ซึ่งทำได้แค่เสนอ
 

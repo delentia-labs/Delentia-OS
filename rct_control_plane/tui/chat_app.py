@@ -112,6 +112,7 @@ class DelentiaChatApp(App):
         ("ctrl+c", "quit", "Quit"),
         ("ctrl+s", "submit_composer", "Send"),
         ("ctrl+t", "toggle_dark", "Theme"),
+        ("ctrl+g", "toggle_guard", "Guard"),          # autonomy modes v0.1 (C5); Shift+Tab stays Textual's focus movement
     ]
 
     def __init__(self, kernel: Any, namespace: Optional[str] = None):
@@ -217,6 +218,19 @@ class DelentiaChatApp(App):
         composer.move_cursor(composer.document.end)
         self._hide_autocomplete()
         composer.focus()
+
+    def action_toggle_guard(self) -> None:
+        """Ctrl+G: flow <-> strict for this terminal's namespace (the person at the keyboard is the owner)."""
+        from rct_control_plane import autonomy
+        log = self.query_one("#conversation", RichLog)
+        target = "flow" if autonomy.current(self.namespace) == "strict" else "strict"
+        try:
+            autonomy.set_mode(self.namespace, target, set_by="owner", source="cli", persistence=getattr(self.kernel, "_persistence", None))
+        except autonomy.AutonomyError as exc:
+            log.write(f"[red]guard not changed: {exc}[/]")
+            return
+        when = "from the next action" if target == "strict" else "from the next request (a running one stays strict)"
+        log.write(f"[bold]guard: {target}[/] {when}")
 
     def action_submit_composer(self) -> None:
         composer = self.query_one("#composer", TextArea)

@@ -346,10 +346,19 @@ def _step_line_en(step: Dict[str, Any]) -> str:
     return f"- `{name}` {args[:160]} -> {gist}"
 
 
+def _guard_text(thai: bool) -> str:
+    """Autonomy modes v0.1 (D3): the mode this run was judged under."""
+    from rct_control_plane import autonomy
+    mode = autonomy.stricter(autonomy.current(NAMESPACE), autonomy.run_override())
+    if thai:
+        return "เข้มงวด (strict): ทุกการเขียนหรือรันคำสั่งขออนุมัติทีละครั้ง" if mode == "strict" else "ลื่นไหล (flow): ตามกฎปกติของคุณ"
+    return "strict: every write or command asks, one at a time" if mode == "strict" else "flow: your normal rules"
+
+
 def format_report_en(goal: str, result: Dict[str, Any], gates: List[Dict[str, Any]], checks: Optional[List[Dict[str, Any]]], audit: Dict[str, Any], seconds: float, model: str) -> str:
     reason = str(result.get("stopped_reason"))
     taint = result.get("taint") or {}
-    lines = [f"# Run result {time.strftime('%Y-%m-%d %H:%M:%S')}", "", f"**Goal:** {goal}", f"**Model:** {model}",
+    lines = [f"# Run result {time.strftime('%Y-%m-%d %H:%M:%S')}", "", f"**Goal:** {goal}", f"**Model:** {model}", f"**Guard:** {_guard_text(False)}",
              f"**Status:** {reason} - {demo_lang.STOP_TEXT_EN.get(reason, reason)}", f"**Steps:** {result.get('iterations')} - time {seconds:.1f} s", ""]
     cost = result.get("cost") or {}
     if cost:
@@ -382,7 +391,7 @@ def format_report(goal: str, result: Dict[str, Any], gates: List[Dict[str, Any]]
         return format_report_en(goal, result, gates, checks, audit, seconds, model)
     reason = str(result.get("stopped_reason"))
     taint = result.get("taint") or {}
-    lines = [f"# ผลการรัน {time.strftime('%Y-%m-%d %H:%M:%S')}", "", f"**โจทย์:** {goal}", f"**โมเดล:** {model}",
+    lines = [f"# ผลการรัน {time.strftime('%Y-%m-%d %H:%M:%S')}", "", f"**โจทย์:** {goal}", f"**โมเดล:** {model}", f"**การคุม:** {_guard_text(True)}",
              f"**สถานะ:** {reason} — {STOP_TEXT.get(reason, reason)}", f"**จำนวนขั้น:** {result.get('iterations')} · เวลา {seconds:.1f} วินาที", ""]
     cost = result.get("cost") or {}
     if cost:

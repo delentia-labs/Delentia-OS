@@ -124,6 +124,7 @@ async def agent_events(
     structured: bool = False,
     acceptance_criteria: Optional[list[dict[str, str]]] = None,
     planning_context: Any = None,
+    autonomy: Optional[str] = None,
 ) -> AsyncGenerator[Dict[str, Any], None]:
     """structured=False: the original token/fdia/done events. structured=True
     (the redesigned Desk): start, step, answer, summary, fdia, done."""
@@ -145,6 +146,11 @@ async def agent_events(
         loop._interactive = True                # the Desk has a person in front of it: RCT-7 stop-and-ask applies
     except Exception:
         pass
+    if autonomy in ("flow", "strict"):
+        try:
+            loop.autonomy_override = autonomy   # autonomy modes v0.1 (B3): per request, tighten only (the loop takes the stricter of this and the stored mode)
+        except Exception:
+            pass
 
     queue: "asyncio.Queue[Optional[Dict[str, Any]]]" = asyncio.Queue()
     if structured:
