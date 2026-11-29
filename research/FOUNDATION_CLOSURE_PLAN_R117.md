@@ -102,7 +102,7 @@ Priorities: **P0** = before PTP 0.1; **P1** = in PTP 0.1 if it is ready, otherwi
 
 | # | Item | P | Size |
 |---|---|---|---|
-| H1 | Review and merge `#349` (U0c result) and `#350` (claim reader D5); decide `#351` | P0 | S |
+| H1 | ~~Review and merge `#349` (U0c result) and `#350` (claim reader D5); decide `#351`~~ done 2026-11-29 (all three merged) | P0 | S |
 | H2 | Finish RCT-7 R-2 (in the other session) and register it | P0 | — |
 
 ### R. Research baseline: finish PL1

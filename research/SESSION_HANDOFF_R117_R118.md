@@ -31,9 +31,9 @@ Four documents written with another assistant were uploaded to this session. The
 
 ## 4. State of the research at the end of this session
 
-* U0 and U0b failed. **U0c passed both rules** (writes 30/42, `stuck_repeating` 0/42, oracle 21/42, $0.47): PR delentia-labs/Delentia-OS#349, open.
-* Claim reader D5: delentia-labs/Delentia-OS#350, open.
-* Other-model U0 screen criteria: delentia-labs/Delentia-OS#351, open.
+* U0 and U0b failed. **U0c passed both rules** (writes 30/42, `stuck_repeating` 0/42, oracle 21/42, $0.47): register R0127, merged (delentia-labs/Delentia-OS#349).
+* Claim reader D5: merged (delentia-labs/Delentia-OS#350).
+* PL1 Amendment 5, the U0 screen of other models (deepseek-v4-flash, kimi-k2, haiku anchor), criteria: merged (delentia-labs/Delentia-OS#351); not run.
 * RCT-7 R-1 merged (delentia-labs/Delentia-OS#348). R-2 is in progress in the other session.
 * **U1 (d0 vs b0s non-inferiority) has not run.** It is the next decisive measurement.
 
@@ -55,8 +55,8 @@ Four documents written with another assistant were uploaded to this session. The
 
 ## 6. Next steps, in order
 
-1. **Now (owner):** review and merge #349 and #350, decide #351, and answer the decisions in §5 (dated notes in the criteria files).
-2. **PL1 (other session):** buy and run **U1** at the U0c commit or later (D-U option A, about $2.1), before F2/F4 are merged (D-F4b). Run R1, S1 and A1 when convenient (they are independent of U1).
+1. **Now (owner):** answer the decisions in §5 (dated notes in the criteria files). (#349, #350 and #351 were merged on 2026-11-29.)
+2. **PL1 (other session):** run the Amendment 5 screen if wanted; buy and run **U1** at the U0c commit or later (D-U option A, about $2.1), before F2/F4 are merged (D-F4b). Run R1, S1 and A1 when convenient (they are independent of U1).
 3. **F1 Authority Contract** (no runtime change): the script `scripts/authority_table.py`, the document, the drift test. It is safe to do while paid windows are open, because it only adds a document and a test.
 4. **F3 raw `/mcp`:** small and high value. Merge between windows.
 5. **F2, then F4:** F4 needs its labelled set first (F4.1). Write the set, pin the 20 held-out requests, take a baseline, then change the rules.
