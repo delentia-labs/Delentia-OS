@@ -40,7 +40,12 @@ It is a plan, not criteria. Each item that needs code gets its own criteria file
 
 **C3. Pinned rules are advice in the prompt, not permissions.** This is stated by P14 in `GATE_PROPERTIES.md`: "a model can ignore a rule it is shown".
 
-**C4. The raw `/mcp` gateway is the owner's route outside the governed loop.** This is stated in P6 and in the README.
+**C4. The raw `/mcp` gateway is the owner's route outside the governed loop.** This is stated in P6 and in the README. Added in Round 118, after reading `mcp_gateway.py`:
+* the route is always mounted;
+* it starts `python`, `node`, `npm`, `pip`, `git` and `pytest`, and it commits, fetches and writes;
+* with no `DELENTIA_API_TOKEN`, every loopback client is accepted, and that includes a process the agent starts.
+
+The agent's shell scrubs `*TOKEN*` variables, so a host with a token is protected; a token-less developer machine is not. F3 in `FDIA_AUTHORITY_F1_F4_CRITERIA_R118.md`.
 
 **C5. The shell is not an isolated sandbox.** `sandbox.py` runs a local process with a time limit, an output cap and a denylist, and is not a container. So "run the tests on its own" means running code the agent may just have written, under the owner's own account.
 
