@@ -18,6 +18,8 @@
 
 ## Decisions the Architect makes before any code (each one recorded here by a dated note)
 
+**Recorded 2026-11-29 (the Architect, in the planning session):** every recommended option is accepted. M-D1 (a), M-D2 (a), M-D3 (a), M-D4 (a), M-D5 "การคุม: เข้มงวด / ลื่นไหล" approved, M-D6 F1 first.
+
 * **M-D1: `strict` and the jury.** The `strict` template asks the tier-4 jury before a shell command. On a machine with no jury configured, `_jury_gate` refuses, so in `strict` every shell command would be refused outright.
   * **(a) Recommended:** the strict layer keeps the jury requirement only when a jury is configured. Otherwise it asks for a signature only, and the Desk says "no jury configured: signature only".
   * **(b)** As the template is: no jury means no shell in `strict`.

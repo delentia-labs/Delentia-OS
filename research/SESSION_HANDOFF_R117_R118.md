@@ -39,6 +39,8 @@ Four documents written with another assistant were uploaded to this session. The
 
 ## 5. Decisions waiting for the owner
 
+**Answered 2026-11-29: every recommended option below was accepted** (dated notes in the criteria files).
+
 | Id | Question | Recommended |
 |---|---|---|
 | M-D1 | `strict` with no jury configured | signature only, and the Desk says so |

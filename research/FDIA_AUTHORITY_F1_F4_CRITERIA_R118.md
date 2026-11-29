@@ -21,6 +21,8 @@ F5 (the release cases with mock receivers) has its own criteria file, written af
 
 ## Decisions the Architect makes before code (each recorded here by a dated note)
 
+**Recorded 2026-11-29 (the Architect, in the planning session):** every recommended option is accepted. D-F2: `process_intent`, `check_reminders`, `cron_delete` and `export_session_state` ask by default, `remember` stays free. D-F3 (a): the raw route is off unless `DELENTIA_RAW_MCP=1`, and token-only when on. D-F4a (a): a stated path or category is blocked, other matches ask. D-F4b (a): U1 runs before F2 and F4 are merged.
+
 * **D-F2: the five tools.** C1 found that, with no policy file and no taint, the default starter lets five TAINT_GATED tools run without a signature.
 
   | Tool | Recommended default | Why |

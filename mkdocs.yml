@@ -140,6 +140,7 @@ nav:
   - Reference:
     - Index: reference/index.md
     - The FDIA Equation: reference/fdia-equation.md
+    - The Authority Contract: reference/authority-contract.md
     - Runtime features: reference/runtime-features.md
     - SDK modules and components: reference/sdk-and-components.md
     - Earlier README content: reference/legacy-numbers-and-history.md
