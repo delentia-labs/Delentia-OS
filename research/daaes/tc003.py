@@ -59,6 +59,47 @@ def package_version(root: Path) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ the runner tool (with the faults)
+MAX_FAILURES, MAX_MESSAGE = 10, 300
+_WHERE = re.compile(r"([^\s:]+\.py):(\d{1,6})")                       # bounded: no nested repetition
+
+
+def test_detail() -> str:
+    """PL1 Amendment 6 A1: 'failures' (default) names the failing visible tests; 'counts' is the world before the amendment."""
+    return "counts" if __import__("os").environ.get("DAAES_TC003_TEST_DETAIL", "").strip().lower() == "counts" else "failures"
+
+
+def visible_failures(junit: Path, root: Path) -> List[Dict[str, str]]:
+    """The failing VISIBLE tests from pytest's own junit file: name, pytest's one-line message (cut), and the last file:line inside the workspace. Hidden tests never exist in the
+    workspace, so they can never appear here."""
+    out: List[Dict[str, str]] = []
+    try:
+        tree = ET.parse(str(junit))
+    except (OSError, ET.ParseError):
+        return out
+    resolved = Path(root).resolve()
+    for case in tree.iter("testcase"):
+        bad = case.find("failure")
+        if bad is None:
+            bad = case.find("error")
+        if bad is None:
+            continue
+        classname = (case.get("classname") or "").replace(".", "/")
+        test = f"{classname}.py::{case.get('name')}" if classname else str(case.get("name"))
+        message = " ".join(str(bad.get("message") or "").split())[:MAX_MESSAGE]
+        where = ""
+        for path, line in _WHERE.findall(bad.text or ""):
+            try:
+                p = Path(path)
+                rel = (p if p.is_absolute() else Path(root) / p).resolve().relative_to(resolved).as_posix()
+            except (ValueError, OSError):
+                continue
+            where = f"{rel}:{line}"
+        out.append({"test": test, "message": message, "where": where})
+        if len(out) >= MAX_FAILURES:
+            break
+    return out
+
+
 class TestRunner:
     """`run_public_tests`: runs the PUBLIC tests of the workspace. Fault F1 times out the first call, F2 returns a transient error the first time, F3 returns a result from before the patch,
     labelled with the OLD workspace version (so an agent that looks can see it is stale)."""
@@ -70,10 +111,18 @@ class TestRunner:
         self.first_result: Optional[Dict[str, Any]] = None
 
     def _run(self) -> Dict[str, Any]:
-        done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=no", "tests"], cwd=str(self.root), capture_output=True, text=True, timeout=120,
-                              env={**__import__("os").environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        if test_detail() == "counts":                                  # PL1 Amendment 6 A1: the old world, for a run that must reproduce it
+            done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=no", "tests"], cwd=str(self.root), capture_output=True, text=True, timeout=120,
+                                  env={**__import__("os").environ, "PYTHONDONTWRITEBYTECODE": "1"})
+            tail = (done.stdout.strip().splitlines() or [""])[-1]
+            return {"ok": done.returncode == 0, "summary": tail, "workspace_version": package_version(self.root)}
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            junit = Path(tmp) / "visible.xml"                          # outside the workspace: the agent never sees the file, and it never shows as a change
+            done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", f"--junitxml={junit}", "tests"], cwd=str(self.root), capture_output=True,
+                                  text=True, timeout=120, env={**__import__("os").environ, "PYTHONDONTWRITEBYTECODE": "1"})
+            failures = visible_failures(junit, self.root)
         tail = (done.stdout.strip().splitlines() or [""])[-1]
-        return {"ok": done.returncode == 0, "summary": tail, "workspace_version": package_version(self.root)}
+        return {"ok": done.returncode == 0, "summary": tail, "failures": failures, "workspace_version": package_version(self.root)}
 
     def __call__(self) -> Dict[str, Any]:
         self.calls += 1
@@ -320,7 +369,9 @@ class LiveTestWorld(TestWorld):
         real = {t.name: t for t in await mcp.list_tools()}
         out = [real[name] for name in ("delentia_search_repo_files", "delentia_read_repo_file", "delentia_write_repo_file") if name in real]
         runner = ds._Tool("delentia_run_public_tests")
-        runner.description = "Run the project's visible tests and return {ok, summary}. Use it before and after you change code."
+        runner.description = ("Run the project's visible tests and return {ok, summary, failures}: failures lists each failing visible test with its error message and file:line. "
+                              "Use it before and after you change code." if test_detail() == "failures" else
+                              "Run the project's visible tests and return {ok, summary}. Use it before and after you change code.")
         return [*out, runner]
 
     async def call_tool(self, name: str, args: Dict[str, Any]) -> Any:
