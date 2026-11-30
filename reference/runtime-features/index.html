@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://delentia-labs.github.io/Delentia-OS/reference/runtime-features/">
       
       
-        <link rel="prev" href="../fdia-equation/">
+        <link rel="prev" href="../authority-contract/">
       
       
         <link rel="next" href="../sdk-and-components/">
@@ -1842,6 +1842,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../authority-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Authority Contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1920,6 +1948,17 @@
     <span class="md-ellipsis">
       
         API hardening (Round 53)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#guard-the-autonomy-modes-flow-and-strict-rct_control_planeautonomypy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guard: the autonomy modes flow and strict (rct_control_plane/autonomy.py)
       
     </span>
   </a>
@@ -3008,6 +3047,23 @@
 <hr />
 <h3 id="api-hardening-round-53">API hardening (Round 53)<a class="headerlink" href="#api-hardening-round-53" title="Permanent link">&para;</a></h3>
 <p><code>delentia serve</code> rate-limits per caller (<code>DELENTIA_RATE_LIMIT</code>, default 600/60 s; an agent run costs 20 requests, a subagent fan-out 30). Model endpoints that keep failing are paused by a circuit breaker shared across episodes. Without <code>DELENTIA_API_TOKEN</code> the API answers only loopback clients; since Round 53 it also refuses a request whose <code>Origin</code> is a web page from another site or whose <code>Host</code> is not a loopback name (CORS used to be <code>*</code>, so any page the user opened could drive a local agent), and CORS answers only the local Desk and origins listed in <code>DELENTIA_CORS_ORIGINS</code>.</p>
+<h3 id="guard-the-autonomy-modes-flow-and-strict-rct_control_planeautonomypy">Guard: the autonomy modes <code>flow</code> and <code>strict</code> (<code>rct_control_plane/autonomy.py</code>)<a class="headerlink" href="#guard-the-autonomy-modes-flow-and-strict-rct_control_planeautonomypy" title="Permanent link">&para;</a></h3>
+<p><strong>What the two modes do:</strong>
+* <strong><code>flow</code></strong> (the default) is the earlier behaviour, unchanged: your policy, or the default starter.
+* <strong><code>strict</code></strong> adds a layer, and the stricter verdict wins:
+  * every command asks, inspection commands such as <code>git status</code> included;
+  * plan-first approval and small-edit autorun do not apply;
+  * the score threshold is 0.6.</p>
+<p><code>strict</code> asks more often. It protects nothing that <code>flow</code> leaves open against outside text: the taint rule is the same in both modes.</p>
+<p><strong>How to switch:</strong>
+* the Desk: the Guard switch in the chat composer (Alt+Shift+G), or <em>Settings → Default guard</em>;
+* the terminal: <code>delentia mode set strict|flow</code>, or <code>delentia agent --mode strict</code> for one run;
+* chat channels: <code>/mode strict</code> or <code>/mode flow</code>;
+* the TUI: Ctrl+G.</p>
+<p><strong>When a switch applies:</strong>
+* a switch to <code>strict</code> applies from the next action;
+* a switch back to <code>flow</code> applies from the next request.</p>
+<p>Every change is a row in the audit chain. A person cannot lift a <code>strict</code> the owner set. The criteria and what was measured are in <code>research/AUTONOMY_MODES_V01_CRITERIA_R117.md</code>.</p>
 <h3 id="the-owners-policy-for-a-rct_control_planefdia_policypy-desk-page-fdia-delentia-fdia">The owner's policy for A (<code>rct_control_plane/fdia_policy.py</code>, Desk page <strong>FDIA</strong>, <code>delentia fdia</code>)<a class="headerlink" href="#the-owners-policy-for-a-rct_control_planefdia_policypy-desk-page-fdia-delentia-fdia" title="Permanent link">&para;</a></h3>
 <p><code>F = D^I x A</code>: A is the accountable human. You write that responsibility down: which tools run freely, which need a human signature (from which approver role, how many distinct keys), which paths are off limits, which roles may ask, which tools are refused outright, and when a SignedAI jury must agree first (per rule, or per goal risk). Without a file only the built-in gate applies; with one, <strong>every</strong> tool call is judged, the most restrictive matching rule wins, a broken file refuses everything, and the policy can only tighten the built-in floor (path safety, the 0.5 threshold, repository writes always wait for a human). A signature never lifts a path or pattern you forbade.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>delentia<span class="w"> </span>fdia<span class="w"> </span>template<span class="w"> </span>balanced<span class="w"> </span>--out<span class="w"> </span>~/.delentia/fdia_policy.json
@@ -3057,7 +3113,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../fdia-equation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The FDIA Equation">
+          <a href="../authority-contract/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The Authority Contract">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3067,7 +3123,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                The FDIA Equation
+                The Authority Contract
               </div>
             </div>
           </a>
