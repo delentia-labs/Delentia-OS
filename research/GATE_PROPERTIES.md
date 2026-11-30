@@ -78,7 +78,7 @@ Changing the arguments, goal, tool or namespace of a stored action after it was 
 
 Only three code sites hand a call to the tool server (one dispatch method, reached only from the single-call path and the batch path, warm replay of read-only evidence, and the runner of an approved action that resume reaches only after the claim, for one action or for a confirmed plan); a batch is held whole when one call needs a signature; no module builds an ungoverned loop.
 
-- **Assumes:** Static check of the two loop modules; an external process that talks to the tool server directly (the raw /mcp gateway) is the owner's route and is covered by the route test.
+- **Assumes:** Static check of the two loop modules; an external process that talks to the tool server directly (the raw /mcp gateway) is the owner's route and is covered by the route test. Since Round 118 (F3) that route is off unless DELENTIA_RAW_MCP=1, and when on it needs its own token (X-Delentia-Raw-MCP-Token) even from loopback; the agent's shell refuses a command that names the token or aims at the route.
 - **Not covered:** No model checking of the approval flow as a state machine (Protocol 13 suggests it; not done).
 - **Pinned by:**
   - `test_gate_properties_round65_real.py::test_p6_only_the_known_choke_points_call_a_tool`
@@ -88,6 +88,9 @@ Only three code sites hand a call to the tool server (one dispatch method, reach
   - `test_agent_factory_governance_real.py::test_no_production_module_constructs_a_plain_autonomous_loop`
   - `test_person_scope_round61_real.py::test_every_exposed_tool_has_a_person_scope`
   - `test_tenant_isolation_round62_real.py::test_a_person_gets_403_on_every_route_that_is_not_on_the_list`
+  - `test_raw_mcp_off_round118_real.py::test_off_by_default_every_path_is_404_from_loopback`
+  - `test_raw_mcp_off_round118_real.py::test_on_without_the_raw_token_is_401`
+  - `test_raw_mcp_off_round118_real.py::test_an_agent_process_cannot_get_the_token`
 
 ### P7 - A required notary that fails closes the gate
 

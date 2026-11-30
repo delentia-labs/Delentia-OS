@@ -21,6 +21,8 @@ F5 (the release cases with mock receivers) has its own criteria file, written af
 
 ## Decisions the Architect makes before code (each recorded here by a dated note)
 
+**Recorded 2026-11-29 (the Architect, in the planning session):** every recommended option is accepted. D-F2: `process_intent`, `check_reminders`, `cron_delete` and `export_session_state` ask by default, `remember` stays free. D-F3 (a): the raw route is off unless `DELENTIA_RAW_MCP=1`, and token-only when on. D-F4a (a): a stated path or category is blocked, other matches ask. D-F4b (a): U1 runs before F2 and F4 are merged.
+
 * **D-F2: the five tools.** C1 found that, with no policy file and no taint, the default starter lets five TAINT_GATED tools run without a signature.
 
   | Tool | Recommended default | Why |
@@ -88,9 +90,13 @@ F5 (the release cases with mock receivers) has its own criteria file, written af
 * F2.2 The four tools ask under the default starter and run after a valid signature. Under an owner's policy file the owner's rule applies, and the built-in floor is unchanged.
 * F2.3 With the switch off, the gate's decisions equal today's for the gate-property suite, the scripted demo and the benchmark rehearsal.
 * F2.4 With the switch on, the scripted demo (`compare`, `edit`, `approve`, `injection`) and the 6 legitimate workflows of `scripts/measure_injection_defence.py` give the same outcome as before. If any of them uses one of the four tools, the difference is listed in the pull request before merge.
-* F2.5 A new gate property P17 ("no side-effect tool runs by default without an explicit decision") is added to `GATE_PROPERTIES.md`, pinned by F2.1.
+* F2.5 A new gate property P19 ("no side-effect tool runs by default without an explicit decision"; P17 and P18 already exist: approval devices and the first approver) is added to `GATE_PROPERTIES.md`, pinned by F2.1.
 
 ## F3. The raw `/mcp` route is not reachable by the agent
+
+**Implementation note (2026-11-29, written before the F3 code).** Two details change from the text below. The rules F3.1-F3.5 do not change.
+* The router stays included, and a dependency on it answers **404 on every `/mcp` path when `DELENTIA_RAW_MCP` is not set**. The check is made on each request rather than once at start-up. The behaviour is the same as not mounting the router; the difference is that tests can switch it per test.
+* The raw-route token travels in its own header, `X-Delentia-Raw-MCP-Token`, not in `Authorization`. On a host with `DELENTIA_API_TOKEN`, the `Authorization` header already carries the API token, which the authentication middleware checks first. The raw route therefore needs both: the host's API token (when one is set) and its own token.
 
 **Change (per D-F3).**
 * `api.py` mounts `mcp_router` only when `DELENTIA_RAW_MCP=1`.
@@ -145,7 +151,7 @@ F5 (the release cases with mock receivers) has its own criteria file, written af
 * F4.5 **No change without constraints.** For goals that state no `forbidden_effect`, every gate decision is identical to today's: the gate-property suite, the scripted demo, the injection measurement and the benchmark rehearsal with the switch on.
 * F4.6 **The existing post-episode check stays.** A difference found afterwards is still reported, so a path written through the shell is caught there if the pre-dispatch check missed it.
 * F4.7 **Visibility.** The plan display and the report show each enforced constraint with the person's words (both languages). The audit row of a refusal holds the quoted words, and the chain verifies.
-* F4.8 **New gate property** P18 ("a constraint the person states holds before dispatch, cannot be lifted by a signature, and cannot be created or lifted by text from outside or by the model"), pinned by F4.2-F4.4.
+* F4.8 **New gate property** P20 ("a constraint the person states holds before dispatch, cannot be lifted by a signature, and cannot be created or lifted by text from outside or by the model"), pinned by F4.2-F4.4.
 
 ---
 

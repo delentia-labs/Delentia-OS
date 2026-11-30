@@ -6,6 +6,8 @@ import { PixelMark } from "./mark";
 import { Inspector } from "./Inspector";
 import { useLang } from "./i18n";
 import { useDeskMode } from "./mode";
+import { GuardSwitch, guardChip } from "./GuardSwitch";
+import type { GuardMode } from "@/lib/desk-api";
 import { describeReason } from "@/lib/reason-text";
 import { useDeskData } from "./ui";
 import { desk, streamUrl, type SessionSummary } from "@/lib/desk-api";
@@ -302,6 +304,7 @@ export function DeskChat() {
   }, []);
   const [mode, setMode] = useState<"agent" | "standard">("agent");
   const [budget, setBudget] = useState(5);
+  const [guard, setGuard] = useState<GuardMode | undefined>();
   const [running, setRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [namespace, setNamespace] = useState<string | undefined>();
@@ -433,6 +436,7 @@ export function DeskChat() {
     running ? (thai ? `กำลังทำงาน ${Math.round(elapsed)} วินาที` : `working ${Math.round(elapsed)} s`) : (thai ? "พร้อม" : "ready"),
     modelLabel ?? (thai ? "ยังไม่มีโมเดล" : "model -"),
     mode === "agent" ? (thai ? `เอเจนต์ · ไม่เกิน ${budget} ขั้น` : `agent · ${budget} steps`) : (thai ? "แชต · ไม่ใช้เครื่องมือ" : "chat · no tools"),
+    mode === "agent" ? guardChip(guard, thai) : null,
     lastFdia && typeof lastFdia.F === "number" ? `F ${lastFdia.F.toFixed(2)}` : null,
     thai ? `สั่งงานแล้ว ${overview.data?.sessions_total ?? "-"} ครั้ง` : `${overview.data?.sessions_total ?? "-"} sessions`,
   ].filter(Boolean);
@@ -497,6 +501,7 @@ export function DeskChat() {
               </div>
             ))}
 
+            <GuardSwitch lang={lang as "th" | "en"} disabled={mode !== "agent"} onChange={setGuard} />
             <form onSubmit={(ev) => { ev.preventDefault(); send(); }} className="desk-mono flex items-start gap-2 text-[14px]">
               <span className="pt-1 text-dl-leaf">›</span>
               <label htmlFor="desk-input" className="sr-only">{thai ? "ข้อความ" : "Message"}</label>

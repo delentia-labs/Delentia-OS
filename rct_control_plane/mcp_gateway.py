@@ -16,7 +16,7 @@ import subprocess
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
-from fastapi import APIRouter, Request, HTTPException
+from fastapi import APIRouter, Depends, Request, HTTPException
 
 from .intent_compiler import IntentCompiler
 from .cord_security import CORDEngine
@@ -24,6 +24,7 @@ from .policy_language import PolicyEvaluator
 from .default_policies import get_default_policies
 from .exchange_bridge import NeuralExchangeBridge
 from .autonomous_scheduler import AutonomousScheduler
+from .raw_mcp_guard import require as _require_raw_mcp
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,8 @@ MCP_PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "delentia-os-mcp-gateway"
 SERVER_VERSION = "2.0.0"
 
-mcp_router = APIRouter(prefix="/mcp", tags=["Model Context Protocol (MCP)"])
+# F3 (Round 118): off unless DELENTIA_RAW_MCP=1, and then only with its own token, even from loopback (raw_mcp_guard.py).
+mcp_router = APIRouter(prefix="/mcp", tags=["Model Context Protocol (MCP)"], dependencies=[Depends(_require_raw_mcp)])
 
 # Initialize Internal Engines
 compiler = IntentCompiler()

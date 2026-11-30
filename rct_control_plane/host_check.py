@@ -219,10 +219,13 @@ def check_raw_gateway() -> List[Check]:
             people = sum(1 for e in api_tokens.load_entries() if not e.get("disabled") and not e.get("owner"))
     except Exception:                                                  # noqa: BLE001 - H22 already reports an unreadable token file
         pass
-    detail = ("the raw /mcp gateway is a maintenance surface for the owner: it runs its own shell, file and fetch tools outside the governed loop (no signed approval, no taint rule, no owner policy); "
-              "a per-person token gets 403 there. See research/EFFECT_INVENTORY.md")
+    from rct_control_plane import raw_mcp_guard
+    if not raw_mcp_guard.enabled():                                    # F3 (Round 118): off by default
+        return [Check("H24", PASS, "Surface outside the governed loop", raw_mcp_guard.status_line())]
+    detail = ("the raw /mcp gateway is ON: a maintenance surface for the owner that runs its own shell, file and fetch tools outside the governed loop (no signed approval, no taint rule, "
+              f"no owner policy); every request needs the {raw_mcp_guard.HEADER} header, and a per-person token gets 403 there. See research/EFFECT_INVENTORY.md")
     if people:
-        return [Check("H24", INFO, "Surface outside the governed loop", f"{people} ordinary person token(s) exist: they are refused at /mcp, but any owner token reaches it. " + detail)]
+        return [Check("H24", INFO, "Surface outside the governed loop", f"{people} ordinary person token(s) exist: they are refused at /mcp; an owner token with the raw-route token reaches it. " + detail)]
     return [Check("H24", INFO, "Surface outside the governed loop", detail)]
 
 

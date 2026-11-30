@@ -69,6 +69,10 @@ def test_the_gateway_tools_listed_in_the_page_are_the_gateway_tools_that_exist()
 def test_host_check_tells_the_owner_about_the_surface_outside_the_loop(monkeypatch):
     from rct_control_plane import host_check
     monkeypatch.delenv("DELENTIA_API_TOKENS_FILE", raising=False)
+    monkeypatch.delenv("DELENTIA_RAW_MCP", raising=False)
+    off = host_check.check_raw_gateway()                       # F3 (Round 118): off by default, which is the safe state
+    assert len(off) == 1 and off[0].id == "H24" and off[0].status == host_check.PASS and "off" in off[0].detail
+    monkeypatch.setenv("DELENTIA_RAW_MCP", "1")
     checks = host_check.check_raw_gateway()
     assert len(checks) == 1 and checks[0].id == "H24" and checks[0].status == host_check.INFO
     assert "outside the governed loop" in checks[0].detail and "EFFECT_INVENTORY.md" in checks[0].detail

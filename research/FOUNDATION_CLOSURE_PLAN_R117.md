@@ -82,6 +82,8 @@ The agent's shell scrubs `*TOKEN*` variables, so a host with a token is protecte
 
 ## 3. The slogan (two lines, for a first contact)
 
+**Recorded 2026-11-29:** the Architect approved both lines, in English and in Thai, as written below.
+
 **English (proposed, keeps the owner's line as line 1):**
 > **AI may propose the future. The Architect governs what is allowed to become reality.**
 > A self-hosted agent runtime: the model proposes, your rules and your signature decide, and every action leaves a record you can verify.

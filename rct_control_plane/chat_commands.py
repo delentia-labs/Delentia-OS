@@ -160,6 +160,25 @@ def _accept(ctx: Dict[str, Any], arg: str) -> str:
     return "Okay, I will keep the result as it is. Nothing was run again."
 
 
+def _mode(ctx: Dict[str, Any], arg: str) -> str:
+    """Autonomy modes v0.1 (B2): show, tighten, or lift a strict you set yourself. A strict the owner set stays until the owner lifts it."""
+    from rct_control_plane import autonomy
+    want = arg.strip().lower()
+    if not want:
+        e = autonomy.entry(ctx["namespace"])
+        who = {"owner": "the owner", "self": "you"}.get(str(e.get("set_by")), "the default")
+        return f"guard: {e['mode']} (set by {who}). /mode strict asks before every write or command; /mode flow goes back to the normal rules."
+    if want not in autonomy.MODES:
+        return "use /mode, /mode strict or /mode flow"
+    try:
+        row = autonomy.set_mode(ctx["namespace"], want, set_by="self", source="chat", persistence=ctx.get("persistence"))
+    except autonomy.AutonomyError as exc:
+        return f"not changed: {exc}"
+    if want == "strict":
+        return f"guard: strict from your next action (was {row['from']})."
+    return f"guard: flow from your next request (was {row['from']}); a request already running stays strict until it ends."
+
+
 COMMANDS: Dict[str, tuple] = {
     "help": (_help, "this list"),
     "whoami": (_whoami, "who the agent thinks you are"),
@@ -168,6 +187,7 @@ COMMANDS: Dict[str, tuple] = {
     "approvals": (_approvals, "your requests that wait for the owner's signature"),
     "search": (_search, "search your earlier requests: /search <words>"),
     "model": (_model, "which model answers"),
+    "mode": (_mode, "guard: /mode, /mode strict (ask before every write or command), /mode flow (normal rules)"),
     "suggestions": (_suggestions, "things I offered to remember for you"),
     "remember": (_remember, "keep a suggestion: /remember <id>"),
     "skip": (_skip, "throw a suggestion away: /skip <id>"),

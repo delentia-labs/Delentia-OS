@@ -84,7 +84,7 @@ External MCP servers (`mcp__<server>__<tool>`) and services reached through the 
 
 ## 3. Surfaces that are NOT mediated by the governed loop
 
-The raw JSON-RPC gateway (`rct_control_plane/mcp_gateway.py`, route `/mcp`) runs its own tools. It answers 403 to a per-person token (owner only) and has its own workspace boundary, but it applies **no signed approval, no taint rule and no owner policy**. Treat it as a maintenance surface for the host's owner, and leave it off a host that people other than the owner can reach.
+The raw JSON-RPC gateway (`rct_control_plane/mcp_gateway.py`, route `/mcp`) runs its own tools. It answers 403 to a per-person token (owner only) and has its own workspace boundary, but it applies **no signed approval, no taint rule and no owner policy**. Treat it as a maintenance surface for the host's owner, and leave it off a host that people other than the owner can reach. **Since Round 118 (F3) it is off by default** (`DELENTIA_RAW_MCP=1` turns it on), and when on every request needs its own token in `X-Delentia-Raw-MCP-Token`, even from loopback, so a process the agent starts cannot reach it on a token-less machine.
 
 | Gateway tool | What it can do |
 |---|---|

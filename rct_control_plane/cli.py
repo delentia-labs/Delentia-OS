@@ -1624,6 +1624,40 @@ def version_command(output: str) -> None:
 # ─── serve command ────────────────────────────────────────────────────────────
 
 
+@cli.group("mode")
+def mode_group() -> None:
+    """Guard (autonomy mode): flow = your normal rules, strict = every write or command asks, one at a time. A mode only tightens."""
+
+
+@mode_group.command("show")
+@click.option("--namespace", default="cli", show_default=True, help="Whose mode (a person's namespace).")
+def mode_show(namespace: str) -> None:
+    """Show the stored mode of NAMESPACE and where it came from."""
+    from rct_control_plane import autonomy
+    e = autonomy.entry(namespace)
+    when = time.strftime("%Y-%m-%d %H:%M", time.localtime(e["at"])) if e.get("at") else "-"
+    click.echo(f"{namespace}: {e['mode']} (set by {e.get('set_by') or '-'}, from {e.get('source') or '-'}, at {when}; store {autonomy.store_path()})")
+
+
+@mode_group.command("set")
+@click.argument("mode", type=click.Choice(["flow", "strict"]))
+@click.option("--namespace", default="cli", show_default=True, help="Whose mode (a person's namespace).")
+def mode_set(mode: str, namespace: str) -> None:
+    """Store MODE for NAMESPACE (as the owner). The change is written to the audit chain."""
+    from rct_control_plane import autonomy
+    persistence = None
+    try:
+        from rct_control_plane.mcp_server import _kernel
+        persistence = _kernel._persistence
+    except Exception:                                                    # noqa: BLE001 - the mode is still stored; the row is missing and says so below
+        pass
+    try:
+        row = autonomy.set_mode(namespace, mode, set_by="owner", source="cli", persistence=persistence)
+    except autonomy.AutonomyError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"{namespace}: {row['from']} -> {row['to'] if 'to' in row else mode}" + ("" if persistence is not None else " (the audit chain could not be opened: no row written)"))
+
+
 @cli.group("model")
 def model_group():
     """
@@ -3827,6 +3861,8 @@ def serve_command(host: str, port: int, reload: bool, workers: int, allow_no_aut
     click.echo(f"  Swagger: http://{host}:{port}/docs")
     click.echo(f"  Health: http://{host}:{port}/health")
     click.echo("  Daemon: reminder polling + gateways active (GET /v1/daemon/status)")
+    from rct_control_plane import raw_mcp_guard
+    click.echo("  " + raw_mcp_guard.status_line())
     from rct_control_plane import update_check
     update_notice = update_check.banner_line(update_check.cached_state())      # last known answer; the Desk refreshes it, this line never waits for the internet
     if update_notice:
@@ -4320,8 +4356,10 @@ def workflow_run(yaml_path: str, poll_interval: float) -> None:
 @click.option("--criteria-file", type=click.Path(exists=True, dir_okay=False), default=None, help="JSON acceptance criteria; show the plan before execution.")
 @click.option("--planning-context-file", type=click.Path(exists=True, dir_okay=False), default=None, help="Declared context or bounded semantic_plan request JSON; requires criteria.")
 @click.option("--derive-plan", is_flag=True, help="Derive bounded prerequisites from criteria without a model; requires criteria.")
+@click.option("--mode", "--autonomy", "autonomy_mode", type=click.Choice(["flow", "strict"]), default=None,
+              help="Guard for this run only: strict asks for every write or command; flow is your normal rules. It can only tighten a stored mode.")
 def agent_command(goal: str, max_iterations: int, max_seconds: float, namespace: Optional[str], criteria_file: Optional[str] = None,
-                  planning_context_file: Optional[str] = None, derive_plan: bool = False) -> None:
+                  planning_context_file: Optional[str] = None, derive_plan: bool = False, autonomy_mode: Optional[str] = None) -> None:
     """Run GOAL through the real, governed autonomous agent loop (Round 44
     Phase J.3) - FDIA gate, JITNA signing, RCT-7 decomposition, Delta
     persistence, and Skill Library retrieval/extraction all wired in
@@ -4337,6 +4375,11 @@ def agent_command(goal: str, max_iterations: int, max_seconds: float, namespace:
     from rct_control_plane.mcp_server import _kernel, mcp
 
     ns = namespace or f"cli-agent-{uuid.uuid4().hex[:8]}"
+    if autonomy_mode:
+        from rct_control_plane import autonomy
+        os.environ[autonomy.RUN_ENV] = autonomy_mode
+        effective = autonomy.stricter(autonomy.current(ns), autonomy_mode)
+        click.echo(f"guard: {effective}" + ("" if effective == autonomy_mode else f" (a stored strict mode for {ns} wins over --mode {autonomy_mode})"))
 
     async def _run() -> dict:
         if derive_plan and planning_context_file:
@@ -5807,9 +5850,13 @@ def demo_reset(root: Optional[str]) -> None:
 @click.option("--max-iterations", default=8, show_default=True)
 @click.option("--max-seconds", default=300.0, show_default=True)
 @click.option("--scripted", is_flag=True, help="No model needed: a fixed program stands in for the model (compare | budget | edit). Tools, gate, signatures and audit are real.")
-def demo_run(goal: str, root: Optional[str], max_iterations: int, max_seconds: float, scripted: bool) -> None:
+@click.option("--mode", "--autonomy", "autonomy_mode", type=click.Choice(["flow", "strict"]), default=None, help="Guard for this run only (tighten only).")
+def demo_run(goal: str, root: Optional[str], max_iterations: int, max_seconds: float, scripted: bool, autonomy_mode: Optional[str] = None) -> None:
     """Run GOAL: compare | edit | remember | ask | budget | injection, or any sentence of your own."""
     import asyncio
+    if autonomy_mode:
+        from rct_control_plane import autonomy
+        os.environ[autonomy.RUN_ENV] = autonomy_mode
     from rct_control_plane import demo as demo_module
     from rct_control_plane import demo_lang
     from rct_control_plane.model_config import ModelConfigError
