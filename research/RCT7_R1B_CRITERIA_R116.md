@@ -30,3 +30,14 @@
 ## What R-1b does not do
 
 It does not make the compiler read any single sentence better. It does not touch the kernel's THINK step (the benchmark harness shows no plan; R-2 alone uses `kind_of`). It is not evidence that a plan helps a model: that is R-3.
+
+## Revision 1 (written after version 1 failed K2, before version 2 was run)
+
+**Version 1 result.**
+- K1 met: TC-003 reads `DEBUG`.
+- K3 met: no workflow kind changed.
+- **K2 failed:** development 60 -> 58, held-out 19 -> 19. g07 ("The login page throws a 500 error after the last update. Fix it ...") became `REFACTOR`, and g78 became `TEST`. The first sentence describes the problem and compiles to an action kind of its own, so "the first action sentence decides" picks a description over the task. Version 1 is not adopted.
+
+**Version 2.** The sentences are consulted ONLY when the whole goal compiles to `QUERY` or to nothing. That is the defect's exact condition: a whole goal read as a question although one of its sentences asks for an action. In that case the first sentence that states the task (skips as in version 1) and compiles to an action kind decides. Otherwise the whole goal decides, as today.
+
+**Same rules K1-K4, unchanged.** This is the only revision. If version 2 fails any rule, R-1b is not adopted, and R-3 runs with the plan showing the whole goal's kind; that limit is written into R-3's criteria.
