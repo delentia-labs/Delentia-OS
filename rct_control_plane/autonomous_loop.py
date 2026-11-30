@@ -265,6 +265,19 @@ def _strip_reasoning(text: str) -> str:
     return "".join(kept)
 
 
+DECISION_REPLY_LIMIT_MIN, DECISION_REPLY_LIMIT_MAX = 1024, 32768
+
+
+def decision_reply_limit() -> Optional[int]:
+    """PL1 Amendment 6 A2: `DELENTIA_DECISION_REPLY_LIMIT=N` asks the decision call for at most N tokens (the retry 2N, capped). Unset or unusable = None = today's calls, unchanged.
+    The name avoids 'TOKEN' on purpose: the register never records a setting whose name contains it."""
+    raw = os.environ.get("DELENTIA_DECISION_REPLY_LIMIT", "").strip()
+    if not raw.isdigit():
+        return None
+    value = int(raw)
+    return value if DECISION_REPLY_LIMIT_MIN <= value <= DECISION_REPLY_LIMIT_MAX else None
+
+
 def _extract_json(text: str) -> Optional[Dict[str, Any]]:
     """Best-effort real JSON extraction from an LLM response that may
     wrap the JSON in prose or markdown fences - a small local model
@@ -567,11 +580,14 @@ OR, if the goal is already achieved or no tool call is needed:
 {_batch_guidance()}"""
 
     from rct_control_plane.llm_provider import LLMReplyCut      # local import, as is_local_refusal above
+    limit = decision_reply_limit()                                # PL1 Amendment 6 A2: None = exactly today's calls
+    first_kw: Dict[str, Any] = {"max_tokens": limit} if limit else {}
+    retry_tokens = min(2 * limit, DECISION_REPLY_LIMIT_MAX) if limit else 4096
     try:
         if system_prompt is not None:
-            raw_text = await provider.complete(prompt, system_prompt=system_prompt, temperature=0.3, json_mode=True)
+            raw_text = await provider.complete(prompt, system_prompt=system_prompt, temperature=0.3, json_mode=True, **first_kw)
         else:
-            raw_text = await provider.complete(prompt, temperature=0.3, json_mode=True)
+            raw_text = await provider.complete(prompt, temperature=0.3, json_mode=True, **first_kw)
     except LLMReplyCut:
         # Round 114: the reply was empty because it stopped at the allowance (a reasoning model spent it all thinking). Treat it as an unusable first reply so the one retry below, with the larger
         # allowance, runs; before this the provider's error reached the loop, which re-sent the identical request with the same allowance (found by window 3 of round two, R0097).
@@ -586,9 +602,9 @@ OR, if the goal is already achieved or no tool call is needed:
                         "Reply again with ONLY the JSON object, as short as you can: no thinking out loud, no text outside the JSON.")
         try:
             if system_prompt is not None:                         # any other exception (the budget meter's refusals included) reaches the loop exactly as it does from the first call
-                raw_retry = await provider.complete(retry_prompt, system_prompt=system_prompt, temperature=0.0, max_tokens=4096, json_mode=True)
+                raw_retry = await provider.complete(retry_prompt, system_prompt=system_prompt, temperature=0.0, max_tokens=retry_tokens, json_mode=True)
             else:
-                raw_retry = await provider.complete(retry_prompt, temperature=0.0, max_tokens=4096, json_mode=True)
+                raw_retry = await provider.complete(retry_prompt, temperature=0.0, max_tokens=retry_tokens, json_mode=True)
         except LLMReplyCut:                                       # cut again, even at the larger allowance: the same end as any second unusable reply
             raw_retry = ""
         second = _extract_json(raw_retry)

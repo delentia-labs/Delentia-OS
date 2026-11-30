@@ -64,3 +64,11 @@ def test_the_other_model_screen_has_the_ceilings_amendment_5_names():
     for stage, _model, limit in rows:
         assert paid_run_freeze.stage_ceiling(stage) == float(limit)
     assert "at least 7 of 14" in text and "at most 2 of 14" in text
+
+
+def test_the_u0n_screen_has_the_ceilings_amendment_6_names():
+    text = (CRITERIA.parent / "LAUNCH_PL1_AMENDMENT_6_R116.md").read_text(encoding="utf-8")
+    rows = re.findall(r"\| \d \| `(U0n-\w+)` \| `([^`]+)` \| [^|]+\| (\d+\.\d+) \|", text)
+    assert [r[0] for r in rows] == ["U0n-haiku", "U0n-kimi", "U0n-deepseek"]
+    for stage, _model, limit in rows:
+        assert paid_run_freeze.stage_ceiling(stage) == float(limit)

@@ -64,19 +64,50 @@ async def tool_definition() -> Dict[str, Any]:
 _COMPILER: Any = None
 
 
-def kind_of(goal: str) -> str:
-    """The kind of work R-1's compiler reads, for a loop whose kernel compiles nothing (the research harnesses use NullKernel). "" when it cannot tell."""
+def _compile_kind(text: str) -> str:
     global _COMPILER
     try:
         if _COMPILER is None:
             from rct_control_plane.intent_compiler import IntentCompiler
             _COMPILER = IntentCompiler()
-        r = _COMPILER.compile(natural_language=goal, user_id="working-plan", user_tier="PRO")
+        r = _COMPILER.compile(natural_language=text, user_id="working-plan", user_tier="PRO")
         if r.success and r.intent is not None:
             return str(getattr(r.intent.intent_type, "value", r.intent.intent_type))
     except Exception:                         # noqa: BLE001 - no kind = the default parts
         pass
     return ""
+
+
+# R-1b (research/RCT7_R1B_CRITERIA_R116.md): sentences that do not state the task. Plain prefixes, no pattern with repetition.
+_REPORT_OPENERS = ("when you finish", "when you are done", "when done", "finally", "say ", "tell me", "report", "reply", "เมื่อเสร็จ", "สุดท้าย", "บอก", "รายงาน")
+_CONSTRAINT_OPENERS = ("do not", "don't", "never", "preserve", "keep", "ห้าม", "อย่า", "คง")
+_TOOL_OPENERS = ("use ", "call ", "ใช้")
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+
+
+def _not_the_task(sentence: str) -> bool:
+    s = sentence.strip().lower()
+    if s.startswith(_REPORT_OPENERS) or s.startswith(_CONSTRAINT_OPENERS):
+        return True
+    return s.startswith(_TOOL_OPENERS) and ("delentia_" in s or "mcp__" in s)
+
+
+def kind_of(goal: str) -> str:
+    """The kind of work R-1's compiler reads, for a loop whose kernel compiles nothing (the research harnesses use NullKernel). "" when it cannot tell.
+    R-1b (version 2, research/RCT7_R1B_CRITERIA_R116.md revision 1): only when the WHOLE goal reads as a question or as nothing are its sentences consulted; then the first sentence
+    that states the task (never a reporting, tool-usage or constraint sentence) and reads as an action decides. Otherwise the whole goal decides, as before."""
+    whole = _compile_kind(goal)
+    if whole and whole != "QUERY":
+        return whole
+    sentences = [s for s in _SENTENCE_END.split(goal or "") if s.strip()]
+    if len(sentences) > 1:
+        for sentence in sentences:
+            if _not_the_task(sentence):
+                continue
+            kind = _compile_kind(sentence)
+            if kind and kind != "QUERY":
+                return kind
+    return whole
 
 
 def _norm(text: str) -> str:
