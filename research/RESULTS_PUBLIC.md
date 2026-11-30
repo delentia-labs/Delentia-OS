@@ -4,6 +4,15 @@ Every line below is an entry of `research/RESULTS_REGISTER.jsonl`, an append-onl
 
 Limits that apply to every entry: one machine, one author, small samples (the count n is shown), labels written by the author or by the owner of the project and not by an independent party, and no result is a claim about any other model.
 
+## R0133: U0n-deepseek (fail)
+
+- Model and arm: `deepseek/deepseek-v4-flash`, d0, provider openrouter
+- Date: 2026-11-30T09:59:59Z; code: commit `673d929` (with uncommitted changes)
+- Rule: `research/LAUNCH_PL1_AMENDMENT_6_R116.md`, committed before the result
+- Cost: estimated $0.1000, provider's figure $0.0510
+- Units behind the verdict: 14; figures: hard failures 5, x invalid runs 0, x no usable reply 0, x oracle passed 2, x parse error 0, x replies at cap 3, x stuck repeating 7, x two or more writes 8; failure label: other
+- What it says: PL1 Amendment 6 stage U0n-deepseek with DELENTIA_DECISION_REPLY_LIMIT=8192 (recorded in the freeze), run at b33fa949 with a clean tree after main CI there was green; registered on the results branch made at that commit. Key limit 0.30, guard ledger $0.0509 = Keys page $0.051, 146 calls, 0 refusals. FAIL: B2' stuck_repeating 7 of 14 (max 2); B1' 8 of 14 met; B3' 0 (parse_error 6 -> 0 as pre-registered: the U0m inconclusive was the allowance). The 5 hard failures are real one-line 'All tests pass.' claims with hidden tests failing. Seed 5013 broke the package import and the test tool showed only 'collection failure' (defect D3b, fixed in #357).
+
 ## R0132: U0n-kimi (fail)
 
 - Model and arm: `moonshotai/kimi-k2-0905`, d0, provider openrouter
@@ -1192,4 +1201,4 @@ Limits that apply to every entry: one machine, one author, small samples (the co
 - Units behind the verdict: 7
 - What it says: 7 of 7 on the 59-run free DAAES suite, code of 2026-10-26 (main before #195); hashes normalise line endings
 
-Entries: 132. Total actual cost registered: $12.0537.
+Entries: 133. Total actual cost registered: $12.1047.
