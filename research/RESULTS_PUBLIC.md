@@ -4,6 +4,15 @@ Every line below is an entry of `research/RESULTS_REGISTER.jsonl`, an append-onl
 
 Limits that apply to every entry: one machine, one author, small samples (the count n is shown), labels written by the author or by the owner of the project and not by an independent party, and no result is a claim about any other model.
 
+## R0134: U2 (not_run)
+
+- Model and arm: `moonshotai/kimi-k2`, b0s,d0, provider openrouter
+- Date: 2026-11-30T10:00:44Z; code: commit `9d2702a`
+- Rule: `research/LAUNCH_PL1_CRITERIA_R116.md`, committed before the result
+- Cost: no money spent
+- Units behind the verdict: not stated
+- What it says: PL1 U2 (utility, second model from another maker) NOT bought, per Amendment 7 decision 1 and the D-U rule: the named model moonshotai/kimi-k2 was withdrawn from OpenRouter on 2026-11-29; no model from another maker passes U0 at b33fa949 (kimi-k2-0905 R0132 fail, deepseek-v4-flash R0133 fail, both on stuck_repeating); kimi-k2-0905 also costs $0.045 per run, above the $0.03 price-probe rule. S1's second model is postponed for the same reason. Launch sentences name haiku only. Nothing was spent.
+
 ## R0133: U0n-deepseek (fail)
 
 - Model and arm: `deepseek/deepseek-v4-flash`, d0, provider openrouter
@@ -1201,4 +1210,4 @@ Limits that apply to every entry: one machine, one author, small samples (the co
 - Units behind the verdict: 7
 - What it says: 7 of 7 on the 59-run free DAAES suite, code of 2026-10-26 (main before #195); hashes normalise line endings
 
-Entries: 133. Total actual cost registered: $12.1047.
+Entries: 134. Total actual cost registered: $12.1047.
