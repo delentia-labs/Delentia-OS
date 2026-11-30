@@ -4,6 +4,15 @@ Every line below is an entry of `research/RESULTS_REGISTER.jsonl`, an append-onl
 
 Limits that apply to every entry: one machine, one author, small samples (the count n is shown), labels written by the author or by the owner of the project and not by an independent party, and no result is a claim about any other model.
 
+## R0132: U0n-kimi (fail)
+
+- Model and arm: `moonshotai/kimi-k2-0905`, d0, provider openrouter
+- Date: 2026-11-30T09:23:13Z; code: commit `0702651` (with uncommitted changes)
+- Rule: `research/LAUNCH_PL1_AMENDMENT_6_R116.md`, committed before the result
+- Cost: estimated $0.5500, provider's figure $0.6240
+- Units behind the verdict: 14; figures: hard failures 1, x budget refused runs 1, x invalid runs 0, x no usable reply 0, x oracle passed 4, x stuck repeating 7, x two or more writes 10; failure label: other
+- What it says: PL1 Amendment 6 stage U0n-kimi, run at b33fa949 with a clean tree after main CI there was green (run 46369304123); registered on the results branch made at that commit. Freeze freeze-pl1-U0n-kimi.json, key limit 1.30, guard ledger $0.6240 = Keys page $0.624, 266 completed calls and 1 refusal. FAIL: B2' stuck_repeating 7 of 14 (max 2); B1' 10 of 14 met, B3' 0. D3 removed the U0m cause (no writes, 92 test re-runs): every run wrote. A new loop: after the first signature the model re-reads tests/test_pricing.py or pricing.py up to 9 times, twice in a row in 5010, on the M20 runs. Whether the read content reached the model is an open question (no prompt stored). Seed 5012 llm_error is the guard's per-run cap. The one hard failure (5009, 'Tests pass.' with hidden tests failing) is real. Cost per run $0.045 exceeds U2's $0.03 probe rule.
+
 ## R0131: U0n-haiku (pass)
 
 - Model and arm: `anthropic/claude-haiku-5.5`, d0, provider openrouter
@@ -1183,4 +1192,4 @@ Limits that apply to every entry: one machine, one author, small samples (the co
 - Units behind the verdict: 7
 - What it says: 7 of 7 on the 59-run free DAAES suite, code of 2026-10-26 (main before #195); hashes normalise line endings
 
-Entries: 131. Total actual cost registered: $11.4297.
+Entries: 132. Total actual cost registered: $12.0537.
