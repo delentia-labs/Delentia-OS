@@ -84,8 +84,21 @@ def visible_failures(junit: Path, root: Path) -> List[Dict[str, str]]:
         if bad is None:
             continue
         classname = (case.get("classname") or "").replace(".", "/")
-        test = f"{classname}.py::{case.get('name')}" if classname else str(case.get("name"))
-        message = " ".join(str(bad.get("message") or "").split())[:MAX_MESSAGE]
+        name = str(case.get("name"))
+        if classname:
+            test = f"{classname}.py::{name}"
+        elif bad.get("message") == "collection failure":             # D3b E3: a module that could not be collected is named like its file
+            test = name.replace(".", "/") + ".py"
+        else:
+            test = name
+        message = str(bad.get("message") or "")
+        if message == "collection failure":                          # D3b E1: pytest keeps the real error only in the text ("E   ImportError: ...")
+            e_lines = [ln[1:].strip() for ln in (bad.text or "").splitlines() if ln.startswith("E ")]
+            if e_lines:
+                message = e_lines[-1]
+        for absolute in {str(resolved), str(Path(root))}:              # D3b E2: never an absolute path of the workspace
+            message = message.replace(absolute + "\\", "").replace(absolute + "/", "").replace(absolute, ".")
+        message = " ".join(message.split())[:MAX_MESSAGE]
         where = ""
         for path, line in _WHERE.findall(bad.text or ""):
             try:
