@@ -2,6 +2,7 @@
 // A contract test (test_ui_contracts_round101_real.py) fails when a tool exists without a line here, so a new tool cannot ship untranslated.
 export const TOOL_TH: Record<string, string> = {
   delentia_ask_user: "ถามผู้ใช้หนึ่งคำถามแล้วรอคำตอบ ใช้เมื่อขาดข้อมูลที่มีแต่ผู้ใช้รู้เท่านั้น",
+  delentia_plan_note: "บันทึกสิ่งที่พบลงในแผนงานของงานนี้ (พบ แก้แล้ว ตรวจแล้ว ตัดออก) พร้อมข้อความอ้างอิงจากผลของเครื่องมือ ไม่อ่าน ไม่เขียน ไม่ส่งสิ่งใด",
   delentia_assemble_nodes: "รันอัลกอริทึมวิเคราะห์ที่ติดมากับเคอร์เนลตามชื่อ (อ่านไฟล์หรือเอกสารของคุณไม่ได้)",
   delentia_autonomous_loop: "วงรอบตัดสินใจ-ทำ-สังเกตแบบอัตโนมัติผ่านเครื่องมือของเคอร์เนล (ใช้ข้อมูลของผู้เรียกเท่านั้น)",
   delentia_browse_page: "เปิดหน้าเว็บหนึ่งหน้าในเบราว์เซอร์จริงแล้วคืนสิ่งที่คนเห็น: ชื่อ ข้อความ และลิงก์ได้ถึง 40 อัน (อ่านอย่างเดียว)",

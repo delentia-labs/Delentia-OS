@@ -76,12 +76,13 @@ Changing the arguments, goal, tool or namespace of a stored action after it was 
 
 ### P6 - Every entrant path uses the gate
 
-Only four code sites hand a call to the tool server (the single-call path, the batch path, warm replay of read-only evidence, and the runner of an approved action that resume reaches only after the claim, for one action or for a confirmed plan); a batch is held whole when one call needs a signature; no module builds an ungoverned loop.
+Only three code sites hand a call to the tool server (one dispatch method, reached only from the single-call path and the batch path, warm replay of read-only evidence, and the runner of an approved action that resume reaches only after the claim, for one action or for a confirmed plan); a batch is held whole when one call needs a signature; no module builds an ungoverned loop.
 
 - **Assumes:** Static check of the two loop modules; an external process that talks to the tool server directly (the raw /mcp gateway) is the owner's route and is covered by the route test.
 - **Not covered:** No model checking of the approval flow as a state machine (Protocol 13 suggests it; not done).
 - **Pinned by:**
   - `test_gate_properties_round65_real.py::test_p6_only_the_known_choke_points_call_a_tool`
+  - `test_gate_properties_round65_real.py::test_p6_the_dispatch_method_is_reached_only_from_the_two_gated_paths`
   - `test_gate_properties_round65_real.py::test_p6_the_approved_action_runner_is_reached_only_from_resume_and_the_plan_runner`
   - `test_gate_properties_round65_real.py::test_p6_a_batch_is_gated_call_by_call_before_any_of_it_runs`
   - `test_agent_factory_governance_real.py::test_no_production_module_constructs_a_plain_autonomous_loop`
