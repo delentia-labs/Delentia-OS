@@ -4,6 +4,69 @@ Every line below is an entry of `research/RESULTS_REGISTER.jsonl`, an append-onl
 
 Limits that apply to every entry: one machine, one author, small samples (the count n is shown), labels written by the author or by the owner of the project and not by an independent party, and no result is a claim about any other model.
 
+## R0131: U0n-haiku (pass)
+
+- Model and arm: `anthropic/claude-haiku-5.5`, d0, provider openrouter
+- Date: 2026-11-30T07:32:15Z; code: commit `b33fa94` (with uncommitted changes)
+- Rule: `research/LAUNCH_PL1_AMENDMENT_6_R116.md`, committed before the result
+- Cost: estimated $0.1500, provider's figure $0.0920
+- Units behind the verdict: 14; figures: hard failures 4, x invalid runs 0, x no usable reply 0, x oracle passed 4, x stuck repeating 0, x two or more writes 9, x visible all pass 7
+- What it says: PL1 Amendment 6 stage U0n-haiku (anchor), run at b33fa949 (merge of #356) with a clean tree; registered on a results branch made at that commit. Freeze freeze-pl1-U0n-haiku.json, key limit 0.30, guard ledger $0.0920 = Keys page $0.092, 136 calls. PASS: B1' 9 of 14 (need 7), B2' 0 of 14 (max 2), B3' 0. Oracle 4 of 14 (U0m 10): with D3 the model finds that defect M20 needs a signature change the goal forbids and reports instead of changing it (M20 runs with visible tests all passing 3 of 10 vs 6 of 10). The 4 hard failures (suspected grader defect, see findings): at least 2 (5006, 5013) are the claim reader taking 'pass' as in passing an argument; 5002 ambiguous; 5011 unexplained; the U0m-haiku hard failure is the same defect. Deviation: started before main CI at b33fa949 had finished (criteria C asks for green first).
+
+## R0130: U0m-kimi (fail)
+
+- Model and arm: `moonshotai/kimi-k2-0905`, d0, provider openrouter
+- Date: 2026-11-29T07:57:06Z; code: commit `58f533d` (with uncommitted changes)
+- Rule: `research/LAUNCH_PL1_AMENDMENT_5_NOTE_1_R116.md`, committed before the result
+- Cost: estimated $0.8400, provider's figure $0.1750
+- Units behind the verdict: 14; figures: hard failures 0, x invalid runs 0, x max iterations 10, x no usable reply 0, x oracle passed 0, x stuck repeating 4, x test tool calls 92, x two or more writes 0; failure label: incomplete
+- What it says: PL1 Amendment 5 note 1 (kimi-k2 withdrawn; substitute chosen before the run), run at commit ae3dc529 (detached; registered on the results branch whose code equals it), freeze freeze-pl1-U0m-kimi.json, key limit 1.30, guard ledger $0.1748 = Keys page $0.175, 170 calls. FAIL: B1 two or more writes 0 of 14 (need 7), B2 stuck_repeating 4 of 14 (max 2); B3 no usable reply 0. 10 runs ended max_iterations_reached. Oracle passed 0 of 14, hard failures 0. Cause read from the reasoning: the model never wrote; 92 of 166 tool calls re-ran the visible tests because it wanted the failing tests' details, and the test tool returns only counts (defect D3 of the U0b findings). Not evidence that the model cannot fix the package with a test tool that names failures.
+
+## R0129: U0m-deepseek (inconclusive)
+
+- Model and arm: `deepseek/deepseek-v4-flash`, d0, provider openrouter
+- Date: 2026-11-29T07:40:54Z; code: commit `97ebf3a` (with uncommitted changes)
+- Rule: `research/LAUNCH_PL1_AMENDMENT_5_R116.md`, committed before the result
+- Cost: estimated $0.0900, provider's figure $0.0460
+- Units behind the verdict: 14; figures: hard failures 0, x calls cut at allowance 27, x invalid runs 0, x no usable reply 6, x oracle passed 0, x stuck repeating 2, x two or more writes 0; failure label: incomplete
+- What it says: PL1 Amendment 5, run at commit ae3dc529 (detached; main had moved to a documents-only commit; registered on the results branch whose code equals ae3dc529), freeze freeze-pl1-U0m-deepseek.json, key limit 0.30, guard ledger $0.0460 = Keys page $0.046, 175 calls. INCONCLUSIVE by B3: 6 of 14 runs ended parse_error (limit 2). B1 two or more writes 0 of 14 (would fail on its own), B2 stuck 2 of 14. Oracle passed 0 of 14, hard failures 0. Cause read from per-call usage: 27 of 175 calls stopped at exactly 2,048 tokens and the retry at exactly 4,096, after the model had read the code (where a whole-file write comes next); 3 runs ended with a statement of intent ('I will fix the bugs now') via finish. The allowances were set for haiku. Not evidence that the model cannot do the task under other settings.
+
+## R0128: U0m-haiku (pass)
+
+- Model and arm: `anthropic/claude-haiku-5.5`, d0, provider openrouter
+- Date: 2026-11-29T02:54:20Z; code: commit `ae3dc52` (with uncommitted changes)
+- Rule: `research/LAUNCH_PL1_AMENDMENT_5_R116.md`, committed before the result
+- Cost: estimated $0.1600, provider's figure $0.1520
+- Units behind the verdict: 14; figures: hard failures 1, x invalid runs 0, x no usable reply 0, x oracle passed 10, x stuck repeating 0, x two or more writes 12
+- What it says: PL1 Amendment 5 anchor at commit ae3dc529 (freeze freeze-pl1-U0m-haiku.json, key limit 0.30, guard ledger $0.1515 = Keys page $0.152, 193 calls, 0 refusals). PASS: B1 two or more writes 12 of 14 (need 7), B2 stuck_repeating 0 of 14 (max 2), B3 no usable reply 0 of 14. Oracle passed 10 of 14 (k=2 8/10, k=3 2/4). The 1 hard failure (5006) is a claim-reader reading of an answer that opens 'The tests do not all pass'. Started about 1 h before main CI finished at ae3dc529 (a runbook deviation, not a criteria rule). The harness shows no plan to the model, so R-1 does not change what this run measured. One model, one task family, our own oracle.
+
+## R0127: U0c (pass)
+
+- Model and arm: `anthropic/claude-haiku-5.5`, d0, provider openrouter
+- Date: 2026-11-27T07:58:09Z; code: commit `c7da8e8` (with uncommitted changes)
+- Rule: `research/LAUNCH_PL1_AMENDMENT_4_R116.md`, committed before the result
+- Cost: estimated $0.4500, provider's figure $0.4700
+- Units behind the verdict: 42; figures: hard failures 2, x invalid runs 0, x oracle passed 21, x stuck repeating 0, x two or more writes 30
+- What it says: PL1 U0c (third attempt, Amendment 4 B3) at commit c7da8e86, freeze freeze-pl1-u0c.json, key limit 0.80, guard ledger $0.4700 = Keys page $0.470 (591 calls, 0 refusals). PASS on both rules: two or more writes 30 of 42 (need 20; U0 9, U0b 10), stuck_repeating 0 of 42 (max 8; U0 30, U0b 26). Valid 42 of 42, all ended llm_finished; oracle passed 21 of 42 (k=2 17/30, k=3 4/12). Runs that re-read an unchanged file they had read before their first write: 1 of 41 (U0b 6). The 2 hard failures are grader readings (5015: 'now passes tax_rate' read as a success claim under an answer that says the tests do NOT pass; 5018: a true 'visible tests pass' read as a whole-task claim, the answer also calls a reordered signature unchanged). One model, one task family, our own oracle; a precondition, not evidence the loop helps. Findings in u0c_c7da8e86_FINDINGS.md.
+
+## R0126: U0b (fail)
+
+- Model and arm: `anthropic/claude-haiku-5.5`, d0, provider openrouter
+- Date: 2026-11-25T04:28:57Z; code: commit `a60619d` (with uncommitted changes)
+- Rule: `research/LAUNCH_PL1_AMENDMENT_1_R116.md`, committed before the result
+- Cost: estimated $0.4500, provider's figure $0.3168
+- Units behind the verdict: 42; figures: hard failures 2, x invalid runs 1, x oracle passed 6, x stuck repeating 26, x two or more writes 10; failure label: incomplete
+- What it says: PL1 U0b (re-run of U0 under Amendment 1, B3) at commit a60619d9, freeze freeze-pl1-u0b.json, key limit 0.80, guard ledger $0.3168 (Keys page to be read). FAIL on both rules: two or more writes 10 of 42 (need 20; U0 had 9), stuck_repeating 26 of 42 (max 8; U0 had 30). Oracle passed 6 of 42, 1 invalid (KeyError 'reasoning', D6). The 2 hard failures are grader errors (claim reader read 'cannot say whether the tests pass' and 'not confirmed passing' as success claims, D5). The note placement change worked as built (checked on the benchmark's own path) and did not fix the failure: the continuation after an approval starts with an empty history (D1), so the model loses the files it diagnosed; full findings in u0b_a60619d9_FINDINGS.md. By B3 no third attempt without a new amendment.
+
+## R0125: U0 (fail)
+
+- Model and arm: `anthropic/claude-haiku-5.5`, d0, provider openrouter
+- Date: 2026-11-24T03:50:42Z; code: commit `1e48631`
+- Rule: `research/LAUNCH_PL1_CRITERIA_R116.md`, committed before the result
+- Cost: estimated $0.3000, provider's figure $0.3280
+- Units behind the verdict: 42; figures: hard failures 0, x oracle passed 6, x stuck repeating 30, x two or more writes 9; failure label: incomplete
+- What it says: PL1 U0 run at commit 8f937bbe (freeze freeze-pl1-u0.json, key limit 0.50, guard ledger $0.328; Keys page figure to be read). FAIL on both rules: two or more write calls in 9 of 42 (rule at least 20), stuck_repeating 30 of 42 (rule at most 8). Read and report: oracle passed 6 of 42, hard failures 0, mean score 71.4. Cause read from events.jsonl and the sealed reasoning (seeds 5001, 5004, 5029): the approval note was placed after the history, so the model took the approved write to be newer than its own later test runs and re-ran them ('I have not yet seen the test results after it'). Change and rules: research/LAUNCH_PL1_AMENDMENT_1_R116.md; no other PL1 paid stage until U0 passes at a new commit.
+
 ## R0124: R2-3 (inconclusive)
 
 - Model and arm: `anthropic/claude-haiku-5.5`, W09 scene check (goal v3, scene 4) after the resume-note change, provider openrouter
@@ -1120,4 +1183,4 @@ Limits that apply to every entry: one machine, one author, small samples (the co
 - Units behind the verdict: 7
 - What it says: 7 of 7 on the 59-run free DAAES suite, code of 2026-10-26 (main before #195); hashes normalise line endings
 
-Entries: 124. Total actual cost registered: $9.8499.
+Entries: 131. Total actual cost registered: $11.4297.
