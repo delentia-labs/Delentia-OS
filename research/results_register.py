@@ -156,14 +156,21 @@ CONFIG_ENV = ("DELENTIA_TOOL_MENU", "DELENTIA_TOOL_MENU_FORMAT", "DELENTIA_TOOL_
               "DELENTIA_EPISODE_BUDGET_USD", "DELENTIA_EPISODE_MAX_TOKENS", "DELENTIA_DAILY_BUDGET_USD", "DELENTIA_OPENROUTER_PROVIDER_ORDER", "DELENTIA_OPENROUTER_PROVIDER_ONLY",
               "DELENTIA_OPENROUTER_PROVIDER_IGNORE", "DELENTIA_OPENROUTER_ALLOW_FALLBACKS", "DELENTIA_OPENROUTER_DATA_COLLECTION", "DELENTIA_OPENROUTER_ZDR", "DELENTIA_OPENROUTER_REQUIRE_PARAMETERS",
               "DELENTIA_OPENROUTER_QUANTIZATIONS", "DELENTIA_OPENROUTER_TIMEOUT_S", "DELENTIA_RESEARCH_MODE",
-              "DELENTIA_DECISION_REPLY_LIMIT", "DAAES_TC003_TEST_DETAIL")                  # PL1 Amendment 6 B5
+              "DELENTIA_DECISION_REPLY_LIMIT", "DAAES_TC003_TEST_DETAIL",                  # PL1 Amendment 6 B5
+              "DELENTIA_AUTONOMY_MODE", "DELENTIA_AUTONOMY_RUN", "DELENTIA_AUTONOMY_FILE")  # research/PL1_FREEZE_SETTINGS_BEFORE_U1_R116.md F1 (Guard modes, #354)
 SECRETISH = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL")
+# F2 of the same file: names that contain a SECRETISH word but are known not to hold a secret. Grows only by a dated note in that file.
+NOT_SECRET = ("DELENTIA_EPISODE_MAX_TOKENS",)
+
+
+def _recordable(name: str) -> bool:
+    return name in NOT_SECRET or not any(w in name for w in SECRETISH)
 
 
 def config_snapshot() -> Dict[str, Any]:
     """What was switched on when a run happened: the settings above that are set, the package version, the interpreter and the platform, and a hash of all of it. Never a value whose name looks like a secret."""
     import platform
-    env = {k: os.environ[k] for k in CONFIG_ENV if os.environ.get(k) is not None and not any(w in k for w in SECRETISH)}
+    env = {k: os.environ[k] for k in CONFIG_ENV if os.environ.get(k) is not None and _recordable(k)}
     try:
         from rct_control_plane._version import PACKAGE_VERSION as version
     except Exception:                                                # noqa: BLE001 - a register must still work from a bare checkout
