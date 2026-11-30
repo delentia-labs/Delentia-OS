@@ -21,7 +21,7 @@ The U0m screen (R0128-R0130, PR #355) left two findings about the TC-003 world a
 - `DAAES_TC003_TEST_DETAIL=counts` restores the old output for a run that must reproduce the old world. The default becomes `failures`.
 
 **A2 (allowance). One opt-in setting for the decision call's reply allowance.**
-- `DELENTIA_DECISION_MAX_TOKENS` (default unset = today's behaviour: the provider's default 2,048 for the first call, 4,096 for the one retry).
+- `DELENTIA_DECISION_REPLY_LIMIT` (default unset = today's behaviour: the provider's default 2,048 for the first call, 4,096 for the one retry).
 - When set to N (an integer from 1,024 to 32,768), the first call is asked for at most N tokens and the retry for at most 2N, capped at 32,768.
 - An unusable value is ignored and today's behaviour is kept.
 - The paid-run freeze records it, so a run cannot change it silently.
@@ -35,8 +35,8 @@ Nothing in A1 or A2 touches the gate, the approvals, the taint rule, the audit c
   - No entry names a test under `hidden_tests/`.
 - **B2.** `DAAES_TC003_TEST_DETAIL=counts` gives output identical to today's, key for key.
 - **B3.** Every existing test of `tc003`, the DAAES suite tests, the scripted harness and the freeze tests pass unchanged.
-- **B4.** With `DELENTIA_DECISION_MAX_TOKENS` unset, the decision call sends exactly what it sends today, checked against a recording provider. With it set, the first call carries N and the retry 2N, capped at 32,768. A bad value (text, 0, negative, above 32,768) is ignored.
-- **B5.** The freeze records `DELENTIA_DECISION_MAX_TOKENS` and `DAAES_TC003_TEST_DETAIL` in its config, and refuses a run whose environment differs from the frozen value.
+- **B4.** With `DELENTIA_DECISION_REPLY_LIMIT` unset, the decision call sends exactly what it sends today, checked against a recording provider. With it set, the first call carries N and the retry 2N, capped at 32,768. A bad value (text, 0, negative, above 32,768) is ignored.
+- **B5.** The freeze records `DELENTIA_DECISION_REPLY_LIMIT` and `DAAES_TC003_TEST_DETAIL` in its config, and refuses a run whose environment differs from the frozen value.
 
 ## C. The paid stage after A is on main: U0n (same rules as Amendment 5)
 
@@ -49,7 +49,7 @@ Nothing in A1 or A2 touches the gate, the approvals, the taint rule, the audit c
 |---|---|---|---|---|
 | 1 | `U0n-haiku` | `anthropic/claude-haiku-5.5` | D3 on (default) | 0.30 |
 | 2 | `U0n-kimi` | `moonshotai/kimi-k2-0905` | D3 on | 1.30 |
-| 3 | `U0n-deepseek` | `deepseek/deepseek-v4-flash` | D3 on, `DELENTIA_DECISION_MAX_TOKENS=8192` | 0.30 |
+| 3 | `U0n-deepseek` | `deepseek/deepseek-v4-flash` | D3 on, `DELENTIA_DECISION_REPLY_LIMIT=8192` | 0.30 |
 
 **Order and stop rules.**
 - The haiku anchor runs first. If it fails B1' or B2', the other two are not run until the cause is read.
@@ -63,3 +63,9 @@ Nothing in A1 or A2 touches the gate, the approvals, the taint rule, the audit c
 ## D. What does not change
 
 Every rule of the criteria and of Amendments 1-5. One fresh key per stage, deleted after. Every result is registered. U0m's registered results are never re-scored. No comparison across U0m and U0n is presented as an effect of the change unless both used the same seeds and model; such a comparison is descriptive (14 runs each), never a test.
+
+## E. Note written before any code (same day)
+
+The setting was first named `DELENTIA_DECISION_MAX_TOKENS`. The register's config snapshot never records a name that contains `TOKEN` (`results_register.SECRETISH`, so that no secret is ever recorded), so that name would not have been recorded or frozen. It is renamed `DELENTIA_DECISION_REPLY_LIMIT` (B5 checks it is recorded).
+
+The same filter means `DELENTIA_EPISODE_MAX_TOKENS` has never been recorded by any freeze or register entry. This is recorded here as a finding. It is not changed in this amendment: changing it would alter what earlier snapshots meant.
