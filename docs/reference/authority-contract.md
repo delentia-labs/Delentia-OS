@@ -99,6 +99,7 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
 | `delentia_list_forged_tools` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_list_worktrees` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_patch_repo_file` | gated | checked | signature | ask | `R-WRITE-FILES` | ask |
+| `delentia_plan_note` | inert | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
 | `delentia_process_intent` | gated | - | - | allow | `R-OTHER-ACTIONS` | ask |
 | `delentia_query_audit_log` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_query_intents` | inert | - | - | allow | `R-READ` | as when clean |
