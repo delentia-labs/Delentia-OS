@@ -5,6 +5,7 @@ import { Badge, Button, Code, PageBody, PageHeader, Panel } from "@/components/d
 import { useLang } from "@/components/desk/i18n";
 import { ApprovalDevices } from "@/components/desk/ApprovalDevices";
 import { UpdatePanel } from "@/components/desk/UpdatePanel";
+import { GuardSettings } from "@/components/desk/GuardSwitch";
 import { forgetStoredApiKey, getGateway, getHealthStatus, getSessionApiKey, setSessionApiKey } from "@/lib/delentia-client";
 
 const DEFAULT_GATEWAY = "http://localhost:8000";
@@ -80,6 +81,10 @@ export default function SettingsPage() {
               {saved ? <Badge tone="leaf">{lang === "th" ? "บันทึกแล้ว" : "saved"}</Badge> : null}
             </div>
             {test ? <p role="status" className={`mt-3 text-[13px] ${test.tone === "leaf" ? "text-dl-leaf" : "text-dl-rust"}`}>{test.text}</p> : null}
+          </Panel>
+
+          <Panel title={lang === "th" ? "การคุมเริ่มต้น" : "Default guard"}>
+            <GuardSettings lang={lang as "th" | "en"} />
           </Panel>
 
           <Panel title={lang === "th" ? "อยู่ที่อื่น" : "Configured elsewhere"}>

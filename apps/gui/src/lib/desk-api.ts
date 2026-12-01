@@ -437,6 +437,20 @@ export interface ForgeState {
 }
 export interface PolicySavePending { pending_signature: true; approval_id: string; action_sha256: string; how: string; db?: string }
 
+/** Autonomy modes v0.1 (research/AUTONOMY_MODES_V01_CRITERIA_R117.md): the person's guard and, per mode, what runs on its own and what asks, as the server's policies decide it. */
+export type GuardMode = "flow" | "strict";
+export type GuardGroups = { own: string[]; asks: string[]; never: string[] };
+export type AutonomyState = {
+  namespace: string;
+  mode: GuardMode;
+  set_by: string | null;
+  source: string | null;
+  at: number | null;
+  modes: Record<GuardMode, GuardGroups>;
+  jury_configured: boolean;
+  both_modes: string;
+};
+
 export const desk = {
   health: () => call<Health>("/health"),
   overview: () => call<Overview>("/v1/desk/overview"),
@@ -545,6 +559,8 @@ export const desk = {
     call<{ namespace: string; hints: ReplaceHint[] }>(`/v1/desk/memories/hints?text=${encodeURIComponent(text)}${namespace ? `&namespace=${encodeURIComponent(namespace)}` : ""}`),
   remember: (content: string, memoryType = "fact", namespace?: string) =>
     call<{ memory_id: string; namespace: string }>("/v1/desk/memories", { method: "POST", body: JSON.stringify({ content, memory_type: memoryType, namespace }) }),
+  autonomy: () => call<AutonomyState>("/v1/desk/autonomy"),
+  setAutonomy: (mode: GuardMode) => call<AutonomyState>("/v1/desk/autonomy", { method: "PUT", body: JSON.stringify({ mode }) }),
   fdia: () => call<FdiaState>("/v1/desk/fdia"),
   fdiaTemplate: (name: "balanced" | "strict" | "careful" | "argaware" | "planfirst") => call<{ policy: FdiaPolicy }>(`/v1/desk/fdia/template/${name}`),
   fdiaValidate: (policy: FdiaPolicy) =>

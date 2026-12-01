@@ -993,6 +993,37 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
                        "jury_tiers": list(fdia_policy.JURY_TIERS), "risk_levels": list(fdia_policy.RISK_LEVELS)},
         }
 
+    # ---------------------------------------------------------------- autonomy modes v0.1 (research/AUTONOMY_MODES_V01_CRITERIA_R117.md, B3/C3)
+    def _autonomy_namespace(request: Request) -> str:
+        return getattr(request.state, "delentia_user", None) or os.environ.get("DELENTIA_DESK_NAMESPACE", "desk")
+
+    async def _autonomy_view(namespace: str) -> Dict[str, Any]:
+        from rct_control_plane import autonomy, fdia_policy, signedai_jury
+        entry = autonomy.entry(namespace)
+        try:
+            owner_policy, _source = fdia_policy.effective_policy()
+        except ValueError:
+            owner_policy = None
+        names = [t["name"] for t in await _tool_gate_labels()]
+        jury = signedai_jury.config_path().exists()
+        return {"namespace": namespace, "mode": entry["mode"], "set_by": entry.get("set_by"), "source": entry.get("source"), "at": entry.get("at"),
+                "modes": autonomy.describe(names, owner_policy, jury_available=jury), "jury_configured": jury,
+                "both_modes": "once outside text has been read, every action with an effect needs a signature"}
+
+    @router.get("/autonomy")
+    async def autonomy_get(request: Request) -> Dict[str, Any]:
+        return await _autonomy_view(_autonomy_namespace(request))
+
+    @router.put("/autonomy")
+    async def autonomy_put(request: Request, payload: Dict[str, Any]) -> Dict[str, Any]:
+        from rct_control_plane import autonomy
+        namespace = _autonomy_namespace(request)
+        try:
+            autonomy.set_mode(namespace, str(payload.get("mode") or ""), set_by="owner", source="desk", persistence=_kernel()._persistence)
+        except autonomy.AutonomyError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return await _autonomy_view(namespace)
+
     @router.get("/fdia/template/{name}")
     async def fdia_template(name: str) -> Dict[str, Any]:
         from rct_control_plane import fdia_policy

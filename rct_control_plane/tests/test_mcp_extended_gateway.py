@@ -7,9 +7,21 @@ Zero-Delete Protection, and Neural Exchange SHA-256 integrity hashing.
 import json
 from fastapi.testclient import TestClient
 
+import pytest
+
+from rct_control_plane import raw_mcp_guard
 from rct_control_plane.api import app
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _raw_gateway_on(monkeypatch):
+    """F3 (Round 118): the gateway is off by default; these tests are about the gateway's own tools, so they turn it on and carry its token."""
+    monkeypatch.setenv(raw_mcp_guard.ENV, "1")
+    client.headers[raw_mcp_guard.HEADER] = raw_mcp_guard.ensure_token()
+    yield
+    client.headers.pop(raw_mcp_guard.HEADER, None)
 
 
 def test_mcp_server_info_and_capabilities():

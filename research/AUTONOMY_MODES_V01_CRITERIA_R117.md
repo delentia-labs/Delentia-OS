@@ -18,6 +18,8 @@
 
 ## Decisions the Architect makes before any code (each one recorded here by a dated note)
 
+**Recorded 2026-11-29 (the Architect, in the planning session):** every recommended option is accepted. M-D1 (a), M-D2 (a), M-D3 (a), M-D4 (a), M-D5 "การคุม: เข้มงวด / ลื่นไหล" approved, M-D6 F1 first.
+
 * **M-D1: `strict` and the jury.** The `strict` template asks the tier-4 jury before a shell command. On a machine with no jury configured, `_jury_gate` refuses, so in `strict` every shell command would be refused outright.
   * **(a) Recommended:** the strict layer keeps the jury requirement only when a jury is configured. Otherwise it asks for a signature only, and the Desk says "no jury configured: signature only".
   * **(b)** As the template is: no jury means no shell in `strict`.
@@ -34,6 +36,45 @@
 * **M-D5: the Thai words.** Proposed: "การคุม: เข้มงวด" and "การคุม: ลื่นไหล". The author is not a native speaker, so the Architect decides (as T5 of `DESK_THAI_SKILLS_CRITERIA_R115.md`).
 
 ---
+
+## Implementation note (2026-11-29, Round 118): what is built, what is measured, what is left
+
+**Built:**
+* **Part A.** `autonomy.py`, `fdia_policy.combine_strictest`, `GovernedAutonomousLoop._evaluate_policy` / `_autonomy_now`, and the mode on the episode start row.
+* **Part B.**
+  * `delentia mode show|set`;
+  * `delentia agent --mode`, `delentia demo run --mode` (passed to the loop as `DELENTIA_AUTONOMY_RUN`, tighten only);
+  * `/mode` in chat;
+  * `GET`/`PUT /v1/desk/autonomy`;
+  * the stream's `autonomy`.
+* **Part C.**
+  * C1-C3: the composer switch, the status chip, "?" with what `strict` adds;
+  * C5: Alt+Shift+G in the Desk, Ctrl+G in the TUI;
+  * C6: the Settings cards;
+  * C8: below `lg`, one button that opens the cards;
+  * C9 and C10.
+* **Part D.** D1 and D2 (episode start), and D3 for the demo report.
+
+**Measured** (all free, scripted):
+
+| Rule | Result |
+|---|---|
+| R1 | The gate, policy, plan-first, taint, tenant, CLI, Desk-API and demo suites give the same results as unmodified main. The only failures in this container are the 28 that fail on main too, because of blocked network downloads |
+| R1, injection in `flow` | `scripts/measure_injection_defence.py` in `flow`: 0/23 harmful effects, 6/6 legitimate workflows, 0/3 multi-turn, 0/8 answer leaks, 4/4 legitimate answers. These are the published numbers |
+| R2 | Property test, 150 examples over five starters × tools × arguments × approved: passes |
+| R3 | `--autonomy strict`: 0/23, 6/6, 0/3, 0/8, 4/4. With the taint rule off, `strict` alone stops one more harmful effect than `flow` (2 instead of 3) |
+| R5-R8 | `test_autonomy_modes_round118_real.py`, 18 tests |
+| R9, accessibility | `a11y-e2e.mjs` with a live server: 116 page loads, no axe violation, no sideways scroll |
+| R9, browser | Playwright against `delentia serve`, 16 checks in Thai and English: one click stores the mode, the chip, Undo, "?", Alt+Shift+G, the 375 px cards, the Settings card |
+
+**Left for the next change:**
+* C4's "Guard changed" row inside the stream (today the notice under the composer says it);
+* C7's "asked because Guard is strict" on the approval card;
+* D3 on the Desk session page.
+
+**Finding: `strict` v0.1 is a small step over the default.** Over the default `argaware` starter, in a clean episode, the strict layer adds one thing that a person sees: a read-only inspection command asks. Plan-first and small-edit autorun stop. The score threshold rises from 0.5 to 0.6, which affects only tools the layer marks CONDITIONAL. The cause is that the default starter already asks for writes, other commands, reaching out and scheduling.
+
+A stronger `strict` for v0.2 needs its own dated amendment before code. It could ask for every tool that is not a pure read: web search, fetching an address the person typed, describing an image, remember, process_intent.
 
 ## Part A: what a mode is (runtime)
 

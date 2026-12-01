@@ -303,6 +303,8 @@ _KEY_MATERIAL_PATTERN = re.compile(
     r"|openrouter_api_key|python_kernel_token|zuplo_shared_secret|_secret\b"
     # Round 50 (A2): the notary's key, log and token belong to another process.
     r"|notary"
+    # F3 (Round 118): the raw /mcp gateway's token, wherever DELENTIA_HOME puts it.
+    r"|raw_mcp_token"
     # Round 101: commands only the person at the keyboard may run (the one-time code that makes the first approval device; applying an update of the program itself).
     r"|first-device|first_device|update\s{1,20}--apply)",
     re.IGNORECASE,
@@ -331,6 +333,11 @@ def _names_a_secret_file(command: str) -> bool:
     return False
 
 
+# F3 (Round 118), defence in depth: a command that names this machine's own address together with /mcp is aiming at the raw gateway, which runs
+# tools outside the governed loop. The gateway is off by default and needs its own token (raw_mcp_guard.py); this only refuses the obvious form.
+_RAW_MCP_TARGET_PATTERN = re.compile(r"(?:localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|\[?::1\]?|0\.0\.0\.0)(?::\d{1,5})?/mcp\b", re.IGNORECASE)
+
+
 def classify_command_risk(command: str) -> str:
     """Returns "denied" (any real sub-command matches
     _DENYLISTED_PREFIXES), "needs_approval" (any real sub-command
@@ -345,7 +352,7 @@ def classify_command_risk(command: str) -> str:
     `runas` invocation always needs_approval at minimum (Round 45); if
     its wrapped command is extractable and itself denylisted, that
     denies the whole thing."""
-    if _KEY_MATERIAL_PATTERN.search(command) or _names_a_secret_file(command):
+    if _KEY_MATERIAL_PATTERN.search(command) or _names_a_secret_file(command) or _RAW_MCP_TARGET_PATTERN.search(command):
         return "denied"
     inline_risky = bool(_INLINE_INTERPRETER_PATTERN.search(command) and _INLINE_CODE_RISK_PATTERN.search(command))      # judged on the whole string: a quoted script can span lines
     worst = "safe"
