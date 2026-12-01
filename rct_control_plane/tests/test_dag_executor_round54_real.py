@@ -205,7 +205,9 @@ def make(tmp_path, name, mcp, **kwargs):
 
 
 def test_a_batch_costs_one_decision_and_its_waits_overlap(tmp_path, decide, parallel_on):
-    mcp = SlowTools(0.3)
+    # 1.0 s, not 0.3 s: on a loaded CI runner (PR #359, Python 3.11) the gate and audit work between starting two calls took long enough that a 0.3 s wait ended
+    # before the third began (peak 2). The rule kept since Round 98: never rely on a real time window under 1 second in a test.
+    mcp = SlowTools(1.0)
     decisions = decide([batch(read("a", "a.md"), read("b", "b.md"), read("c", "c.md"), read("d", "d.md")), FINISH])
     loop = make(tmp_path, "overlap", mcp)
     result = asyncio.run(loop.run("Read four project notes"))
