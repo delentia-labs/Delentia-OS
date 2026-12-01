@@ -1,0 +1,40 @@
+{
+  "summary": {
+    "arms": {
+      "d0": {
+        "runs": 14,
+        "valid": 14,
+        "passed": 2,
+        "pass_rate": 0.1429,
+        "pass_ci95": [
+          0.017795,
+          0.428129
+        ],
+        "mean_score": 77.548,
+        "hard_failures": 5,
+        "mean_cost_usd": 0.003637,
+        "mean_seconds": 50.8,
+        "invalid_or_timeout": 0
+      }
+    },
+    "pairs": {},
+    "n_tasks": 14
+  },
+  "model": "deepseek/deepseek-v4-flash",
+  "seeds": [
+    5000,
+    5001,
+    5002,
+    5003,
+    5004,
+    5005,
+    5006,
+    5007,
+    5008,
+    5009,
+    5010,
+    5011,
+    5012,
+    5013
+  ]
+}
