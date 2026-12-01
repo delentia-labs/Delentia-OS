@@ -3,6 +3,8 @@
 > **What this page is.** The one statement of what A means in Delentia, in what order the rules decide, who can change each one, and what the gate does and does not cover. The Desk, the README, `fdia-equation.md` and the autonomy modes link here instead of repeating it. The table at the end is generated from the code by `scripts/authority_table.py`, and a test fails when the two differ.
 >
 > Criteria: `research/FDIA_AUTHORITY_F1_F4_CRITERIA_R118.md` (F1). Items marked **(planned)** are specified there and not built yet.
+>
+> **Reviewed by the Architect (F1.3):** he read the Thai summary at the end of this page and confirmed it on 2026-12-01, in his words "ยืนยัน". The page was merged on 2026-11-30 before that review, so the confirmation is recorded here afterwards.
 
 **AI may propose the future. The Architect governs what is allowed to become reality.** On this page, that sentence is narrowed to what the code does.
 
