@@ -22,7 +22,10 @@ def table_limits():
 def test_every_pl1_stage_ceiling_is_the_key_limit_of_the_criteria():
     t = table_limits()
     assert t["U0"] == "0.50" and paid_run_freeze.stage_ceiling("U0") == 0.50
-    assert t["U1 haiku, option A / B"].split("/")[0].strip() == "3.20" and paid_run_freeze.stage_ceiling("U1") == 3.20, "U1 is option A (decision D-U)"
+    assert t["U1 haiku, option A / B"].split("/")[0].strip() == "3.20", "the criteria file keeps its original table (entries hash it)"
+    amendment_8 = (CRITERIA.parent / "LAUNCH_PL1_AMENDMENT_8_R116.md").read_text(encoding="utf-8")
+    m = re.search(r"\| U1 \(haiku, option A\) \| \*\*(\d+\.\d+)\*\* \(was 3\.20\)", amendment_8)
+    assert m and paid_run_freeze.stage_ceiling("U1") == float(m.group(1)) == 4.50, "U1's ceiling is the one Amendment 8 names"
     assert t["U2 kimi probe"] == "0.40" and paid_run_freeze.stage_ceiling("U2-probe") == 0.40
     assert t["R1"] == "0.20" and paid_run_freeze.stage_ceiling("R1") == 0.20
     assert t["S1 haiku + kimi"].startswith("1.20") and paid_run_freeze.stage_ceiling("S1") == 1.20
