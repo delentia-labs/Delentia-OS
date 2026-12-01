@@ -2,6 +2,8 @@
 
 English · the definition as confirmed by the creator (22 October 2026) · Thai original: [CURRENT_PUBLIC_INFORMATION_TH.md](CURRENT_PUBLIC_INFORMATION_TH.md)
 
+> **Added 1 December 2026: the identity the creator approved on 29 November 2026.** Brand line: **"AI may propose the future. The Architect governs what is allowed to become reality."** Category: *a human-governed, self-hosted AI agent runtime*. Plain line: *the model proposes, your rules and your signature decide, and every action leaves a record you can verify*. It holds for actions that pass the governed loop; see [the Authority Contract](../reference/authority-contract.md). The sections below are the definition of 22 October 2026 and are unchanged.
+
 ## 1. What Delentia is today
 **Delentia OS is an open-source project developing a self-hosted, intent-centric AI agent runtime.** It contains an agent loop, tools, memory, skills, scheduling and subagents, together with RCT-7 workflow structure, FDIA/owner-policy controls and auditable records. Operators choose the model and manage installation. “OS” describes the organisation of agent work above an existing operating system. The project is experimental, with public code and supervised operation on its creator’s machine.
 
