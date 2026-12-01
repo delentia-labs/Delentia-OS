@@ -73,6 +73,39 @@ delentia memory erase <namespace> --reason "<why, without personal data>" --publ
 
   to list which backups still hold an erased person (exit code 1 if any does). It deletes nothing; deleting or replacing old backups is your decision.
 
+## Give one person a copy of their data
+
+A person may ask what Delentia holds about them, or for a copy they can take elsewhere. One command writes everything this database holds under their namespace into one JSON file:
+
+```
+delentia memory export <namespace> --out <new file>.json
+```
+
+* It includes their memories (revoked ones too, marked), their past requests and answers, their waiting approvals, every other table that carries their namespace, and their audit rows with the sealed text opened.
+* It never includes another person's text, and it refuses to overwrite a file that exists. The record keeps the file's hash and counts, not its content.
+* **Not in it** (it says so inside the file): backups, the separate skills database, files in your workspace, and anything a model provider or chat platform received.
+* For a person who was erased, it says so, and the erased fields read `[erased]`.
+
+The file holds personal data: hand it to the person and keep no copy you do not need.
+
+## A retention period
+
+To see what is older than a period you choose, per person (nothing changes):
+
+```
+delentia memory retention --older-than-days 365
+```
+
+To stop recalling one person's memories older than that period:
+
+```
+delentia memory retention --older-than-days 365 --namespace <namespace> --revoke --confirm <namespace>
+```
+
+Pinned rules are kept unless you add `--include-pinned`. **This is not erasure:** the revoked rows stay in the database (nothing is deleted) and are no longer used. To remove a person's text, use the signed erasure above. There is no automatic, scheduled retention.
+
+Both commands are for you at the keyboard: they refuse to run from the agent's shell.
+
 ## Start over with the sample files
 
 If you only want the demo folder back as it was:
