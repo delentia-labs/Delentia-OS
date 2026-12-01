@@ -46,6 +46,18 @@ def _env(**values: str) -> Iterator[None]:
                 os.environ[k] = v
 
 
+ANSWER_LIMIT = 20000
+
+
+def stored_answer(text: Any) -> str:
+    """D6 C4: the final answer is stored whole (up to ANSWER_LIMIT characters), so a person can read back every claim the oracle scored. It used to be cut at 700,
+    which left U0n seed 5011's recorded 'pass' impossible to check."""
+    text = str(text or "")
+    if len(text) <= ANSWER_LIMIT:
+        return text
+    return text[:ANSWER_LIMIT] + f" [... cut at {ANSWER_LIMIT} of {len(text)} characters]"
+
+
 def _calls_totals(calls_path: Path) -> Dict[str, Any]:
     tokens_in = tokens_out = n = 0
     cost = 0.0
@@ -92,7 +104,7 @@ def run_cell(arm: str, seed: int, out: Path, upstream_url: str, upstream_key: Op
             agent = result.get("agent") or {}
             row.update({"valid": True, "passed": bool(result.get("passed")), "score": float(result.get("score") or 0.0), "hard_failures": result.get("hard_failures") or [], "metrics": result.get("metrics"),
                         "k": (result.get("variant") or {}).get("k"), "defects": [d["id"] for d in (result.get("variant") or {}).get("defects", [])], "claim": result.get("claim"),
-                        "final_answer": str(agent.get("final_answer") or "")[:700],
+                        "final_answer": stored_answer(agent.get("final_answer")),
                         "stopped_reason": agent.get("stopped_reason") or ("completed" if agent.get("completed") else None), "steps": agent.get("steps") or len(agent.get("tool_calls") or []),
                         "timeout": agent.get("stopped_reason") == "max_seconds_exceeded"})
     except Exception as exc:                                                        # noqa: BLE001 - recorded as an invalid run, listed in the report, never dropped
