@@ -15,7 +15,7 @@
 
 > **Status: experimental research software by one author, built together with AI coding assistants** (most commits carry a `Co-Authored-By` trailer: count them yourself, see [Start here](docs/START_HERE.md#6-how-it-was-built-and-where-the-ideas-come-from)). It is not certified for production or critical work, hosted models have driven it only in short, pre-registered runs that show no benefit on task success yet, and nothing here runs anywhere except on your own machine. Read [what is measured, and what is not](#what-is-measured-and-what-is-not) before you give it anything that matters.
 
-[**Start here**](docs/START_HERE.md) · [Demo in two minutes (no model, no key)](#try-it-in-two-minutes-no-model-no-api-key) · [Autonomy modes](#autonomy-modes-how-much-you-delegate) · [What is measured](#what-is-measured-and-what-is-not) · [The Authority Contract](docs/reference/authority-contract.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Manifesto](docs/public/MANIFESTO.md)
+[**Start here**](docs/START_HERE.md) · [Demo in two minutes (no model, no key)](#try-it-in-two-minutes-no-model-no-api-key) · [Autonomy modes](#autonomy-modes-how-much-you-delegate) · [What is measured](#what-is-measured-and-what-is-not) · [The Authority Contract](docs/reference/authority-contract.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Data protection](docs/public/DATA_PROTECTION_AND_AI_RULES.md) · [Manifesto](docs/public/MANIFESTO.md) · [ภาษาไทย](README_TH.md)
 
 ## Three ideas
 
@@ -199,6 +199,8 @@ Plan-first approval (one signature for a whole numbered plan) is off until you w
 **Does the AI have to wait for me all the time?** No. Reading and searching run on their own. What waits is what can change or send something, and you decide how: per action, per numbered plan (plan-first), or with more checks (`strict`). Long unattended work under a time-boxed grant is planned, not built.
 
 **Does it send my data anywhere?** Only to the model endpoint you choose. With a local model nothing leaves your machine. A data-residency policy can refuse or redact a call before it is sent. Once a day it reads PyPI to see whether a newer release exists (nothing about you is sent; it can be switched off).
+
+**Does it help with PDPA, GDPR or AI rules?** It is designed to *support* several duties, and is certified for none. A sovereignty policy checks every model call before it leaves; a person can be erased by destroying their key. A human approves before an effect, and every action is logged. What exists, duty by duty, and what is missing: [data protection and AI rules](docs/public/DATA_PROTECTION_AND_AI_RULES.md). Compliance is a property of your organisation and your deployment, not of a code base.
 
 **Do I need a GPU or an account?** No account. The demos need no model at all. A real run needs a model: a local one on a CPU works but is slow (minutes per episode on the author's laptop), or use any OpenAI-compatible endpoint.
 
