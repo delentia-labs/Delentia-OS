@@ -2955,9 +2955,29 @@
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>delentia backup erasure-check C:\Backups
 </span></code></pre></div>
 <p>to list which backups still hold an erased person (exit code 1 if any does). It deletes nothing; deleting or replacing old backups is your decision.</p>
+<h2 id="give-one-person-a-copy-of-their-data">Give one person a copy of their data<a class="headerlink" href="#give-one-person-a-copy-of-their-data" title="Permanent link">&para;</a></h2>
+<p>A person may ask what Delentia holds about them, or for a copy they can take elsewhere. One command writes everything this database holds under their namespace into one JSON file:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>delentia memory export &lt;namespace&gt; --out &lt;new file&gt;.json
+</span></code></pre></div>
+<ul>
+<li>It includes their memories (revoked ones too, marked), their past requests and answers, their waiting approvals, every other table that carries their namespace, and their audit rows with the sealed text opened.</li>
+<li>It never includes another person's text, and it refuses to overwrite a file that exists. The record keeps the file's hash and counts, not its content.</li>
+<li><strong>Not in it</strong> (it says so inside the file): backups, the separate skills database, files in your workspace, and anything a model provider or chat platform received.</li>
+<li>For a person who was erased, it says so, and the erased fields read <code>[erased]</code>.</li>
+</ul>
+<p>The file holds personal data: hand it to the person and keep no copy you do not need.</p>
+<h2 id="a-retention-period">A retention period<a class="headerlink" href="#a-retention-period" title="Permanent link">&para;</a></h2>
+<p>To see what is older than a period you choose, per person (nothing changes):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>delentia memory retention --older-than-days 365
+</span></code></pre></div>
+<p>To stop recalling one person's memories older than that period:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>delentia memory retention --older-than-days 365 --namespace &lt;namespace&gt; --revoke --confirm &lt;namespace&gt;
+</span></code></pre></div>
+<p>Pinned rules are kept unless you add <code>--include-pinned</code>. <strong>This is not erasure:</strong> the revoked rows stay in the database (nothing is deleted) and are no longer used. To remove a person's text, use the signed erasure above. There is no automatic, scheduled retention.</p>
+<p>Both commands are for you at the keyboard: they refuse to run from the agent's shell.</p>
 <h2 id="start-over-with-the-sample-files">Start over with the sample files<a class="headerlink" href="#start-over-with-the-sample-files" title="Permanent link">&para;</a></h2>
 <p>If you only want the demo folder back as it was:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>delentia demo reset
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>delentia demo reset
 </span></code></pre></div>
 <p>It puts the sample quotes back as <code>delentia demo init</code> wrote them and keeps a copy of any file it changed. Nothing is deleted.</p>
 <h2 id="uninstall">Uninstall<a class="headerlink" href="#uninstall" title="Permanent link">&para;</a></h2>

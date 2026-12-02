@@ -2955,18 +2955,47 @@
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>delentia backup erasure-check C:\Backups
 </span></code></pre></div>
 <p>เพื่อดูว่าไฟล์สำรองไหนยังเก็บคนที่ถูกลบ (exit code 1 ถ้ามี) มันไม่ลบอะไร จะลบหรือแทนที่ไฟล์สำรองเก่าเป็นการตัดสินใจของคุณ</p>
-<h2 id="_6">เริ่มใหม่ด้วยไฟล์ตัวอย่าง<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<h2 id="_6">ส่งสำเนาข้อมูลให้เจ้าของข้อมูล<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>บุคคลหนึ่งอาจขอดูว่า Delentia เก็บอะไรเกี่ยวกับเขาไว้บ้าง หรือขอสำเนาเพื่อนำไปใช้ที่อื่น คำสั่งเดียวเขียนทุกอย่างที่ฐานข้อมูลนี้เก็บภายใต้ namespace ของเขาลงในไฟล์ JSON ไฟล์เดียว:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>delentia memory export &lt;namespace&gt; --out &lt;ไฟล์ใหม่&gt;.json
+</span></code></pre></div>
+<ul>
+<li><strong>สิ่งที่อยู่ในไฟล์:</strong></li>
+<li>ความจำของเขา (รวมรายการที่ถูกเพิกถอนแล้ว โดยมีป้ายกำกับ)</li>
+<li>คำขอและคำตอบในอดีต</li>
+<li>คำขออนุมัติที่ยังรออยู่</li>
+<li>ทุกตารางอื่นที่มี namespace ของเขา</li>
+<li>แถว audit ของเขา โดยเปิดข้อความที่ปิดผนึกไว้ให้อ่านได้</li>
+<li><strong>ข้อจำกัดในการเขียนไฟล์:</strong></li>
+<li>ไม่มีข้อความของคนอื่นปนอยู่</li>
+<li>ไม่เขียนทับไฟล์ที่มีอยู่แล้ว</li>
+<li>บันทึก audit เก็บแค่ค่า hash และจำนวนรายการ ไม่เก็บเนื้อหา</li>
+<li><strong>สิ่งที่ไม่อยู่ในไฟล์</strong> (ระบุไว้ในไฟล์เองด้วย): ไฟล์สำรอง, ฐานข้อมูล skills ที่แยกต่างหาก, ไฟล์ใน workspace และสิ่งที่ผู้ให้บริการโมเดลหรือแพลตฟอร์มแชทได้รับไป</li>
+<li><strong>คนที่ถูกลบข้อมูลไปแล้ว:</strong> ไฟล์จะระบุไว้ และช่องที่ถูกลบจะแสดงเป็น <code>[erased]</code></li>
+</ul>
+<p>ไฟล์นี้มีข้อมูลส่วนบุคคล ส่งให้เจ้าของข้อมูล และอย่าเก็บสำเนาที่ไม่จำเป็นไว้</p>
+<h2 id="_7">กำหนดระยะเวลาเก็บข้อมูล<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>ดูว่ามีอะไรเก่ากว่าระยะที่คุณกำหนด แยกเป็นรายบุคคล (คำสั่งนี้ไม่เปลี่ยนแปลงอะไร):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>delentia memory retention --older-than-days 365
+</span></code></pre></div>
+<p>หยุดใช้ความจำของคนหนึ่งคนที่เก่ากว่าระยะนั้น:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>delentia memory retention --older-than-days 365 --namespace &lt;namespace&gt; --revoke --confirm &lt;namespace&gt;
+</span></code></pre></div>
+<p>กฎที่ปักหมุดไว้จะไม่ถูกเพิกถอน เว้นแต่ใส่ <code>--include-pinned</code></p>
+<p><strong>สิ่งนี้ไม่ใช่การลบข้อมูล:</strong> แถวที่ถูกเพิกถอนยังอยู่ในฐานข้อมูล (ไม่มีอะไรถูกลบ) เพียงแต่ไม่ถูกนำไปใช้อีก ถ้าต้องการลบข้อความของบุคคลนั้นจริง ให้ใช้การลบแบบมีลายเซ็นในหัวข้อก่อนหน้า ระบบยังไม่มีการลบตามระยะเวลาแบบอัตโนมัติตามตารางเวลา</p>
+<p>ทั้งสองคำสั่งสำหรับคนที่นั่งอยู่หน้าเครื่องเท่านั้น และจะไม่ยอมทำงานถ้าถูกเรียกจาก shell ของ agent</p>
+<h2 id="_8">เริ่มใหม่ด้วยไฟล์ตัวอย่าง<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <p>ถ้าต้องการแค่โฟลเดอร์เดโมกลับมาเหมือนเดิม:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>delentia demo reset
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>delentia demo reset
 </span></code></pre></div>
 <p>คืนใบเสนอราคาตัวอย่างให้เหมือนที่ <code>delentia demo init</code> เขียน และเก็บสำเนาไฟล์ที่ถูกแก้ไว้ ไม่มีอะไรถูกลบ</p>
-<h2 id="_7">ถอนการติดตั้ง<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h2 id="_9">ถอนการติดตั้ง<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>ตัวติดตั้ง Windows:</strong> Settings → Apps → Delentia → Uninstall หยุดสิ่งที่กำลังรันและลบ <code>%LOCALAPPDATA%\Programs\Delentia</code> <strong>โฟลเดอร์ข้อมูลของคุณยังอยู่</strong></li>
 <li><strong>pip:</strong> <code>pip uninstall delentia-os</code> โฟลเดอร์ข้อมูลยังอยู่</li>
 <li>ถ้าจะลบข้อมูลด้วย ให้ลบโฟลเดอร์ข้อมูลเอง <strong>หลังจาก</strong> สำรองไว้ถ้าอาจต้องการ การลบ <code>%USERPROFILE%\.delentia</code> ลบความจำ บันทึก กุญแจ และการตั้งค่าถาวร ย้อนกลับไม่ได้ และถ้าไม่มีกุญแจ ก็พิสูจน์ไม่ได้อีกว่าบันทึกเก่าเป็นของคุณ</li>
 </ul>
-<h2 id="_8">สิ่งที่ยังไม่มี<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h2 id="_10">สิ่งที่ยังไม่มี<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
 <p>ใน Desk ยังไม่มีปุ่มสำรองหรือลบ ทั้งสองเป็นคำสั่ง ยังไม่มีการสำรองตามเวลา Delentia ไม่ส่งข้อมูลของคุณไปไหนเอง สิ่งที่ออกจากเครื่องคือข้อความของคำขอที่ส่งให้โมเดลที่ <strong>คุณ</strong> เลือก (ดูหน้า Models) และการตรวจเวอร์ชันวันละครั้งที่ไม่ส่งอะไรเกี่ยวกับคุณ (<code>delentia update --turn-off</code> ปิดได้)</p>
 
 

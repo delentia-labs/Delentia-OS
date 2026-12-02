@@ -2988,7 +2988,7 @@
 <p>The idea: any country or organisation plugs in its own AI, and personal data does not leave the boundary it sets.</p>
 <p>Two parts, both real and tested:</p>
 <ol>
-<li><strong>Routing</strong> (<code>regional_adapter.py</code>): picks a model and prompt style per region and language, with compliance tags (TH PDPA, KR PIPA, CN PIPL, JP APPI, GDPR-ready for the US/EU entries) and a registry of pilot tenants.</li>
+<li><strong>Routing</strong> (<code>regional_adapter.py</code>): picks a model and prompt style per region and language, with region tags that name the main data-protection law of each region (TH PDPA, KR PIPA, CN PIPL, JP APPI, GDPR for the EU entry) and example tenant entries. <strong>[corrected 2026-12-01]</strong> This line used to say "GDPR-ready" and "a registry of pilot tenants": a tag names a law, it does not mean the law is satisfied, and there are no pilot tenants.</li>
 <li><strong>Enforcement</strong> (<code>sovereignty.py</code>, <code>residency.py</code>, Round 52): a <code>SovereigntyPolicy</code> states the home region, the regions a call may reach, whether cross-border calls are allowed and what happens to personal data in one (<code>block</code>, <code>redact</code>, <code>allow</code>). Every model call is checked <strong>before it is sent</strong>:</li>
 <li>an endpoint outside the allowed regions is refused (<code>stopped_reason=residency_blocked</code>, nothing leaves);</li>
 <li>a permitted cross-border call that carries personal data is blocked or the data is replaced by placeholders; the scanner knows Thai national ID, Japanese My Number, Chinese resident ID and Korean RRN checksums, plus e-mail, phone and card numbers;</li>
@@ -3001,7 +3001,7 @@
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>delentia<span class="w"> </span>sovereignty<span class="w"> </span>check<span class="w"> </span><span class="s2">"Call 081-234-5678"</span><span class="w">  </span><span class="c1"># would this text be sent? (nothing is sent)</span>
 </span></code></pre></div>
 <p>This resembles data-localisation duties but is <strong>not legal compliance by itself</strong>. Thailand's PDPA does not require data to stay in Thailand; it restricts transfers abroad unless the destination has adequate protection or a basis such as consent or contract safeguards applies (s.28-29), and requires a lawful basis, purpose limits and data-subject rights. The policy therefore lets an owner choose "stay in-region" (strict) or "cross-border with redaction and a recorded legal basis". China's PIPL and Korea's PIPA are stricter about transfers. Have counsel confirm the setting for your case.</p>
-<p>Not covered yet: egress by the crawl tool and the TypeScript MCP bridge are not checked by the policy, and the entry-point filter sees only text that goes through the model provider.</p>
+<p><strong>[corrected 2026-12-01]</strong> Since Round 119 the address of a page that <code>delentia_crawl_url</code> or <code>delentia_browse_page</code> opens is checked too (an address the policy would redact is not opened). Not covered yet: the TypeScript MCP bridge is not checked by the policy, and the entry-point filter sees only text that goes through the model provider.</p>
 <table>
 <thead>
 <tr>
