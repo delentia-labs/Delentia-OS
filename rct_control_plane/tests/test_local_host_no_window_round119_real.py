@@ -38,7 +38,9 @@ def test_the_supervisor_starts_the_server_with_that_flag(tmp_path, monkeypatch):
         seen.append(kwargs)
         return FakeServer()
 
-    monkeypatch.setattr(lh.os, "name", "nt")
+    # Do NOT fake os.name here: on Linux, os.name = "nt" makes pathlib build WindowsPath objects inside supervise() and it fails
+    # (found by CI on Python 3.10-3.12). The flag itself is pinned by the test above; this one checks that supervise passes it.
+    monkeypatch.setattr(lh, "server_creationflags", lambda: 0x08000000)
     monkeypatch.setattr(lh.subprocess, "Popen", fake_popen)
     assert lh.supervise(tmp_path / "host") == 0
     assert len(seen) == 1 and seen[0]["creationflags"] == 0x08000000
