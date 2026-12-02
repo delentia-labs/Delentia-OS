@@ -779,6 +779,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../public/MANIFESTO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Delentia Manifesto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../public/DATA_PROTECTION_AND_AI_RULES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data protection and AI rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3004,6 +3060,31 @@
 <td><strong>The agent and the keys share a machine.</strong></td>
 <td>The local shell is not a jail: it runs as your OS user. Commands that name key files are refused, which is a speed bump.</td>
 <td>Keep approver keys on another device; run the notary as another OS user; use the Docker/SSH sandbox backends.</td>
+</tr>
+<tr>
+<td><strong>"The Architect governs" holds only inside the governed loop.</strong></td>
+<td>The slogan describes effects that pass the loop's gate. The raw <code>/mcp</code> gateway is outside it: it is <strong>off by default</strong>, and when the owner turns it on (<code>DELENTIA_RAW_MCP=1</code>) every request needs its own token. What a program does after you approved it is outside it too. See <a href="../reference/authority-contract/">the Authority Contract</a>.</td>
+<td>Keep <code>/mcp</code> off; isolated execution (planned).</td>
+</tr>
+<tr>
+<td><strong>Five side-effect tools run without a signature by default.</strong></td>
+<td>Under the default starter policy, and when nothing tainted the episode, <code>delentia_process_intent</code>, <code>delentia_check_reminders</code>, <code>delentia_cron_delete</code>, <code>delentia_export_session_state</code> and <code>delentia_remember</code> run without asking.</td>
+<td>An explicit default decision for each (item F2 of <code>research/FOUNDATION_CLOSURE_PLAN_R117.md</code>); until then, list them in your own policy.</td>
+</tr>
+<tr>
+<td><strong>A constraint you state is checked after the episode, not before the action.</strong></td>
+<td>"Do not modify config.yaml" is read from your words and reported if it was broken, but it does not stop the write in advance. Today a write always needs a signature, so you are still asked; a mode that let small edits run on their own would write first and report afterwards.</td>
+<td>Stated constraints become an episode-scoped rule before dispatch (F4, planned).</td>
+</tr>
+<tr>
+<td><strong>Pinned rules are advice, not permissions.</strong></td>
+<td>A rule you pin is shown to the model in every episode, and a model can ignore it. Your policy is what enforces.</td>
+<td>"Make this a rule": turn a pinned rule into a reviewed policy rule (F7, planned).</td>
+</tr>
+<tr>
+<td><strong>The autonomy modes are a first version.</strong></td>
+<td><code>strict</code> v0.1 adds little over the default: mostly, inspection commands ask too. There is no <code>flow</code> that asks less, no isolated test run and no time-boxed grant for long unattended work. In the Desk the mode switch is labelled "Guard", which is not the npm package Delentia Guard.</td>
+<td><code>research/AUTONOMY_MODES_V01_CRITERIA_R117.md</code> and the M items of the foundation plan.</td>
 </tr>
 <tr>
 <td><strong>Taint stops actions, not wrong answers.</strong></td>

@@ -779,6 +779,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../public/MANIFESTO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Delentia Manifesto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../public/DATA_PROTECTION_AND_AI_RULES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data protection and AI rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3022,18 +3078,23 @@
 <tbody>
 <tr>
 <td><strong>What is the centre of the design?</strong></td>
-<td>A fixed cycle every episode passes: check the request, plan, route, judge each tool call, compress, verify, record, learn.</td>
+<td>Authority: who may let an effect happen ("AI may propose the future. The Architect governs what is allowed to become reality."). A fixed cycle every episode passes: check the request, plan, route, judge each tool call, compress, verify, record, learn.</td>
 <td>A capable general agent with a very wide set of tools, platforms and a large skills ecosystem.</td>
 </tr>
 <tr>
 <td><strong>Who decides risky actions?</strong></td>
 <td>An owner policy plus a built-in floor decides per call; anything that writes, sends or runs code waits for a person's <strong>Ed25519 signature over that exact action</strong>, single use, expiring.</td>
-<td>Approval settings for dangerous commands. We did not find an equivalent of signed, per-action, single-use approvals in the documentation we read; check the current docs.</td>
+<td>Approval settings for dangerous commands, authorization and container isolation options. We did not find an equivalent of signed, per-action, single-use approvals in the documentation we read; check the current docs.</td>
 </tr>
 <tr>
 <td><strong>Text from outside</strong></td>
 <td>Reading outside text (a page, a file in a download folder) <em>taints</em> the episode; from then on every side-effect tool needs a signature whatever the model says. Measured against a scripted worst-case model: <a href="../security/THREAT_MODEL/">threat model</a>.</td>
 <td>We did not find a rule of this kind described in the documentation we read; check the current docs.</td>
+</tr>
+<tr>
+<td><strong>How much is delegated?</strong></td>
+<td>Two autonomy modes, <code>flow</code> (default) and <code>strict</code>, on top of the owner's policy; a mode can only ask for more, never less. One signature can cover a numbered plan (plan-first, off until the owner turns it on). No time-boxed grant for long unattended work yet.</td>
+<td>Configurable approval and permission settings; see its documentation.</td>
 </tr>
 <tr>
 <td><strong>The record</strong></td>
@@ -3042,7 +3103,7 @@
 </tr>
 <tr>
 <td><strong>Platforms and tools</strong></td>
-<td>Seven messaging channels, 50 tools, external MCP servers through the same gate, a Desk web page, a Windows installer.</td>
+<td>Seven messaging channels, 51 tools, external MCP servers through the same gate, a Desk web page, a Windows installer.</td>
 <td>A much wider set (about twenty messaging platforms, several terminal backends, a desktop app). <strong>Breadth is where Hermes is ahead; Delentia does not claim parity.</strong></td>
 </tr>
 <tr>
