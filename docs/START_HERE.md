@@ -1,5 +1,7 @@
 # Start here: install, run, verify, and know the limits
 
+> **AI may propose the future. The Architect governs what is allowed to become reality.** The Architect is you: the person who owns the installation, writes its rules and signs what may happen. Who decides what, in which order, and what is not covered: [the Authority Contract](reference/authority-contract.md). How much you delegate: the autonomy modes `flow` (default) and `strict` ([runtime features](reference/runtime-features.md)).
+
 Delentia OS is an experimental, self-hosted AI agent runtime. The model only proposes; the runtime judges each tool call, makes anything that writes, sends or runs code wait for a person's signature, and keeps a signed record you can check. This page is the shortest path from "what is it" to "I checked it myself". Nothing here asks you to trust the author: every claim points to something you can run or read.
 
 **Status:** experimental research software by one author. Not production-stable. Hosted models have driven it in short pre-registered runs, but no controlled comparison shows a benefit on task success yet (see [what is measured](#4-what-is-measured-and-what-is-not)).

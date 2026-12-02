@@ -1,6 +1,10 @@
 # Delentia OS
 
-**A self-hosted AI agent runtime in which the model only proposes. Every tool call is judged before it runs, anything that writes, sends or runs code waits for a person's signature, and every episode leaves a record you can verify.**
+## AI may propose the future. The Architect governs what is allowed to become reality.
+
+**A self-hosted AI agent runtime: the model proposes, your rules and your signature decide, and every action leaves a record you can verify.**
+
+*The Architect is you: the person who owns the installation, writes its rules and signs what may happen. The runtime enforces this for actions that pass its governed loop; see [the Authority Contract](reference/authority-contract.md) and the [known limitations](KNOWN_LIMITATIONS.md). Why the project exists: [the Manifesto](public/MANIFESTO.md).*
 
 [![CI](https://github.com/delentia-labs/Delentia-OS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/delentia-labs/Delentia-OS/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/delentia-os?label=PyPI)](https://pypi.org/project/delentia-os/)
