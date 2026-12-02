@@ -20,17 +20,17 @@ Delentia's answer is architectural. The model proposes; your rules and your sign
 
 ## What exists, duty by duty
 
-Status: ✔ built and tested · ◐ partly · ✖ not built. Commands marked *(PR #361)* are in an open pull request, not yet in a release.
+Status: ✔ built and tested · ◐ partly · ✖ not built. Items marked *(2.4.6)* are on `main` and in releases from 2.4.6 on.
 
 ### Personal data (Thailand's PDPA, and similar duties in GDPR)
 
 | Duty | Mechanism in Delentia | Status | How |
 |---|---|---|---|
-| **Transfers abroad** (PDPA s.28-29; GDPR Chapter V) | A sovereignty policy checks every model call **before it is sent**. A call outside the allowed regions is refused. Personal data in a permitted cross-border call is blocked or replaced by placeholders. An endpoint whose location is unknown counts as cross-border. The scanner knows Thai national ID, Japanese My Number, Chinese resident ID, Korean RRN, e-mail, phone and card numbers. The same check applies to web search, remote MCP arguments, `browser_act` and *(PR #361)* the address of a crawled or browsed page | ◐ the TypeScript MCP bridge is not checked | `delentia sovereignty set --region TH`, the Desk Sovereignty page; [runtime features](../reference/runtime-features.md) |
+| **Transfers abroad** (PDPA s.28-29; GDPR Chapter V) | A sovereignty policy checks every model call **before it is sent**. A call outside the allowed regions is refused. Personal data in a permitted cross-border call is blocked or replaced by placeholders. An endpoint whose location is unknown counts as cross-border. The scanner knows Thai national ID, Japanese My Number, Chinese resident ID, Korean RRN, e-mail, phone and card numbers. The same check applies to web search, remote MCP arguments, `browser_act` and *(2.4.6)* the address of a crawled or browsed page | ◐ the TypeScript MCP bridge is not checked | `delentia sovereignty set --region TH`, the Desk Sovereignty page; [runtime features](../reference/runtime-features.md) |
 | **Use a model in your own country** | Any OpenAI-compatible endpoint (a national provider, vLLM or llama.cpp in your country) or a local model. You declare where it processes data | ✔ | `delentia model set ... --provider openai-compat --kind in_region --region TH` |
-| **Right of access** (PDPA s.30; GDPR Art.15) and **portability** (PDPA s.31; GDPR Art.20) | One JSON file with everything this database holds under a person's namespace. It never includes another person's text, never overwrites, and the audit row records its hash only | ◐ *(PR #361)*. Covers this database only | `delentia memory export <namespace> --out file.json` |
+| **Right of access** (PDPA s.30; GDPR Art.15) and **portability** (PDPA s.31; GDPR Art.20) | One JSON file with everything this database holds under a person's namespace. It never includes another person's text, never overwrites, and the audit row records its hash only | ◐ *(2.4.6)*. Covers this database only | `delentia memory export <namespace> --out file.json` |
 | **Right to erasure** (PDPA s.33; GDPR Art.17) | Erasure by destroying the person's key. It needs an approver's signature. Text columns are scrubbed in every table that carries their namespace, and the file is compacted. The audit chain keeps verifying | ◐ backups made earlier still hold the text (`delentia backup erasure-check` lists them); the skills database and audit rows written before sealing are reported, not erased | `delentia memory erase-request / erase-sign / erase`; [your data](../demo/YOUR_DATA_EN.md) |
-| **Retention** | A report of what is older than a period, per person, and a soft revoke of one person's old memories. The rows stay and are no longer used; it is not erasure | ◐ *(PR #361)*. No automatic deletion on a schedule | `delentia memory retention --older-than-days N` |
+| **Retention** | A report of what is older than a period, per person, and a soft revoke of one person's old memories. The rows stay and are no longer used; it is not erasure | ◐ *(2.4.6)*. No automatic deletion on a schedule | `delentia memory retention --older-than-days N` |
 | **Security of processing** (PDPA s.37(1); GDPR Art.32) | Signed approvals: Ed25519 keys, or a passkey such as Windows Hello. Audit text sealed per person. Keys kept outside the database. Model keys encrypted for your Windows account. Backups leave keys out. The agent's shell refuses secret files | ◐ the local shell is not a sandbox; no OS-level isolation | [threat model](../security/THREAT_MODEL.md) |
 | **Breach notification** (PDPA s.37(4), within 72 hours; GDPR Art.33-34) | None | ✖ | Your organisation's process |
 | **Records of processing** (PDPA s.39; GDPR Art.30) | A hash-chained, signed audit log of every episode and decision, exportable for an outsider to verify. It is evidence of what the system did, not a register of processing activities | ◐ | `delentia audit-chain verify`, `delentia audit-chain export-proof` |
@@ -80,7 +80,7 @@ These are larger pieces of work. They start only when a real organisation asks f
   * ลบข้อมูลรายบุคคลด้วยการทำลายกุญแจ โดยต้องมีลายเซ็นผู้อนุมัติ (ม.33)
   * ลายเซ็นอนุมัติและบันทึก audit แบบ hash chain ที่ลงนาม
   * มนุษย์อนุมัติก่อนเกิดผลกระทบ และหยุดระบบได้
-* **อยู่ใน PR #361 (ยังไม่ออกเป็นรุ่น):**
+* **มีตั้งแต่รุ่น 2.4.6:**
   * ส่งออกข้อมูลรายบุคคล (ม.30–31)
   * รายงานระยะเวลาเก็บข้อมูล และการเพิกถอนแบบไม่ลบ
   * ตรวจที่อยู่หน้าเว็บที่ crawl หรือเปิดดู

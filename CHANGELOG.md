@@ -5,6 +5,77 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.6] - Unreleased
+
+The project's identity is now written down and enforced where the code can enforce it: **"AI may propose the future. The Architect governs what is allowed to become reality."** This release carries the Authority Contract, the first two autonomy modes, the person-data commands, and the README rewritten around that sentence. **Nothing here is a result that the runtime makes a model better at tasks.** The comparison with a plain agent that has the same approval step (PL1 U1) has not run. The stage label *Public Technical Preview 0.1* is still **not declared**.
+
+Release level: L0 and L1 of `docs/release/RELEASE_LEVELS.md`.
+
+### Added
+- **The Authority Contract** (`docs/reference/authority-contract.md`). One page says:
+  - what A (the Architect's permission for one effect) is;
+  - the order of the seven levels that decide;
+  - who can change each level;
+  - what the gate covers and what it does not.
+
+  The table of every tool is generated from the code, and a test fails when they differ. The owner reviewed the Thai summary on 2026-12-01. (#354, #360)
+- **Autonomy modes `flow` (the default) and `strict`.**
+  - **Setting a mode:** `delentia mode show|set`, `delentia agent --mode`, `/mode` in chat, the Desk switch labelled Guard, and *Settings → Default guard*.
+  - **`flow`** decides exactly as before.
+  - **`strict`** adds a layer: inspection commands ask too, plan-first and small-edit autorun are off, and the threshold is 0.6. A mode can never ask for less than the owner's policy.
+  - **Rules:** every change is an audit row, and no tool lets the model change the mode.
+  - **Measured:** under `strict`, a scripted hijacked model caused 0 of 23 harmful effects, and 6 of 6 legitimate workflows still ran. `strict` v0.1 is a small step over the default. (#354)
+- **`delentia memory export <namespace> --out file.json`**: everything this database holds under one person's namespace, in one JSON file, with sealed fields opened. It is meant to support access and portability requests.
+  - It never includes another person's text.
+  - It never overwrites a file, and the file is owner-only.
+  - The audit row records the file's hash and counts, not its content.
+  - A `not_included` list names backups, the skills database, workspace files and what providers received. (#361)
+- **`delentia memory retention --older-than-days N`**: a read-only report, per person, of what is older than a period. With `--revoke --namespace X --confirm X` it stops recalling one person's old memories. The rows stay (Zero-Delete) and pinned rules are kept. **Revoking is not erasure**, and the command says so. (#361)
+- **Both commands are for the person at the keyboard.** They refuse to run from the agent's shell, and the sandbox refuses their text. (#361)
+- **Documents:**
+  - `docs/public/MANIFESTO.md`, a statement of intent labelled as not a result;
+  - `docs/public/DATA_PROTECTION_AND_AI_RULES.md`: duty by duty, what the runtime is designed to support for Thailand's PDPA, GDPR and human-oversight rules, and what is missing. It is not legal advice and not a compliance claim;
+  - `README_TH.md`, a condensed Thai README. (#360)
+
+### Changed
+- **The README leads with the slogan.** It then gives:
+  - a plain line saying what the software is, and a sentence defining the Architect;
+  - three ideas: intelligence is not authority; you choose how much to delegate; evidence afterwards;
+  - a "what the runtime does not cover" list;
+  - the autonomy modes;
+  - the results of other models in the loop.
+
+  The tool count is now 51. The draft-is-not-send demonstration is described and marked as not built yet. (#360)
+- **The raw `/mcp` gateway is off by default.** `DELENTIA_RAW_MCP=1` turns it on, and then every request needs its own `X-Delentia-Raw-MCP-Token`. The agent's shell refuses a command that names the token or aims at a loopback `/mcp`. **Breaking for anyone who used `/mcp`.** (#354)
+- **`delentia_crawl_url` and `delentia_browse_page` ask the sovereignty policy about the page's address before any request.**
+  - An address the policy would redact is not opened.
+  - With no policy (the default), nothing changes. (#361)
+- **The freeze records the autonomy-mode settings and `DELENTIA_EPISODE_MAX_TOKENS`.** (#357)
+
+### Fixed
+- **A blank console window appeared at every logon on a host made with `scripts/local_host.py`, and came back when closed.**
+  - **Cause:** the supervised server got its own console window. Closing it killed the server (exit 0xC000013A), and the supervisor restarted it in a new window.
+  - **Fix:** the server now starts with no window. (#362)
+- **Benchmark harness only** (TC-003, not the product):
+  - the test tool names failing tests (D3) and shows pytest's real error on a collection failure (D3b);
+  - the claim reader no longer reads "passes <argument>" or argument-sense "pass" as a success claim (D5, D6);
+  - the whole final answer is stored (it was cut at 700 characters). (#350, #356, #357)
+- `docs/reference/runtime-features.md` no longer says "GDPR-ready" or "a registry of pilot tenants". A region tag names a law; it does not mean the law is satisfied. (#361)
+
+### Research (not in the product's behaviour)
+- **Launch Proof Level 1:** criteria and Amendments 1 to 8.
+  - **U0 on haiku:** failed twice, then passed (U0c, R0127).
+  - **Other models in the loop:** `kimi-k2-0905` and `deepseek-v4-flash` failed the U0 screen on repeated calls (R0131 to R0134).
+  - RCT-7 R-1 and R-2 (a working plan that survives approvals, off unless `DELENTIA_RCT7_PLAN=on`). (#339 to #359)
+
+### Known limits that did not change
+- The installer is not code-signed, so SmartScreen warns.
+- Nobody else has installed it on a second computer yet.
+- No result with a strong model shows a benefit of the runtime.
+- RCT-7 and FDIA D^I have no measured benefit yet.
+- A constraint a person states is checked after the episode, not before the action.
+- Five side-effect tools run without a signature under the default starter when nothing tainted the episode.
+
 ## [2.4.5] - 2026-11-20
 
 The first public build since 2.4.4 that carries the results of the paid test days of 2026-11-12 to 2026-11-20. Most of what changed is how the loop behaves with a real, hosted model; **nothing here is a result that the runtime makes a model better at tasks** (the measured results, including the ones that did not meet their rules, are in `research/RESULTS_REGISTER.md` and `docs/public/TESTED_MODELS.md`). The stage label *Public Technical Preview 0.1* is still **not declared**.
