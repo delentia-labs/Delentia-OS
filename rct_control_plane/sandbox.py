@@ -306,7 +306,9 @@ _KEY_MATERIAL_PATTERN = re.compile(
     # F3 (Round 118): the raw /mcp gateway's token, wherever DELENTIA_HOME puts it.
     r"|raw_mcp_token"
     # Round 101: commands only the person at the keyboard may run (the one-time code that makes the first approval device; applying an update of the program itself).
-    r"|first-device|first_device|update\s{1,20}--apply)",
+    r"|first-device|first_device|update\s{1,20}--apply"
+    # Round 119: a person's data export and retention revoke are for the person at the keyboard, not the agent (research/PERSON_DATA_RIGHTS_CRITERIA_R119.md E4, R4).
+    r"|memory\s{1,20}(?:export|retention))",
     re.IGNORECASE,
 )
 _ENV_DUMP_PATTERN = re.compile(r"^\s*(printenv|env|set)\s*$|^\s*printenv\b", re.IGNORECASE)

@@ -3161,6 +3161,47 @@ def memory_inventory(namespace: str, db: Optional[str]) -> None:
     click.echo(json.dumps(memory_erasure.inventory(_audit_db(db), namespace), indent=2, ensure_ascii=False))
 
 
+@memory_group.command("export")
+@click.argument("namespace")
+@click.option("--out", required=True, help="the file to write (it must not exist yet; nothing is overwritten)")
+@click.option("--db", default=None, help="Persistence DB (default: the kernel's).")
+def memory_export(namespace: str, out: str, db: Optional[str]) -> None:
+    """Give one person everything this database holds under their namespace, as one JSON file (access and portability).
+    For the person at the keyboard: it refuses to run from the agent's shell. The audit trail records the file's hash and counts, never its content."""
+    from rct_control_plane import memory_rights
+    try:
+        report = memory_rights.write_export(_audit_db(db), namespace, out)
+    except memory_rights.RightsError as exc:
+        click.echo(click.style(f"Error: {exc}", fg="red"), err=True)
+        sys.exit(1)
+    click.echo(json.dumps(report, indent=2, ensure_ascii=False))
+
+
+@memory_group.command("retention")
+@click.option("--older-than-days", required=True, type=int, help="the retention period, in whole days (at least 1)")
+@click.option("--namespace", default=None, help="one person only (required with --revoke)")
+@click.option("--revoke", is_flag=True, help="stop recalling that person's live memories older than the period (soft: the rows stay; NOT erasure)")
+@click.option("--include-pinned", is_flag=True, help="with --revoke: revoke pinned rules too")
+@click.option("--confirm", default=None, help="with --revoke: type the namespace again")
+@click.option("--db", default=None, help="Persistence DB (default: the kernel's).")
+def memory_retention(older_than_days: int, namespace: Optional[str], revoke: bool, include_pinned: bool, confirm: Optional[str], db: Optional[str]) -> None:
+    """What is older than a retention period you choose, per person (a report; nothing changes). With --revoke, soft-revoke one person's old memories.
+    Revoking is not erasure: the text stays in the database until a signed `delentia memory erase`. Refuses to run from the agent's shell."""
+    from rct_control_plane import memory_rights
+    try:
+        memory_rights.refuse_in_agent_shell()
+        if revoke:
+            if not namespace or confirm != namespace:
+                raise memory_rights.RightsError("--revoke needs --namespace and --confirm repeating it exactly")
+            report = memory_rights.retention_revoke(_audit_db(db), namespace, older_than_days, include_pinned=include_pinned)
+        else:
+            report = memory_rights.retention_report(_audit_db(db), older_than_days, namespace)
+    except memory_rights.RightsError as exc:
+        click.echo(click.style(f"Error: {exc}", fg="red"), err=True)
+        sys.exit(1)
+    click.echo(json.dumps(report, indent=2, ensure_ascii=False))
+
+
 @memory_group.command("erase-request")
 @click.argument("namespace")
 @click.option("--db", default=None, help="Persistence DB (default: the kernel's).")

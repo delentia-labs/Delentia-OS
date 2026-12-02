@@ -12,7 +12,7 @@ The idea: any country or organisation plugs in its own AI, and personal data doe
 
 Two parts, both real and tested:
 
-1. **Routing** (`regional_adapter.py`): picks a model and prompt style per region and language, with compliance tags (TH PDPA, KR PIPA, CN PIPL, JP APPI, GDPR-ready for the US/EU entries) and a registry of pilot tenants.
+1. **Routing** (`regional_adapter.py`): picks a model and prompt style per region and language, with region tags that name the main data-protection law of each region (TH PDPA, KR PIPA, CN PIPL, JP APPI, GDPR for the EU entry) and example tenant entries. **[corrected 2026-12-01]** This line used to say "GDPR-ready" and "a registry of pilot tenants": a tag names a law, it does not mean the law is satisfied, and there are no pilot tenants.
 2. **Enforcement** (`sovereignty.py`, `residency.py`, Round 52): a `SovereigntyPolicy` states the home region, the regions a call may reach, whether cross-border calls are allowed and what happens to personal data in one (`block`, `redact`, `allow`). Every model call is checked **before it is sent**:
    - an endpoint outside the allowed regions is refused (`stopped_reason=residency_blocked`, nothing leaves);
    - a permitted cross-border call that carries personal data is blocked or the data is replaced by placeholders; the scanner knows Thai national ID, Japanese My Number, Chinese resident ID and Korean RRN checksums, plus e-mail, phone and card numbers;
@@ -28,7 +28,7 @@ delentia sovereignty check "Call 081-234-5678"  # would this text be sent? (noth
 
 This resembles data-localisation duties but is **not legal compliance by itself**. Thailand's PDPA does not require data to stay in Thailand; it restricts transfers abroad unless the destination has adequate protection or a basis such as consent or contract safeguards applies (s.28-29), and requires a lawful basis, purpose limits and data-subject rights. The policy therefore lets an owner choose "stay in-region" (strict) or "cross-border with redaction and a recorded legal basis". China's PIPL and Korea's PIPA are stricter about transfers. Have counsel confirm the setting for your case.
 
-Not covered yet: egress by the crawl tool and the TypeScript MCP bridge are not checked by the policy, and the entry-point filter sees only text that goes through the model provider.
+**[corrected 2026-12-01]** Since Round 119 the address of a page that `delentia_crawl_url` or `delentia_browse_page` opens is checked too (an address the policy would redact is not opened). Not covered yet: the TypeScript MCP bridge is not checked by the policy, and the entry-point filter sees only text that goes through the model provider.
 
 | Entry | Languages |
 |-------|-----------|
