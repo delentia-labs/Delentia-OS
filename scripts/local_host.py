@@ -148,6 +148,16 @@ def _pid_alive(pid: int) -> bool:
         return False
 
 
+def server_creationflags() -> int:
+    """Round 119: on Windows the server must start with NO console window. The supervisor runs detached (no console of its own), so a console
+    program it starts gets a NEW console window: a blank black window that appeared at every logon. Closing that window killed the server
+    (exit 0xC000013A, STATUS_CONTROL_C_EXIT, in restarts.jsonl) and the supervisor started it again in a new window, so the window 'came back'.
+    CREATE_NO_WINDOW gives the server a console it can write to but no window anyone can close; its output still goes to logs/server.log."""
+    if os.name != "nt":
+        return 0
+    return getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+
+
 def supervise(host_dir: Path, backoff_max: float = 30.0) -> int:
     """Run in the background: start the server, wait for it, record how it ended, start it again. A file named STOP in the host folder ends the loop."""
     cfg = load_config(host_dir)
@@ -158,7 +168,7 @@ def supervise(host_dir: Path, backoff_max: float = 30.0) -> int:
     try:
         while not p["stop"].exists():
             started = time.time()
-            proc = subprocess.Popen(server_command(cfg), cwd=str(ROOT), env=server_env(cfg), stdout=log, stderr=subprocess.STDOUT)
+            proc = subprocess.Popen(server_command(cfg), cwd=str(ROOT), env=server_env(cfg), stdout=log, stderr=subprocess.STDOUT, creationflags=server_creationflags())
             _write_atomic(p["server_pid"], str(proc.pid))
             while proc.poll() is None and not p["stop"].exists():
                 time.sleep(0.5)
