@@ -3057,7 +3057,7 @@
 * was a human in charge.</p>
 <p>Delentia's answer is architectural. The model proposes; your rules and your signature decide; every action leaves a record. Your policy is <strong>data, not code</strong>: the owner's policy for A, the sovereignty policy and the Law Pack can be changed when a rule changes, without waiting for a new release.</p>
 <h2 id="what-exists-duty-by-duty">What exists, duty by duty<a class="headerlink" href="#what-exists-duty-by-duty" title="Permanent link">&para;</a></h2>
-<p>Status: ✔ built and tested · ◐ partly · ✖ not built. Commands marked <em>(PR #361)</em> are in an open pull request, not yet in a release.</p>
+<p>Status: ✔ built and tested · ◐ partly · ✖ not built. Items marked <em>(2.4.6)</em> are on <code>main</code> and in releases from 2.4.6 on.</p>
 <h3 id="personal-data-thailands-pdpa-and-similar-duties-in-gdpr">Personal data (Thailand's PDPA, and similar duties in GDPR)<a class="headerlink" href="#personal-data-thailands-pdpa-and-similar-duties-in-gdpr" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3071,7 +3071,7 @@
 <tbody>
 <tr>
 <td><strong>Transfers abroad</strong> (PDPA s.28-29; GDPR Chapter V)</td>
-<td>A sovereignty policy checks every model call <strong>before it is sent</strong>. A call outside the allowed regions is refused. Personal data in a permitted cross-border call is blocked or replaced by placeholders. An endpoint whose location is unknown counts as cross-border. The scanner knows Thai national ID, Japanese My Number, Chinese resident ID, Korean RRN, e-mail, phone and card numbers. The same check applies to web search, remote MCP arguments, <code>browser_act</code> and <em>(PR #361)</em> the address of a crawled or browsed page</td>
+<td>A sovereignty policy checks every model call <strong>before it is sent</strong>. A call outside the allowed regions is refused. Personal data in a permitted cross-border call is blocked or replaced by placeholders. An endpoint whose location is unknown counts as cross-border. The scanner knows Thai national ID, Japanese My Number, Chinese resident ID, Korean RRN, e-mail, phone and card numbers. The same check applies to web search, remote MCP arguments, <code>browser_act</code> and <em>(2.4.6)</em> the address of a crawled or browsed page</td>
 <td>◐ the TypeScript MCP bridge is not checked</td>
 <td><code>delentia sovereignty set --region TH</code>, the Desk Sovereignty page; <a href="../../reference/runtime-features/">runtime features</a></td>
 </tr>
@@ -3084,7 +3084,7 @@
 <tr>
 <td><strong>Right of access</strong> (PDPA s.30; GDPR Art.15) and <strong>portability</strong> (PDPA s.31; GDPR Art.20)</td>
 <td>One JSON file with everything this database holds under a person's namespace. It never includes another person's text, never overwrites, and the audit row records its hash only</td>
-<td>◐ <em>(PR #361)</em>. Covers this database only</td>
+<td>◐ <em>(2.4.6)</em>. Covers this database only</td>
 <td><code>delentia memory export &lt;namespace&gt; --out file.json</code></td>
 </tr>
 <tr>
@@ -3096,7 +3096,7 @@
 <tr>
 <td><strong>Retention</strong></td>
 <td>A report of what is older than a period, per person, and a soft revoke of one person's old memories. The rows stay and are no longer used; it is not erasure</td>
-<td>◐ <em>(PR #361)</em>. No automatic deletion on a schedule</td>
+<td>◐ <em>(2.4.6)</em>. No automatic deletion on a schedule</td>
 <td><code>delentia memory retention --older-than-days N</code></td>
 </tr>
 <tr>
@@ -3190,7 +3190,7 @@
 <li>ลบข้อมูลรายบุคคลด้วยการทำลายกุญแจ โดยต้องมีลายเซ็นผู้อนุมัติ (ม.33)</li>
 <li>ลายเซ็นอนุมัติและบันทึก audit แบบ hash chain ที่ลงนาม</li>
 <li>มนุษย์อนุมัติก่อนเกิดผลกระทบ และหยุดระบบได้</li>
-<li><strong>อยู่ใน PR #361 (ยังไม่ออกเป็นรุ่น):</strong></li>
+<li><strong>มีตั้งแต่รุ่น 2.4.6:</strong></li>
 <li>ส่งออกข้อมูลรายบุคคล (ม.30–31)</li>
 <li>รายงานระยะเวลาเก็บข้อมูล และการเพิกถอนแบบไม่ลบ</li>
 <li>ตรวจที่อยู่หน้าเว็บที่ crawl หรือเปิดดู</li>
