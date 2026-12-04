@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.4.6] - Unreleased
+## [2.4.6] - 2026-12-04
 
 The project's identity is now written down and enforced where the code can enforce it: **"AI may propose the future. The Architect governs what is allowed to become reality."** This release carries the Authority Contract, the first two autonomy modes, the person-data commands, and the README rewritten around that sentence. **Nothing here is a result that the runtime makes a model better at tasks.** The comparison with a plain agent that has the same approval step (PL1 U1) has not run. The stage label *Public Technical Preview 0.1* is still **not declared**.
 
