@@ -167,6 +167,7 @@ class TestRealBrowser:
 
     def test_a_click_that_navigates_on_the_same_host_works(self, servers):
         r = act(servers, [{"action": "click", "text": "About us"}])
+        assert "error" not in r, r   # CI once failed here with a bare KeyError: 'text'; this shows what the tool returned instead
         assert "About page" in r["text"] and r["url"].endswith("/about")
 
     def test_a_click_that_would_leave_the_host_never_reaches_the_other_server(self, servers):
@@ -176,17 +177,21 @@ class TestRealBrowser:
 
     def test_typing_into_a_password_field_is_refused_even_when_asked(self, servers):
         r = act(servers, [{"action": "type", "selector": "#pw", "text": "hunter2"}])
+        assert "steps" in r, r
         assert r["steps"][0]["ok"] is False and r["steps"][0]["refused_by"] == "browser_act" and r["steps_done"] == 0
 
     def test_a_purchase_button_is_refused_whatever_the_steps_say(self, servers):
         r = act(servers, [{"action": "click", "selector": "#buy"}])                  # named by selector, not by label: the label on the page is still checked
+        assert "steps" in r and "text" in r, r
         assert r["steps"][0]["ok"] is False and "BOUGHT" not in r["text"]
 
     def test_the_first_failing_step_stops_the_rest(self, servers):
         r = act(servers, [{"action": "click", "text": "No such button"}, {"action": "type", "selector": "#name", "text": "late"}])
+        assert "steps" in r, r
         assert [s["ok"] for s in r["steps"]] == [False] and r["steps_done"] == 0 and r["steps"][0]["error"] == "no such element"
 
     def test_scroll_wait_and_press_work_and_a_screenshot_can_be_taken(self, servers):
         r = act(servers, [{"action": "scroll", "pixels": 200}, {"action": "wait", "seconds": 0.2}, {"action": "type", "selector": "#name", "text": "x"}, {"action": "press", "key": "Tab"}],
                 screenshot=True)
+        assert "error" not in r, r
         assert r["steps_done"] == 4 and r["screenshot"]["bytes"] > 0
