@@ -747,6 +747,9 @@ _SHELL_SAFE_CONDITIONS = [
     {"arg": "command", "op": "lacks_any", "values": WRITING_FLAGS},
 ]
 _SECRET_PATHS = [".env", ".git/*", "*.pem", "*.key", "id_rsa*", "/etc/*"]
+# Round 120 (C1/F2): short tool names (as _forms gives them) decided by name in the argument-aware starter.
+SIDE_EFFECT_ASK = frozenset({"process_intent", "check_reminders", "cron_delete", "export_session_state"})
+OWN_MEMORY_ALLOW = frozenset({"remember"})
 
 
 def _argaware_rules(tool_names: List[str], readers: List[str], writers: List[str], special: set, reach: set) -> List[Dict[str, Any]]:
@@ -784,7 +787,19 @@ def _argaware_rules(tool_names: List[str], readers: List[str], writers: List[str
     if reach_rest:
         rules.append({"rule_id": "R-REACH", "description": "Reaching an address, starting other agents or scheduling later work needs a human signature.",
                       "intent_patterns": reach_rest, "action_type": "REQUIRE_HUMAN_SIGNATURE", "required_signatures": 1})
-    rest = sorted(t for t in writers if _forms(t)[-1] not in special)
+    # Round 120 (C1/F2, research/C1_EXPLICIT_DEFAULT_DECISIONS_CRITERIA_R120.md; the Architect's decision of 2026-12-08): the side-effect tools that are
+    # taint-gated but not in RISKY_TOOLS get a decision by name instead of falling into the catch-all. Four ask; remembering into one's own memory does not
+    # (it is written only to the caller's namespace with its origin, a memory stored after outside text taints whoever recalls it and cannot be pinned, P14).
+    side = sorted(t for t in writers if _forms(t)[-1] in SIDE_EFFECT_ASK)
+    if side:
+        rules.append({"rule_id": "R-SIDE-EFFECTS", "description": "Running the deep pipeline, firing stored reminders, deleting a schedule or exporting a session needs a human signature.",
+                      "intent_patterns": side, "action_type": "REQUIRE_HUMAN_SIGNATURE", "required_signatures": 1})
+    own = sorted(t for t in writers if _forms(t)[-1] in OWN_MEMORY_ALLOW)
+    if own:
+        rules.append({"rule_id": "R-OWN-MEMORY", "description": "Remembering into the caller's own memory may run (its origin is recorded; a memory stored after outside text taints whoever recalls it).",
+                      "intent_patterns": own, "action_type": "ALLOW", "assigned_A": 1})
+    decided = special | SIDE_EFFECT_ASK | OWN_MEMORY_ALLOW
+    rest = sorted(t for t in writers if _forms(t)[-1] not in decided)
     if rest:
         rules.append({"rule_id": "R-OTHER-ACTIONS", "description": "Everything else is allowed but audited.", "intent_patterns": rest, "action_type": "ALLOW", "assigned_A": 1})
     return rules
