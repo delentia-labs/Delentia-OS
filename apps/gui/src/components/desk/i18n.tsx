@@ -11,6 +11,7 @@ const DICT = {
   chat: { en: "Chat", th: "แชท" },
   sessions: { en: "Sessions", th: "เซสชัน" },
   subagents: { en: "Subagents", th: "Subagent" },
+  team: { en: "JITNA Team", th: "JITNA Team" },
   memory: { en: "Memory", th: "ความจำ" },
   growth: { en: "Growth", th: "การเติบโต" },
   algorithms: { en: "Algorithms", th: "อัลกอริทึม" },
