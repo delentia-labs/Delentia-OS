@@ -79,20 +79,20 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
 | `delentia_browse_page` | source | checked | - | by arguments | `R-URL-OTHER` | only an address the person typed or a page showed |
 | `delentia_browser_act` | source | checked | signature | ask | `R-REACH` | only an address the person typed or a page showed |
 | `delentia_check_ground_truth_claim` | inert | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
-| `delentia_check_reminders` | gated | - | - | allow | `R-OTHER-ACTIONS` | ask |
+| `delentia_check_reminders` | gated | - | - | ask | `R-SIDE-EFFECTS` | ask |
 | `delentia_compress_intent_delta` | inert | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
 | `delentia_convert_content` | source | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
 | `delentia_crawl_url` | source | checked | - | by arguments | `R-URL-OTHER` | only an address the person typed or a page showed |
 | `delentia_create_worktree` | gated | checked | - | ask | `R-REACH` | ask |
 | `delentia_cron_create` | gated | - | signature | ask | `R-REACH` | ask |
-| `delentia_cron_delete` | gated | - | - | allow | `R-OTHER-ACTIONS` | ask |
+| `delentia_cron_delete` | gated | - | - | ask | `R-SIDE-EFFECTS` | ask |
 | `delentia_cron_list` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_crystallize_keywords` | inert | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
 | `delentia_daemon_status` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_delegate` | gated | checked | - | ask | `R-REACH` | ask |
 | `delentia_describe_image` | source | checked | - | by arguments | `R-IMAGE-OTHER` | as when clean |
 | `delentia_expand_tool_output` | inert | - | - | allow | `R-READ` | as when clean |
-| `delentia_export_session_state` | gated | - | - | allow | `R-OTHER-ACTIONS` | ask |
+| `delentia_export_session_state` | gated | - | - | ask | `R-SIDE-EFFECTS` | ask |
 | `delentia_generate_image` | inert | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
 | `delentia_import_session_state` | source | checked | - | ask | `R-REACH` | as when clean |
 | `delentia_law_lookup` | inert | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
@@ -102,13 +102,13 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
 | `delentia_list_worktrees` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_patch_repo_file` | gated | checked | signature | ask | `R-WRITE-FILES` | ask |
 | `delentia_plan_note` | inert | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
-| `delentia_process_intent` | gated | - | - | allow | `R-OTHER-ACTIONS` | ask |
+| `delentia_process_intent` | gated | - | - | ask | `R-SIDE-EFFECTS` | ask |
 | `delentia_query_audit_log` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_query_intents` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_read_exchange_file` | source | - | - | allow | `R-READ` | as when clean |
 | `delentia_read_repo_file` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_recall` | inert | - | - | allow | `R-READ` | as when clean |
-| `delentia_remember` | gated | - | - | allow | `R-OTHER-ACTIONS` | ask |
+| `delentia_remember` | gated | - | - | allow | `R-OWN-MEMORY` | ask |
 | `delentia_remove_worktree` | gated | checked | - | ask | `R-REACH` | ask |
 | `delentia_run_forged_tool` | inert | checked | - | ask | `R-REACH` | as when clean |
 | `delentia_run_sandboxed_command` | gated | checked | - | by arguments | `R-SHELL-OTHER` | ask |
