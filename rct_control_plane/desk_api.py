@@ -656,6 +656,12 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
         result: Dict[str, Any] = await scheduler.trigger_task_async(task_id)
         return result
 
+    @router.get("/team")
+    async def team() -> Dict[str, Any]:
+        """Round 120: the JITNA Team page. What works today and what is coming, from team_status (data, not marketing)."""
+        from rct_control_plane import team_status
+        return team_status.status()
+
     @router.get("/subagents")
     async def subagents(limit: int = Query(50, ge=1, le=200)) -> Dict[str, Any]:
         return {"runs": list_subagent_runs(limit)}
@@ -1057,15 +1063,19 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
             policy, errors = fdia_policy.validate_policy(payload["policy"])
             if policy is None:
                 raise HTTPException(status_code=400, detail="the draft policy is invalid: " + "; ".join(errors[:5]))
+            source = "draft"
         else:
             try:
-                policy = fdia_policy.load_policy()
+                # Round 120: the policy that really judges tool calls (the owner's file, else the default starter), as the governed loop does.
+                # It used load_policy(), so with no file of the owner's the tester said "only the built-in rules apply" while argaware was deciding.
+                policy, source = fdia_policy.effective_policy()
             except ValueError as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
         if policy is None:
             F = fdia_score(D, I, 1.0)
-            return {"policy": None, "A": 1.0, "F": F, "threshold": FDIA_GATE_THRESHOLD, "outcome": "no policy: the built-in gate applies",
-                    "reason": "no policy file; only the built-in rules apply (see built_in)"}
+            return {"policy": None, "policy_source": source, "A": 1.0, "F": F, "threshold": FDIA_GATE_THRESHOLD,
+                    "outcome": "no policy: the built-in gate applies",
+                    "reason": "no policy file and no default starter (DELENTIA_FDIA_POLICY_DEFAULT=none); only the built-in rules apply (see built_in)"}
         result = fdia_policy.evaluate(policy, tool, args, principal=str(payload.get("principal", ""))[:128],
                                       approved=bool(payload.get("approved", False)))
         threshold = max(FDIA_GATE_THRESHOLD, policy.custom_safety_threshold)
@@ -1078,7 +1088,8 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
             from rct_control_plane.governed_autonomous_loop import is_risky_tool
             judged = is_risky_tool(tool) or result.action_type != "ALLOW"
             outcome = "allowed" if (F >= threshold or not judged) else "blocked (F below threshold)"
-        return {**result.to_dict(), "F": F, "threshold": threshold, "outcome": outcome, "D": D, "I": I}
+        return {**result.to_dict(), "F": F, "threshold": threshold, "outcome": outcome, "D": D, "I": I, "policy_source": source,
+                **({"default_template": fdia_policy.default_template_name()} if source == "default" else {})}
 
     def _policy_change_needs_signature() -> bool:
         """Round 54: changing the owner's rules is itself an act of the Architect. On a server that has an API token (a host)

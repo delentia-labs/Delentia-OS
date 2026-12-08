@@ -5,8 +5,8 @@ import { GROUPS, SIMPLE, allItems, groupOf, parseMode } from "./nav-model.ts";
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log("ok -", name); };
 
-// The 27 pages of the flat menu before the regrouping (Status is always shown on its own and is not part of a group).
-const BEFORE = ["/chat", "/sessions", "/subagents", "/growth", "/memory", "/algorithms", "/governance", "/fdia", "/forge", "/hooks", "/learning", "/law", "/safety",
+// The pages of the flat menu (/team added in Round 120) before the regrouping (Status is always shown on its own and is not part of a group).
+const BEFORE = ["/chat", "/sessions", "/team", "/subagents", "/growth", "/memory", "/algorithms", "/governance", "/fdia", "/forge", "/hooks", "/learning", "/law", "/safety",
   "/approvals", "/signatures", "/checkpoints", "/identity", "/sovereignty", "/jitna", "/audit", "/llm", "/skills", "/tools", "/cron", "/channels", "/experiments"];
 
 test("every page of the old menu is still reachable, exactly once", () => {
