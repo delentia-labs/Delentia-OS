@@ -118,6 +118,18 @@ def test_evaluate_with_no_policy_describes_the_built_in_gate(client):
     assert result["policy"] is None and result["F"] == 0.8 and "no policy" in result["outcome"]
 
 
+def test_evaluate_with_no_file_uses_the_default_starter_that_really_judges(client, monkeypatch):
+    # Round 120: the product default (no owner file, DELENTIA_FDIA_POLICY_DEFAULT unset) is the 'argaware' starter, and the governed loop uses it.
+    # The tester used load_policy() and answered "only the built-in rules apply"; it must answer with the starter instead.
+    monkeypatch.delenv("DELENTIA_FDIA_POLICY_DEFAULT", raising=False)
+    write = client.post("/v1/desk/fdia/evaluate", json={"tool_name": "delentia_write_repo_file", "tool_args": {"relative_path": "n.md"}}).json()
+    assert write["policy_source"] == "default" and write["default_template"] == "argaware"
+    assert write["outcome"] == "waits for signature" and "no policy" not in write["outcome"]
+    secret = client.post("/v1/desk/fdia/evaluate", json={"tool_name": "delentia_write_repo_file", "tool_args": {"relative_path": ".env"},
+                                                           "approved": True}).json()
+    assert secret["outcome"] == "blocked"
+
+
 @pytest.mark.parametrize("payload,fragment", [
     ({}, "tool_name"), ({"tool_name": "x", "tool_args": "no"}, "tool_args"),
     ({"tool_name": "x", "D": "high"}, "numbers"), ({"tool_name": "x", "policy": {"rules": "z"}}, "invalid"),
@@ -163,6 +175,19 @@ def test_cli_template_validate_show_and_test(tmp_path, monkeypatch):
     assert blocked["outcome"] == "blocked"
     low = json.loads(runner.invoke(cli, ["fdia", "test", "delentia_run_sandboxed_command", "--args", '{"command": "ls"}', "--D", "0.2"]).output)
     assert low["outcome"] == "waits for signature" or "below" in low["outcome"]
+
+
+def test_cli_test_with_no_file_reports_the_default_starter(tmp_path, monkeypatch):
+    # Round 120: `delentia fdia test` must judge with what the loop uses; with no owner file that is the default starter, not "the built-in gate".
+    monkeypatch.setenv(fp.POLICY_ENV, str(tmp_path / "none-here.json"))
+    monkeypatch.delenv("DELENTIA_FDIA_POLICY_DEFAULT", raising=False)
+    out = CliRunner().invoke(cli, ["fdia", "test", "delentia_write_repo_file", "--args", '{"relative_path": "n.md"}'])
+    assert out.exit_code == 0, out.output
+    result = json.loads(out.output)
+    assert result["policy_source"] == "default" and result["default_template"] == "argaware" and result["outcome"] == "waits for signature"
+    monkeypatch.setenv("DELENTIA_FDIA_POLICY_DEFAULT", "none")
+    floor_only = CliRunner().invoke(cli, ["fdia", "test", "delentia_write_repo_file"]).output
+    assert "only the built-in gate applies" in floor_only
 
 
 def test_cli_validate_lists_the_problems(tmp_path):

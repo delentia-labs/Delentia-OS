@@ -4778,17 +4778,20 @@ def fdia_test(tool_name: str, args_json: str, principal: str, approved: bool, da
     from rct_control_plane.governed_autonomous_loop import FDIA_GATE_THRESHOLD, fdia_score
     try:
         args = json.loads(args_json)
-        policy = fdia_policy.load_policy()
+        # Round 120: judge with the policy the governed loop really uses (the owner's file, else the default starter). load_policy() alone
+        # made this command say "the built-in gate applies" while the default starter 'argaware' was deciding every call.
+        policy, source = fdia_policy.effective_policy()
     except ValueError as exc:
         click.echo(click.style(f"Error: {exc}", fg="red"), err=True)
         sys.exit(1)
     if policy is None:
-        click.echo("No policy file: the built-in gate applies (see `delentia fdia show`).")
+        click.echo("No policy file and no default starter (DELENTIA_FDIA_POLICY_DEFAULT=none): only the built-in gate applies (see `delentia fdia show`).")
         return
     result = fdia_policy.evaluate(policy, tool_name, args, principal=principal, approved=approved)
     threshold = max(FDIA_GATE_THRESHOLD, policy.custom_safety_threshold)
     f_value = fdia_score(data_quality, intent, 1.0 if result.needs_signature else result.A)
-    click.echo(json.dumps({**result.to_dict(), "F": f_value, "threshold": threshold,
+    click.echo(json.dumps({**result.to_dict(), "F": f_value, "threshold": threshold, "policy_source": source,
+                           **({"default_template": fdia_policy.default_template_name()} if source == "default" else {}),
                            "outcome": "blocked" if result.A <= 0 and not result.needs_signature
                            else "waits for signature" if result.needs_signature
                            else "allowed" if f_value >= threshold else "blocked (F below threshold)"}, indent=2))
