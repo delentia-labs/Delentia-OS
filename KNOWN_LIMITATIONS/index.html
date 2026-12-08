@@ -3067,9 +3067,9 @@
 <td>Keep <code>/mcp</code> off; isolated execution (planned).</td>
 </tr>
 <tr>
-<td><strong>Five side-effect tools run without a signature by default.</strong></td>
-<td>Under the default starter policy, and when nothing tainted the episode, <code>delentia_process_intent</code>, <code>delentia_check_reminders</code>, <code>delentia_cron_delete</code>, <code>delentia_export_session_state</code> and <code>delentia_remember</code> run without asking.</td>
-<td>An explicit default decision for each (item F2 of <code>research/FOUNDATION_CLOSURE_PLAN_R117.md</code>); until then, list them in your own policy.</td>
+<td><strong>Remembering runs without a signature by default (decided).</strong></td>
+<td>Under the default starter policy, <code>delentia_remember</code> writes into the caller's own memory without asking, by design: its origin is recorded, a memory stored after outside text taints whoever recalls it and cannot become a pinned rule. Since Round 120 the other four side-effect tools that used to run unasked (<code>delentia_process_intent</code>, <code>delentia_check_reminders</code>, <code>delentia_cron_delete</code>, <code>delentia_export_session_state</code>) ask for a signature by name (rule <code>R-SIDE-EFFECTS</code>), and a test fails if any taint-gated tool falls into the catch-all rule again.</td>
+<td>If you want remembering to ask too, add a rule for <code>delentia_remember</code> in your own policy.</td>
 </tr>
 <tr>
 <td><strong>A constraint you state is checked after the episode, not before the action.</strong></td>
