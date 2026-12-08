@@ -8,6 +8,7 @@ const ROUTES: { href: string; name: string; desc: string }[] = [
   { href: "/", name: "Status", desc: "API, daemon, pending approvals, audit chain" },
   { href: "/chat", name: "Chat", desc: "Run a goal through the governed loop" },
   { href: "/sessions", name: "Sessions", desc: "Every episode: cycle, D/I/F, plan, tool calls, pillars" },
+  { href: "/team", name: "JITNA Team", desc: "Your team of agents: what works today and what is coming" },
   { href: "/subagents", name: "Subagents", desc: "Work split across signed, isolated subagents" },
   { href: "/growth", name: "Growth", desc: "MEE growth, D per episode, what got faster or cheaper" },
   { href: "/memory", name: "Memory", desc: "What the agent knows about you; add facts" },

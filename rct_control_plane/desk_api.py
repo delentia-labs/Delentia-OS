@@ -656,6 +656,12 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
         result: Dict[str, Any] = await scheduler.trigger_task_async(task_id)
         return result
 
+    @router.get("/team")
+    async def team() -> Dict[str, Any]:
+        """Round 120: the JITNA Team page. What works today and what is coming, from team_status (data, not marketing)."""
+        from rct_control_plane import team_status
+        return team_status.status()
+
     @router.get("/subagents")
     async def subagents(limit: int = Query(50, ge=1, le=200)) -> Dict[str, Any]:
         return {"runs": list_subagent_runs(limit)}

@@ -254,6 +254,13 @@ export interface Rct7Stats {
   by_kind: Record<string, Rct7Bucket>; kept_or_cancelled_share: number | null; model_judge_calls: Record<string, number>; hint: string; scope_note: string;
 }
 export interface Health { status: string; version?: string; milestone?: import("./milestone").Milestone | null }
+/** Round 120: the JITNA Team page. `state` says honestly whether a part works today or is still being built. */
+export type TeamCapabilityState = "works" | "preview" | "coming_soon";
+export interface TeamCapability { id: string; state: TeamCapabilityState; evidence: string; en: string; th: string }
+export interface TeamStatus {
+  name: string; brand: string; enabled: boolean; stage: "available" | "coming_soon";
+  counts: Record<TeamCapabilityState, number>; capabilities: TeamCapability[]; rule_en: string; rule_th: string;
+}
 export interface SubagentRun {
   id: string; created_at: string; agent_id: string; goal: string; success: boolean;
   stopped_reason: string | null; iterations: number | null; final_answer: string | null;
@@ -534,6 +541,7 @@ export const desk = {
     call<{ skill_id: string; status: string; name: string }>("/v1/desk/skills/import", { method: "POST", body: JSON.stringify({ text, source, reviewed: true }) }),
   skillExport: (id: string) => call<{ skill_id: string; skill_md: string }>(`/v1/desk/skills/${encodeURIComponent(id)}/export`),
   runTask: (taskId: string) => call<{ status: string; output?: string; error?: string }>(`/v1/desk/cron/${encodeURIComponent(taskId)}/run`, { method: "POST" }),
+  team: () => call<TeamStatus>("/v1/desk/team"),
   subagents: (limit = 50) => call<{ runs: SubagentRun[] }>(`/v1/desk/subagents?limit=${limit}`),
   runSubagents: (goals: string[], timeoutSeconds = 240) =>
     call<{ runs: SubagentRun[] }>("/v1/desk/subagents/run", { method: "POST", body: JSON.stringify({ goals, timeout_seconds: timeoutSeconds }), signal: AbortSignal.timeout((timeoutSeconds + 60) * 1000) }),
