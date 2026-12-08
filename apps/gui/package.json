@@ -2,6 +2,7 @@
   "name": "delentia-gui",
   "version": "1.0.4",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Delentia Desk — Desktop GUI for Delentia OS (Intent-Centric AI)",
   "scripts": {
     "dev": "next dev",

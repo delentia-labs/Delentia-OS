@@ -1,0 +1,12 @@
+Delentia AI agent runtime (delentia-os)
+Copyright 2025-2026 Ittirit Saengow and Delentia Labs
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+"Delentia", "JITNA", "FDIA", "RCT-7" and the Delentia logo are names and marks of
+Delentia Labs. The Apache License does not grant permission to use them (section 6);
+see TRADEMARKS.md for what is allowed.
+
+This product includes or depends on third-party software, each under its own license.
+The installed list is the authoritative one: `pip show <package>` or `pip-licenses`
+for the Python runtime, and `npm ls` in apps/gui for the Desk.
