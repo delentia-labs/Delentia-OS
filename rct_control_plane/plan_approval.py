@@ -5,7 +5,7 @@ The Architect's answers to the design note (2026-10-25):
   Q1  a write/patch of ONE file that the request names, inside the workspace, with a checkpoint to go back to, may run without a signature (deleting never) - `small_edit_ok`
   Q2  these kinds of action are shown as a plan first: delete, outward (sending something out), money, permissions, publish, cancel/restore/roll back, move/shut down, edits to several documents
   Q3  after the same plan was approved N = 5 times the system may PROPOSE asking less; it only proposes, the owner signs the change (approval_suggestions.py)
-  Q4  no tool that sends a message or pays: a draft is saved as a file for the human to send
+  Q4  no tool that pays. Sending changed on 2026-12-09 (Round 120O): draft, the owner signs, the system sends (delentia_send_email, kind outward)
 
 What a plan is: the ordered list of the effect calls the model wanted to make, each with its kind, recorded instead of run. Its `digest` covers the goal, the steps, the policy and the workspace, so
 a signature on the digest is a signature on exactly this list. A step that differs from the confirmed one in any character is a different step (`step_matches`): it needs a new confirmation.
@@ -130,7 +130,7 @@ def action_kind(tool_name: str, args: Optional[Dict[str, Any]] = None) -> Option
         return _shell_kind(str(a.get("command") or ""))
     if name in WRITE_TOOLS:
         return "document_edit"
-    if name in ("delentia_save_exchange_file", "delentia_cron_create", "delentia_delegate", "delentia_spawn_subagents"):
+    if name in ("delentia_save_exchange_file", "delentia_cron_create", "delentia_delegate", "delentia_spawn_subagents", "delentia_send_email"):
         return "outward"
     if name == "delentia_cron_delete":
         return "delete"

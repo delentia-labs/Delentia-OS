@@ -13,7 +13,8 @@ import pytest
 from rct_control_plane import fdia_policy, fdia_policy_history
 from rct_control_plane.governed_autonomous_loop import RISKY_TOOLS, TAINT_GATED_TOOLS
 
-ASK = ["delentia_process_intent", "delentia_check_reminders", "delentia_cron_delete", "delentia_export_session_state"]
+ASK = ["delentia_process_intent", "delentia_check_reminders", "delentia_cron_delete", "delentia_export_session_state",
+       "delentia_send_email"]   # Round 120O: a message out asks by name (a tightening, see test_the_change_is_not_a_loosening)
 
 
 @pytest.fixture(scope="module")
