@@ -484,6 +484,16 @@ export type UsageView = {
   basis: "meter_list_price";
 };
 
+// Round 120O (D6): outside tool servers as the owner configured them. Names, kinds and trust only: never arguments, URL paths or variable values.
+export type ConnectServer = {
+  name: string; enabled: boolean; kind: "local" | "remote" | "http_service"; where: string; region: string | null; persistent: boolean;
+  pinned: boolean; oauth: boolean; env_names: string[]; read_only_tools: string[]; taint_exempt_tools: string[]; resources: boolean; prompts: boolean;
+};
+export type ConnectView = {
+  config_path: string; config_exists: boolean; config_error: string; servers: ConnectServer[];
+  starter_skills: { available: number; installed: number | null }; forged_tools: { active: number; off: number };
+};
+
 export interface InboxView {
   generated_at: number; paused: { by: string; reason: string; at: number | null } | null;
   needs_you: InboxItem[]; working: InboxItem[]; waiting: InboxItem[];
@@ -494,6 +504,7 @@ export const desk = {
   health: () => call<Health>("/health"),
   overview: () => call<Overview>("/v1/desk/overview"),
   inbox: () => call<InboxView>("/v1/desk/inbox"),
+  connect: () => call<ConnectView>("/v1/desk/connect"),
   usage: (days: number) => call<UsageView>(`/v1/desk/usage?days=${days}`),
   sessions: (limit = 60) => call<{ sessions: SessionSummary[] }>(`/v1/desk/sessions?limit=${limit}`),
   session: (id: number) => call<SessionDetail>(`/v1/desk/sessions/${id}`),

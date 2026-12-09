@@ -5,9 +5,9 @@ import { GROUPS, SIMPLE, PHONE, allItems, groupOf, parseMode, railItems, context
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log("ok -", name); };
 
-// The pages of the flat menu (/team added in Round 120, /inbox and /usage in Round 120O) before the regrouping (Status is always shown on its own and is not part of a group).
+// The pages of the flat menu (/team added in Round 120, /inbox, /usage and /connect in Round 120O) before the regrouping (Status is always shown on its own and is not part of a group).
 const BEFORE = ["/inbox", "/chat", "/sessions", "/team", "/subagents", "/growth", "/memory", "/algorithms", "/governance", "/fdia", "/forge", "/hooks", "/learning", "/law", "/safety",
-  "/approvals", "/signatures", "/checkpoints", "/identity", "/sovereignty", "/jitna", "/audit", "/llm", "/usage", "/skills", "/tools", "/cron", "/channels", "/experiments"];
+  "/approvals", "/signatures", "/checkpoints", "/identity", "/sovereignty", "/jitna", "/audit", "/connect", "/llm", "/usage", "/skills", "/tools", "/cron", "/channels", "/experiments"];
 
 test("every page of the old menu is still reachable, exactly once", () => {
   const now = allItems().map((i) => i.href).sort();
