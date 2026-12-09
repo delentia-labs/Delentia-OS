@@ -67,6 +67,55 @@ def format_step(step: Any) -> str:
     return f"🔧 ขั้นที่ {n}: {tool} ({args})\n> {_preview(result).replace(chr(10), ' ')}\n\n"
 
 
+_FILE_TOOLS = ("delentia_write_repo_file", "delentia_patch_repo_file")
+_MEDIA_TOOLS = ("delentia_speak", "delentia_generate_image")
+
+
+def work_product(tool: Optional[str], args: Any, result: Any, kind: str) -> Optional[Dict[str, Any]]:
+    """Round 120O (D4, research/DESK_PRODUCTS_D4_CRITERIA_R120.md): what a step made or proposed, for a card in the chat. Only names, sizes and states: never
+    the content of a file and never the body of a message. A path on the secret list is shown as [hidden] (the D1 rule). None for every other step."""
+    if not tool or kind not in ("tool", "pending"):
+        return None
+    a = args if isinstance(args, dict) else {}
+    r = result if isinstance(result, dict) else {}
+    state = "proposed" if kind == "pending" else "written"
+    if kind == "tool" and r.get("error"):
+        return None
+    if tool in _FILE_TOOLS or tool == "delentia_save_exchange_file":
+        from rct_control_plane.desk_inbox import _path_of
+        if tool == "delentia_save_exchange_file":
+            path = f"{a.get('category') or ''}/{a.get('filename') or ''}".strip("/") or None
+            try:
+                from rct_control_plane.secret_paths import blocked_reason
+                if path and blocked_reason(path):
+                    path = "[hidden]"
+            except Exception:  # noqa: BLE001
+                path = "[hidden]"
+        else:
+            path = _path_of(a)
+        out: Dict[str, Any] = {"kind": "exchange" if tool == "delentia_save_exchange_file" else "file", "tool": tool, "state": state, "path": path}
+        if tool == "delentia_patch_repo_file":
+            out["lines_removed"] = len(str(a.get("old_text") or "").splitlines())
+            out["lines_added"] = len(str(a.get("new_text") or "").splitlines())
+        elif state == "proposed":
+            out["chars"] = len(str(a.get("content_text") or ""))
+        if state == "written":
+            if isinstance(r.get("written_bytes"), int):
+                out["bytes"] = r["written_bytes"]
+            if r.get("checkpoint"):
+                out["checkpoint"] = True
+        return out
+    if tool == "delentia_send_email":
+        to = a.get("to")
+        recipients = [str(x)[:120] for x in (to if isinstance(to, list) else [to] if to else [])][:10]
+        return {"kind": "message", "tool": tool, "state": "proposed" if kind == "pending" else ("sent" if r.get("sent") is True else "proposed"),
+                "to": recipients, "subject": str(a.get("subject") or "")[:200]}
+    if tool in _MEDIA_TOOLS and kind == "tool":
+        path = r.get("path") or r.get("file") or r.get("audio_path") or r.get("image_path")
+        return {"kind": "media", "tool": tool, "state": "written", "path": str(path)[:300] if isinstance(path, str) else None}
+    return None
+
+
 def step_payload(step: Any) -> Dict[str, Any]:
     """One loop step as a structured event for the redesigned Desk chat
     (Round 50): the model's reasoning ("thinking"), the tool call and what
@@ -91,6 +140,7 @@ def step_payload(step: Any) -> Dict[str, Any]:
         "args": getattr(step, "tool_args", {}) or {},
         "thinking": (getattr(step, "llm_reasoning", "") or "")[:600],
         "result": _preview(result, 1200) if (tool and kind == "tool") else None,
+        "product": work_product(tool, getattr(step, "tool_args", {}) or {}, result, kind),
         **extra,
     }
 

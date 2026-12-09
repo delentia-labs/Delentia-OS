@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLang } from "./i18n";
 import { PixelMark } from "./mark";
+import { WorkProductCard } from "./WorkProduct";
 import type { CycleStatus, GateRow, Mood, RunState } from "@/lib/run-state";
 
 const MOOD_TEXT: Record<Mood, { en: string; th: string; tone: string }> = {
@@ -98,6 +99,14 @@ export function Inspector({ run, running, elapsed }: { run: RunState; running: b
             {L("approval", "การอนุมัติ")} {run.approvalId} · <Link href="/approvals" className="underline underline-offset-2">{L("sign it", "ไปเซ็น")}</Link>
           </p>
         ) : null}
+      </Section>
+
+      <Section title={L("Work products", "ผลงานของงานนี้")}>
+        {run.products.length === 0 ? (
+          <p className="text-[12px] text-dl-muted">{L("Nothing made in this run", "งานนี้ยังไม่ได้สร้างอะไร")}</p>
+        ) : (
+          <ul>{run.products.map((p, i) => <li key={i}><WorkProductCard product={p} approvalId={run.approvalId} /></li>)}</ul>
+        )}
       </Section>
 
       <Section title={L("Verification against your intent", "ตรวจเทียบกับเจตนา")}>
