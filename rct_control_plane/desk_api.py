@@ -1633,6 +1633,12 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
             "storage": data_home.describe(),
         }
 
+    @router.get("/usage")
+    async def usage(days: str = "30") -> Dict[str, Any]:
+        """Round 120O (D3): tokens, calls and the meter's estimated cost per model and per day, from the episodes already recorded. Read only."""
+        from rct_control_plane import desk_usage
+        return await asyncio.to_thread(desk_usage.build, _kernel()._persistence, days)
+
     @router.get("/inbox")
     async def inbox() -> Dict[str, Any]:
         """Round 120O (D1): what needs the owner, what is running, what is waiting. Read only: deciding stays on the Approvals page, where only a signature decides."""

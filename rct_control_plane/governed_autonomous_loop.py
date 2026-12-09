@@ -2985,6 +2985,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
                 "prompt_tokens": (result.get("cost") or {}).get("prompt_tokens"),
                 "completion_tokens": (result.get("cost") or {}).get("completion_tokens"),
                 "cost_usd": (result.get("cost") or {}).get("cost_usd"),
+                "cached_prompt_tokens": (result.get("cost") or {}).get("cached_prompt_tokens"),   # Round 120O (D3): the Desk Usage page reads it
                 "tool_outputs_compressed": len(self._episode_compressions),
                 "tool_output_chars_saved": sum(c["chars_saved"] for c in self._episode_compressions),
                 "stopped_reason": result["stopped_reason"],
