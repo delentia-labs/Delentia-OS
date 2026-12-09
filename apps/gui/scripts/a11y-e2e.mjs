@@ -84,12 +84,22 @@ async function launch(browser, profile) {
   const flags = ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-extensions", "about:blank"];
   if (process.env.CI) flags.unshift("--no-sandbox");
   const child = spawn(browser, flags, { stdio: "ignore" });
+  let exited = null;
+  child.on("exit", (code, signal) => { exited = signal || code; });
+  // A busy CI runner can take well over 10 s to start a headless browser (it failed twice that way on
+  // PR #368 with nothing wrong in the change), so wait up to A11Y_BROWSER_START_SECONDS (default 60).
+  const startSeconds = Number(process.env.A11Y_BROWSER_START_SECONDS) || 60;
   const portFile = path.join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await sleep(100);
-  if (!fs.existsSync(portFile)) { child.kill(); throw new Error("the browser did not start"); }
+  for (let i = 0; i < startSeconds * 10 && !fs.existsSync(portFile) && exited === null; i++) await sleep(100);
+  if (!fs.existsSync(portFile)) {
+    child.kill();
+    throw new Error(exited !== null
+      ? `the browser exited before it started (${exited})`
+      : `the browser did not start within ${startSeconds} s`);
+  }
   const port = fs.readFileSync(portFile, "utf8").split("\n")[0].trim();
   let target;
-  for (let i = 0; i < 50 && !target; i++) {
+  for (let i = 0; i < 200 && !target; i++) {
     try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch { /* not ready */ }
     if (!target) await sleep(100);
   }
