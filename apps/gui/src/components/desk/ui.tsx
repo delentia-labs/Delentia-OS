@@ -85,22 +85,22 @@ const TONE: Record<Tone, string> = {
 
 export function Badge({ tone = "muted", children, title }: { tone?: Tone; children: React.ReactNode; title?: string }) {
   return (
-    <span title={title} className={`desk-mono inline-flex items-center gap-1 whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] ${TONE[tone]}`}>
+    <span title={title} className={`desk-mono inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] ${TONE[tone]}`}>
       {children}
     </span>
   );
 }
 
-export function Panel({ title, children, className = "", aside }: { title?: string; children: React.ReactNode; className?: string; aside?: React.ReactNode }) {
+export function Panel({ title, children, className = "", aside, id }: { title?: string; children: React.ReactNode; className?: string; aside?: React.ReactNode; id?: string }) {
   return (
-    <section className={`min-w-0 rounded-md border border-dl-rule bg-dl-panel ${className}`}>
+    <section id={id} className={`desk-surface min-w-0 rounded-card border border-dl-rule bg-dl-panel ${className}`}>
       {title ? (
-        <div className="flex items-center justify-between gap-3 border-b border-dl-rule px-4 py-2.5">
+        <div className="flex items-center justify-between gap-3 border-b border-dl-rule px-5 py-3">
           <h2 className="desk-mono text-[13px] font-medium text-dl-text">{title}</h2>
           {aside}
         </div>
       ) : null}
-      <div className="p-4">{children}</div>
+      <div className="p-5">{children}</div>
     </section>
   );
 }
@@ -117,7 +117,7 @@ export function Row({ label, children, wrap = false }: { label: string; children
 
 export function ErrorNote({ error, onRetry }: { error: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-md border border-dl-rust/50 bg-dl-rust/10 px-4 py-3 text-sm text-dl-text">
+    <div role="alert" className="rounded-card border border-dl-rust/50 bg-dl-rust/10 px-4 py-3 text-sm text-dl-text">
       <p>{error}</p>
       {onRetry ? (
         <button onClick={onRetry} className="desk-focus desk-mono mt-2 text-xs text-dl-leaf underline underline-offset-2">
@@ -130,7 +130,7 @@ export function ErrorNote({ error, onRetry }: { error: string; onRetry?: () => v
 
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-dashed border-dl-rule px-5 py-8 text-center">
+    <div className="rounded-card border border-dashed border-dl-rule px-5 py-8 text-center">
       <p className="desk-mono text-sm text-dl-text">{title}</p>
       {children ? <div className="mx-auto mt-2 max-w-[60ch] text-sm leading-relaxed text-dl-muted">{children}</div> : null}
     </div>
@@ -138,20 +138,20 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
 }
 
 export function Code({ children }: { children: React.ReactNode }) {
-  return <code className="desk-mono rounded bg-dl-ink px-1.5 py-0.5 text-[12px] text-dl-leaf">{children}</code>;
+  return <code className="desk-mono rounded-chip bg-dl-ink px-1.5 py-0.5 text-[12px] text-dl-leaf">{children}</code>;
 }
 
 export function Button({ children, onClick, disabled, tone = "fern", type = "button" }: {
   children: React.ReactNode; onClick?: () => void; disabled?: boolean; tone?: "fern" | "ghost" | "amber"; type?: "button" | "submit";
 }) {
   const styles = {
-    fern: "border-dl-fern bg-dl-pine/60 text-dl-text hover:bg-dl-pine",
-    ghost: "border-dl-rule text-dl-muted hover:text-dl-text",
-    amber: "border-dl-amber/60 text-dl-amber hover:bg-dl-amber/10",
+    fern: "rounded-full border-dl-fern bg-dl-pine/60 px-4 text-dl-text hover:bg-dl-pine",
+    ghost: "rounded-ctl border-dl-rule px-3 text-dl-muted hover:text-dl-text",
+    amber: "rounded-full border-dl-amber/60 px-4 text-dl-amber hover:bg-dl-amber/10",
   }[tone];
   return (
     <button type={type} onClick={onClick} disabled={disabled}
-      className={`desk-focus desk-mono rounded border px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50 ${styles}`}>
+      className={`desk-focus desk-mono border py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50 ${styles}`}>
       {children}
     </button>
   );

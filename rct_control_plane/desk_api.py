@@ -1633,6 +1633,16 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
             "storage": data_home.describe(),
         }
 
+    @router.get("/inbox")
+    async def inbox() -> Dict[str, Any]:
+        """Round 120O (D1): what needs the owner, what is running, what is waiting. Read only: deciding stays on the Approvals page, where only a signature decides."""
+        from rct_control_plane import desk_inbox, envelope
+        try:
+            paused = envelope.paused()
+        except Exception:                                    # noqa: BLE001 - the pause banner must not break the inbox
+            paused = None
+        return await asyncio.to_thread(desk_inbox.build, _kernel()._persistence, None, paused)
+
     @router.get("/update")
     async def update_state() -> Dict[str, Any]:
         """Is there a newer version? Asks the package index at most once a day (and never when switched off); never an error: an unreachable index is status 'unknown'."""

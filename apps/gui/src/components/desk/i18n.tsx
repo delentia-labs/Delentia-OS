@@ -8,6 +8,7 @@ export type Lang = "th" | "en";
 // (FDIA, RCT-7, JITNA) untranslated, the way the Architect writes them.
 const DICT = {
   status: { en: "Status", th: "สถานะ" },
+  inbox: { en: "Waiting for you", th: "รอคุณ" },
   chat: { en: "Chat", th: "แชท" },
   sessions: { en: "Sessions", th: "เซสชัน" },
   subagents: { en: "Subagents", th: "Subagent" },
