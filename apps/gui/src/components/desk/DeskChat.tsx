@@ -11,12 +11,13 @@ import type { GuardMode } from "@/lib/desk-api";
 import { describeReason } from "@/lib/reason-text";
 import { useDeskData } from "./ui";
 import { desk, streamUrl, type SessionSummary } from "@/lib/desk-api";
-import { deriveRun, type Mood, type RunEntry } from "@/lib/run-state";
+import { deriveRun, type Mood, type RunEntry, type WorkProduct } from "@/lib/run-state";
+import { WorkProductCard } from "./WorkProduct";
 
 type Step = {
   iteration: number; kind: "tool" | "finish" | "blocked" | "pending" | "notary_down" | "unknown_tool";
   tool: string | null; args: Record<string, unknown>; thinking: string; result: string | null;
-  F?: number; reason?: string; did_you_mean?: string[]; missing_data?: string[];
+  F?: number; reason?: string; did_you_mean?: string[]; missing_data?: string[]; product?: WorkProduct | null;
 };
 type Summary = {
   namespace: string; stopped_reason: string; iterations: number;
@@ -120,7 +121,7 @@ function PlanView({ plan }: { plan: PlanData }) {
   );
 }
 
-function StepView({ step }: { step: Step }) {
+function StepView({ step, approvalId }: { step: Step; approvalId?: string | null }) {
   return (
     <div className="desk-mono text-[13px] leading-relaxed">
       {step.thinking ? (
@@ -152,6 +153,7 @@ function StepView({ step }: { step: Step }) {
           ◷ {step.tool} waits for a signed human approval · <Link href="/approvals" className="underline underline-offset-2">open Approvals</Link>
         </p>
       ) : null}
+      {step.product ? <WorkProductCard product={step.product} approvalId={approvalId} /> : null}
       {step.kind === "notary_down" ? <p className="mt-1 text-dl-rust">✕ not run: the audit notary could not record it</p> : null}
       {step.kind === "unknown_tool" ? (
         <p className="mt-1 text-dl-amber">? no tool named {step.tool}; closest: {(step.did_you_mean ?? []).join(", ") || "-"}</p>
@@ -489,7 +491,7 @@ export function DeskChat() {
               <div key={i}>
                 {e.kind === "user" ? <p className="desk-mono text-[14px] text-dl-text"><span className="text-dl-leaf">› </span>{e.text}</p> : null}
                 {e.kind === "plan" ? <PlanView plan={e.plan} /> : null}
-                {e.kind === "step" ? <StepView step={e.step} /> : null}
+                {e.kind === "step" ? <StepView step={e.step} approvalId={run.approvalId} /> : null}
                 {e.kind === "answer" ? (
                   <div className="flex gap-3">
                     <span className="desk-mono select-none text-dl-rule">⋮</span>
