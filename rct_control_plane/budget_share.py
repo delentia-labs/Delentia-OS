@@ -18,6 +18,21 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 current_meter: contextvars.ContextVar[Optional[Any]] = contextvars.ContextVar("delentia_episode_meter", default=None)
+# Round 120O (D7c): which episode is running, and a way to ask whether it has read outside text yet. Set by the governed loop; read by the checkpoint store so the
+# Library can say which episode changed a file and whether that episode had read outside text BEFORE the write. Never a permission: information only.
+current_episode: contextvars.ContextVar[Optional[Dict[str, Any]]] = contextvars.ContextVar("delentia_episode_info", default=None)
+
+
+def episode_now() -> Dict[str, Optional[str]]:
+    """{"episode_id", "outside_text"} of the running episode, or Nones outside an episode. A failing taint probe reads as unknown (None), never as clean."""
+    info = current_episode.get()
+    if not info:
+        return {"episode_id": None, "outside_text": None}
+    try:
+        taint = info["taint"]()
+    except Exception:  # noqa: BLE001
+        taint = None
+    return {"episode_id": str(info.get("episode_id") or "") or None, "outside_text": str(taint)[:160] if taint else None}
 
 PARENT_RESERVE = 0.2            # the share of what is left that the parent keeps to read the answers and write its own
 MIN_CHILD_USD = 0.0001          # a child with less than this could not make a single call

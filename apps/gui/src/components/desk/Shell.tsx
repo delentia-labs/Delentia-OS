@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Activity, BookOpen, Brain, FileCheck2, Hammer, Scale, Globe2, Clock, Cpu, FlaskConical, GitBranch, History, Layers, Link2, Radio,
-  Gauge, Inbox, LayoutGrid, Plug, Settings, ShieldCheck, SquareTerminal, TrendingUp, UserCog, Users, Wrench, X, Landmark, PenLine, Undo2, OctagonPause, Anchor, GraduationCap, Gavel,
+  Gauge, Inbox, LayoutGrid, Library, Plug, Settings, ShieldCheck, SquareTerminal, TrendingUp, UserCog, Users, Wrench, X, Landmark, PenLine, Undo2, OctagonPause, Anchor, GraduationCap, Gavel,
 } from "lucide-react";
 import { DelentiaMark } from "./mark";
 import { HelpButton, HelpSection } from "./Help";
@@ -38,6 +38,7 @@ const PRIMARY: { href: string; key: DictKey; icon: typeof Activity }[] = [
   { href: "/safety", key: "safety", icon: OctagonPause },
   { href: "/approvals", key: "approvals", icon: ShieldCheck },
   { href: "/signatures", key: "signatures", icon: PenLine },
+  { href: "/library", key: "library", icon: Library },
   { href: "/checkpoints", key: "checkpoints", icon: Undo2 },
   { href: "/identity", key: "identity", icon: UserCog },
   { href: "/sovereignty", key: "sovereignty", icon: Globe2 },

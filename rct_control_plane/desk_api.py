@@ -1633,6 +1633,24 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
             "storage": data_home.describe(),
         }
 
+    @router.get("/today")
+    async def today() -> Dict[str, Any]:
+        """Round 120O (D7a): the Status widgets: how the last 24 hours of runs ended, what the owner's rules did, what was spent. Read only."""
+        from rct_control_plane import desk_today
+        return await asyncio.to_thread(desk_today.build, _kernel()._persistence)
+
+    @router.get("/templates")
+    async def templates(request: Request) -> Dict[str, Any]:
+        """Round 120O (D7b): workflow templates with the gate each step meets under the policy in force now. Read only: a template fills the form, it creates nothing."""
+        from rct_control_plane import desk_templates
+        return await asyncio.to_thread(desk_templates.build, _cron_owner(request))
+
+    @router.get("/library")
+    async def library(limit: int = Query(200, ge=1, le=500)) -> Dict[str, Any]:
+        """Round 120O (D7c): files the agent changed (with the episode and whether it had read outside text first) and the exchange folder. No content. Read only."""
+        from rct_control_plane import desk_library
+        return await asyncio.to_thread(desk_library.build, _kernel()._persistence, limit)
+
     @router.get("/connect")
     async def connect() -> Dict[str, Any]:
         """Round 120O (D6): the outside tool servers the owner configured and how much each is trusted; starter skills; forged tools. Read only."""

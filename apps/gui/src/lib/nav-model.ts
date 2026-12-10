@@ -3,7 +3,7 @@
  * Pure (no React), so a node test can check that every page is reachable and listed exactly once.
  */
 export type NavKey =
-  | "inbox" | "chat" | "sessions" | "team" | "subagents" | "cron" | "checkpoints"
+  | "inbox" | "chat" | "sessions" | "team" | "subagents" | "cron" | "library" | "checkpoints"
   | "approvals" | "signatures" | "fdia" | "governance" | "audit" | "safety" | "sovereignty" | "hooks" | "jitna"
   | "memory" | "skills" | "growth" | "learning" | "law" | "forge" | "algorithms" | "experiments"
   | "models" | "usage" | "connect" | "tools" | "channels"
@@ -19,7 +19,7 @@ export type NavGroup = { id: NavGroupId; items: NavItem[] };
 export const GROUPS: NavGroup[] = [
   { id: "work", items: [
     { href: "/inbox", key: "inbox" }, { href: "/chat", key: "chat" }, { href: "/sessions", key: "sessions" }, { href: "/team", key: "team" }, { href: "/subagents", key: "subagents" },
-    { href: "/cron", key: "cron" }, { href: "/checkpoints", key: "checkpoints" },
+    { href: "/cron", key: "cron" }, { href: "/library", key: "library" }, { href: "/checkpoints", key: "checkpoints" },
   ] },
   { id: "gates", items: [
     { href: "/approvals", key: "approvals" }, { href: "/signatures", key: "signatures" }, { href: "/fdia", key: "fdia" },

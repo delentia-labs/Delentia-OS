@@ -37,6 +37,7 @@ const DICT = {
   approvals: { en: "Approvals", th: "อนุมัติ" },
   questions: { en: "Questions", th: "คำถาม" },
   checkpoints: { en: "Checkpoints", th: "Checkpoint" },
+  library: { en: "Library", th: "คลังไฟล์" },
   audit: { en: "Audit", th: "Audit" },
   models: { en: "Models", th: "โมเดล" },
   skills: { en: "Skills", th: "สกิล" },
