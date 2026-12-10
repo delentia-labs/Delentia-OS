@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Activity, BookOpen, Brain, FileCheck2, Hammer, Scale, Globe2, Clock, Cpu, FlaskConical, GitBranch, History, Layers, Link2, Menu, Radio,
-  Settings, ShieldCheck, SquareTerminal, TrendingUp, UserCog, Users, Wrench, X, Landmark, PenLine, Undo2, OctagonPause, Anchor, GraduationCap, Gavel,
+  Inbox, Settings, ShieldCheck, SquareTerminal, TrendingUp, UserCog, Users, Wrench, X, Landmark, PenLine, Undo2, OctagonPause, Anchor, GraduationCap, Gavel,
 } from "lucide-react";
 import { DelentiaMark } from "./mark";
 import { LangProvider, useLang, type DictKey } from "./i18n";
@@ -20,6 +20,7 @@ import { milestoneLine } from "@/lib/milestone";
 // (approvals, audit, experiments) where Hermes has pairing, logs, analytics.
 const PRIMARY: { href: string; key: DictKey; icon: typeof Activity }[] = [
   { href: "/", key: "status", icon: Activity },
+  { href: "/inbox", key: "inbox", icon: Inbox },
   { href: "/chat", key: "chat", icon: SquareTerminal },
   { href: "/sessions", key: "sessions", icon: History },
   { href: "/team", key: "team", icon: Users },
@@ -113,10 +114,10 @@ function SystemPanel({ mode, setMode }: { mode: DeskMode; setMode: (m: DeskMode)
           </dd>
         </div>
       </dl>
-      <div role="group" aria-label={lang === "th" ? "โหมดการแสดงผล" : "Display mode"} className="desk-mono mt-4 flex overflow-hidden rounded border border-dl-rule text-[11px] text-dl-muted">
+      <div role="group" aria-label={lang === "th" ? "โหมดการแสดงผล" : "Display mode"} className="desk-mono mt-4 flex overflow-hidden rounded-full border border-dl-rule p-0.5 text-[11px] text-dl-muted">
         {(["simple", "advanced"] as const).map((m) => (
           <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
-            className={`desk-focus flex-1 px-2 py-1 ${mode === m ? "bg-dl-pine text-dl-text" : "hover:text-dl-text"}`}>
+            className={`desk-focus flex-1 rounded-full px-2 py-1 ${mode === m ? "bg-dl-pine text-dl-text" : "hover:text-dl-text"}`}>
             {t(`mode_${m}` as DictKey)}
           </button>
         ))}
@@ -126,10 +127,10 @@ function SystemPanel({ mode, setMode }: { mode: DeskMode; setMode: (m: DeskMode)
         <Link href="/settings" className="desk-focus inline-flex min-h-[24px] items-center gap-1.5 py-1 hover:text-dl-text">
           <Settings className="h-3.5 w-3.5" aria-hidden /> {t("settings")}
         </Link>
-        <div role="group" aria-label={lang === "th" ? "ภาษา" : "Language"} className="flex overflow-hidden rounded border border-dl-rule">
+        <div role="group" aria-label={lang === "th" ? "ภาษา" : "Language"} className="flex overflow-hidden rounded-full border border-dl-rule p-0.5">
           {(["th", "en"] as const).map((l) => (
             <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
-              className={`desk-focus min-h-[24px] min-w-[24px] px-2.5 py-1 uppercase ${lang === l ? "bg-dl-pine text-dl-text" : "hover:text-dl-text"}`}>
+              className={`desk-focus min-h-[24px] min-w-[24px] rounded-full px-2.5 py-1 uppercase ${lang === l ? "bg-dl-pine text-dl-text" : "hover:text-dl-text"}`}>
               {l}
             </button>
           ))}
@@ -141,14 +142,20 @@ function SystemPanel({ mode, setMode }: { mode: DeskMode; setMode: (m: DeskMode)
 
 const ICON_OF: Record<string, typeof Activity> = Object.fromEntries(PRIMARY.map((p) => [p.href, p.icon]));
 
-function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: string; onNavigate?: () => void }) {
-  const { t } = useLang();
+function NavLink({ item, pathname, onNavigate, count }: { item: NavItem; pathname: string; onNavigate?: () => void; count?: number }) {
+  const { t, lang } = useLang();
   const Icon = ICON_OF[item.href] ?? Activity;
   return (
     <li>
       <Link href={item.href} onClick={onNavigate} aria-current={isActive(pathname, item.href) ? "page" : undefined} className="desk-nav-link">
         <Icon className="h-4 w-4 shrink-0" aria-hidden />
-        {t(item.key)}
+        <span className="min-w-0 flex-1 truncate">{t(item.key)}</span>
+        {count ? (
+          <span className="desk-mono ml-auto rounded-full bg-dl-amber px-2 py-px text-[11px] font-semibold tracking-normal text-dl-ink"
+            aria-label={lang === "th" ? `${count} รายการรอคุณ` : `${count} waiting for you`}>
+            {count}
+          </span>
+        ) : null}
       </Link>
     </li>
   );
@@ -159,6 +166,9 @@ function Nav({ mode, onNavigate }: { mode: DeskMode; onNavigate?: () => void }) 
   const pathname = usePathname() || "/";
   const { t } = useLang();
   const activeGroup = groupOf(pathname);
+  // Round 120O (D1): the menu shows how many things wait for the owner, so it is seen from every page.
+  const inbox = useDeskData(() => desk.inbox(), [], 10000);
+  const countOf = (href: string) => (href === "/inbox" ? inbox.data?.counts.needs_you ?? 0 : undefined);
   const [opened, setOpened] = useState<Record<string, boolean>>({ work: true });
 
   return (
@@ -168,7 +178,7 @@ function Nav({ mode, onNavigate }: { mode: DeskMode; onNavigate?: () => void }) 
       </ul>
       {mode === "simple" ? (
         <ul>
-          {SIMPLE.map((item) => <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />)}
+          {SIMPLE.map((item) => <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} count={countOf(item.href)} />)}
         </ul>
       ) : (
         GROUPS.map((g) => {
@@ -180,7 +190,7 @@ function Nav({ mode, onNavigate }: { mode: DeskMode; onNavigate?: () => void }) 
                 <span>{t(`group_${g.id}` as DictKey)}</span>
                 <span aria-hidden>{isOpen ? "▾" : "▸"}</span>
               </button>
-              {isOpen ? <ul>{g.items.map((item) => <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />)}</ul> : null}
+              {isOpen ? <ul>{g.items.map((item) => <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} count={countOf(item.href)} />)}</ul> : null}
             </section>
           );
         })

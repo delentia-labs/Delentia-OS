@@ -39,6 +39,19 @@ module.exports = {
           border:  "hsl(var(--surface-border))",
         },
       },
+      // Round 120O: radius is a scale by size, not one value. Chips are pills; controls 10; panels and cards 16; sheets and dialogs 22.
+      // `rounded` (the bare class, used in ~120 places for controls and list rows) is the control size; `rounded-md` (panels) is the card size.
+      borderRadius: {
+        DEFAULT: "10px",
+        sm: "6px",
+        md: "16px",
+        lg: "16px",
+        xl: "22px",
+        chip: "6px",
+        ctl: "10px",
+        card: "16px",
+        sheet: "22px",
+      },
       fontFamily: {
         mono: ["var(--font-mono-en)", "var(--font-th)", "ui-monospace", "monospace"],
         thai: ["var(--font-th)", "system-ui", "sans-serif"],

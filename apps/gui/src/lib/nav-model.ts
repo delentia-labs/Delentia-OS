@@ -3,7 +3,7 @@
  * Pure (no React), so a node test can check that every page is reachable and listed exactly once.
  */
 export type NavKey =
-  | "chat" | "sessions" | "team" | "subagents" | "cron" | "checkpoints"
+  | "inbox" | "chat" | "sessions" | "team" | "subagents" | "cron" | "checkpoints"
   | "approvals" | "signatures" | "fdia" | "governance" | "audit" | "safety" | "sovereignty" | "hooks" | "jitna"
   | "memory" | "skills" | "growth" | "learning" | "law" | "forge" | "algorithms" | "experiments"
   | "models" | "tools" | "channels"
@@ -18,7 +18,7 @@ export type NavGroup = { id: NavGroupId; items: NavItem[] };
 // Memory and learning: what it knows and has learned. Connect: where it gets models, tools and messages. System: who may use it.
 export const GROUPS: NavGroup[] = [
   { id: "work", items: [
-    { href: "/chat", key: "chat" }, { href: "/sessions", key: "sessions" }, { href: "/team", key: "team" }, { href: "/subagents", key: "subagents" },
+    { href: "/inbox", key: "inbox" }, { href: "/chat", key: "chat" }, { href: "/sessions", key: "sessions" }, { href: "/team", key: "team" }, { href: "/subagents", key: "subagents" },
     { href: "/cron", key: "cron" }, { href: "/checkpoints", key: "checkpoints" },
   ] },
   { id: "gates", items: [
@@ -40,7 +40,7 @@ export const GROUPS: NavGroup[] = [
 /** What Simple mode shows besides Status: the things a person needs to use the agent and to stay in control of it. Nothing about safety is hidden:
  *  approvals are in the list, and the Inspector on the chat page still shows every gate verdict. */
 export const SIMPLE: NavItem[] = [
-  { href: "/chat", key: "chat" }, { href: "/sessions", key: "sessions" }, { href: "/team", key: "team" }, { href: "/approvals", key: "approvals" },
+  { href: "/inbox", key: "inbox" }, { href: "/chat", key: "chat" }, { href: "/sessions", key: "sessions" }, { href: "/team", key: "team" }, { href: "/approvals", key: "approvals" },
   { href: "/memory", key: "memory" }, { href: "/llm", key: "models" },
 ];
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLang } from "@/components/desk/i18n";
 import { Badge, Button, Code, Empty, ErrorNote, PageBody, PageHeader, Panel, Row, fmtTime, useDeskData } from "@/components/desk/ui";
 import { AnsweredSection, QuestionStatsPanel, QuestionsSection } from "@/components/desk/Questions";
@@ -134,7 +134,7 @@ function ActionCard({ a, onChanged, devices }: { a: PendingAction; onChanged: (n
   };
 
   return (
-    <Panel title={`${a.tool_name}`} aside={<Badge tone={statusTone(a.status)}>{a.status}</Badge>}>
+    <Panel id={`approval-${a.approval_id}`} className="scroll-mt-6" title={`${a.tool_name}`} aside={<Badge tone={statusTone(a.status)}>{a.status}</Badge>}>
       <p className="text-sm text-dl-text">{a.goal}</p>
       {a.tool_name === "delentia_plan" ? <PlanSteps a={a} lang={lang as "th" | "en"} /> : null}
       <pre tabIndex={0} className="desk-mono mt-3 max-h-48 overflow-auto rounded border border-dl-rule bg-dl-ink p-3 text-[12px] text-dl-muted">
@@ -226,6 +226,17 @@ export default function ApprovalsPage() {
     if (text) setNotice(text);
     list.reload();
   };
+  // Round 120O (D1): the inbox links here with ?focus=<id>; bring that request into view once it has loaded.
+  const loaded = !!list.data;
+  useEffect(() => {
+    if (!loaded) return;
+    const id = new URLSearchParams(window.location.search).get("focus");
+    const el = id ? document.getElementById(`approval-${id}`) : null;
+    if (el) {
+      el.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      el.classList.add("desk-focus-ring");
+    }
+  }, [loaded]);
   const nothingWaiting = !!list.data && !list.data.length && !(questions.data && questions.data.length) && !(answered.data && answered.data.some((c) => !c.continued_as));
 
   return (

@@ -5,6 +5,9 @@
 /* Round 51: the earlier multi-theme system, glass cards and its web-font import
    were only used by the pages that were removed. The Desk has one palette. */
 html, body { background: #0e1611; color: #e4eedd; color-scheme: dark; }
+/* Round 120O: the Desk scrolls inside each page (PageBody), never the document. Without this a 100vh shell plus the
+   document's own 6 px scrollbars gave a 6 px sideways scroll at phone width (measured: scrollWidth 381 on a 375 px page). */
+html, body { height: 100%; overflow: hidden; }
 
 /* Scrollbars */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -97,14 +100,19 @@ html, body { background: #0e1611; color: #e4eedd; color-scheme: dark; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--dl-muted);
-  border-left: 2px solid transparent;
+  /* Round 120O: a rounded pill inside the menu instead of a full-width row with a left rule. */
+  margin: 1px 0.625rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
 }
 .desk-nav-link:hover { color: var(--dl-text); background: color-mix(in srgb, var(--dl-pine) 22%, transparent); }
 .desk-nav-link[aria-current="page"] {
   color: var(--dl-text);
-  border-left-color: var(--dl-leaf);
-  background: color-mix(in srgb, var(--dl-pine) 38%, transparent);
+  background: color-mix(in srgb, var(--dl-pine) 45%, transparent);
+  box-shadow: inset 3px 0 0 var(--dl-leaf), inset 0 0 0 1px color-mix(in srgb, var(--dl-leaf) 18%, transparent);
 }
+/* A panel or card: a hairline of light on its top edge so it reads as lifted, without a heavy shadow. */
+.desk-surface { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035), 0 1px 2px rgb(0 0 0 / 0.25); }
 .desk-nav-link:focus-visible,
 .desk-focus:focus-visible {
   outline: 2px solid var(--dl-leaf);
@@ -123,3 +131,6 @@ html, body { background: #0e1611; color: #e4eedd; color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .desk-cursor { animation: none; }
 }
+
+/* Round 120O (D1): the request the inbox sent you to. */
+.desk-focus-ring { outline: 2px solid var(--dl-amber); outline-offset: 3px; }

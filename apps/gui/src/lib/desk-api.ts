@@ -458,9 +458,27 @@ export type AutonomyState = {
   both_modes: string;
 };
 
+/** Round 120O (D1): the "waiting for you" inbox. Read only: deciding stays on the Approvals page, where only a signature decides. */
+export type InboxState = "needs_you" | "working" | "waiting";
+export interface InboxItem {
+  key: string; source_kind: "approval" | "question" | "job" | "task" | "cron"; source_id: string; version: number; state: InboxState;
+  kind: "plan" | "action" | "question" | "job" | "task" | "schedule"; href: string; since: number; namespace: string;
+  goal?: string; tool?: string; path?: string | null; plan_steps?: number | null; reason?: string | null;
+  needs_signature?: boolean; signatures_required?: number; signatures_collected?: number;
+  question?: string; criterion?: string; expires_at?: number | null;
+  status?: string; last_tool?: string | null; steps?: number; steps_total?: number; steps_done?: number; tainted?: boolean;
+  name?: string; schedule?: string; next_run_at?: number | null; last_status?: string | null;
+}
+export interface InboxView {
+  generated_at: number; paused: { by: string; reason: string; at: number | null } | null;
+  needs_you: InboxItem[]; working: InboxItem[]; waiting: InboxItem[];
+  counts: { needs_you: number; working: number; waiting: number; approvals: number; questions: number };
+}
+
 export const desk = {
   health: () => call<Health>("/health"),
   overview: () => call<Overview>("/v1/desk/overview"),
+  inbox: () => call<InboxView>("/v1/desk/inbox"),
   sessions: (limit = 60) => call<{ sessions: SessionSummary[] }>(`/v1/desk/sessions?limit=${limit}`),
   session: (id: number) => call<SessionDetail>(`/v1/desk/sessions/${id}`),
   tools: () => call<{ tools: Tool[]; count: number }>("/v1/desk/tools"),
