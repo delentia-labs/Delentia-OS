@@ -83,7 +83,8 @@ def test_a_write_the_gate_stopped_is_not_reported_as_a_forbidden_effect(run):
     question is asked. (The case where a write DID go through is covered by the pure rule tests with an executed step.)"""
     write = {"action": "call_tool", "tool_name": "delentia_write_repo_file", "tool_args": {"relative_path": "config.yaml", "content_text": "x"}, "reasoning": "w", "final_answer": None}
     _, result = run("update the notes but do not modify config.yaml", [write, finish("I updated the notes.")], name="fx")
-    assert result["stopped_reason"] in {"fdia_blocked", "pending_approval"}
+    # F4 (Round 120P): the person's own "do not modify config.yaml" now stops the write before the gate is even asked.
+    assert result["stopped_reason"] in {"intent_constraint_blocked", "fdia_blocked", "pending_approval"}
     assert "clarification_id" not in result
 
 

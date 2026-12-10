@@ -34,7 +34,7 @@ are not enforced), categories through the shell, constraints no rule can read, a
 - **N4** The shell: `echo hi > X` and `rm X` are refused when X is forbidden; `cat X` and `grep a X` are not refused by this rule.
 - **N5** No false refusals: a goal with no such words refuses nothing new (the same 10 goal/call pairs judged before and after give the same verdicts apart from the new rule), and a write to a different file is not refused by this rule.
 - **N6** A later update in the same goal (`split_updates`) that no longer forbids the file follows the existing `derive_requirements` reading; the rule adds no reading of its own.
-- **N7** The refusal is audited (`governed_loop_constraint`, action `refused_before_action`) with the tool, the path and the person's words, no file content.
+- **N7** The refusal is audited (`governed_loop_constraint`, action `refused_before_action`) with the tool name and SHA-256 hashes of the arguments and of the person's words (amended before the tests ran: the audit chain keeps goals sealed or hashed so a person can be erased; plain words there would break that), no file content.
 - **N8** The rule cannot be turned into a loosening: there is no setting that switches it off. It only refuses; it never allows a call another rule refuses.
 
 ## What this does not claim
