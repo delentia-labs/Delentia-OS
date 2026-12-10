@@ -469,6 +469,21 @@ export interface InboxItem {
   status?: string; last_tool?: string | null; steps?: number; steps_total?: number; steps_done?: number; tainted?: boolean;
   name?: string; schedule?: string; next_run_at?: number | null; last_status?: string | null;
 }
+// Round 120O (D3): the Usage page. Everything comes from recorded episodes; a cost the meter did not know is counted as unknown, never as $0.
+export type UsageBucket = { episodes: number; llm_calls: number; prompt_tokens: number; completion_tokens: number; cost_usd: number; episodes_unknown_cost: number };
+export type UsageView = {
+  days: number;
+  generated_at: string;
+  since: string | null;
+  totals: UsageBucket & { cached_prompt_tokens: number; episodes_with_cache_data: number; cache_hit_rate: number | null };
+  by_model: (UsageBucket & { model: string })[];
+  by_day: { day: string; episodes: number; tokens: number; cost_usd: number; episodes_unknown_cost: number }[];
+  last_24h: { cost_usd: number; tokens: number; episodes: number; episodes_with_unknown_cost: number } | null;
+  daily_limit_usd: number | null;
+  daily_limit_tokens: number | null;
+  basis: "meter_list_price";
+};
+
 export interface InboxView {
   generated_at: number; paused: { by: string; reason: string; at: number | null } | null;
   needs_you: InboxItem[]; working: InboxItem[]; waiting: InboxItem[];
@@ -479,6 +494,7 @@ export const desk = {
   health: () => call<Health>("/health"),
   overview: () => call<Overview>("/v1/desk/overview"),
   inbox: () => call<InboxView>("/v1/desk/inbox"),
+  usage: (days: number) => call<UsageView>(`/v1/desk/usage?days=${days}`),
   sessions: (limit = 60) => call<{ sessions: SessionSummary[] }>(`/v1/desk/sessions?limit=${limit}`),
   session: (id: number) => call<SessionDetail>(`/v1/desk/sessions/${id}`),
   tools: () => call<{ tools: Tool[]; count: number }>("/v1/desk/tools"),
