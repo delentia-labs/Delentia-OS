@@ -58,6 +58,7 @@ HINTS: Dict[str, str] = {
     "delentia_list_exchange_files": "list files waiting shared transfer folder handoff exchange directory inbox | ไฟล์ในโฟลเดอร์ โฟลเดอร์แลกเปลี่ยน",
     "delentia_read_exchange_file": "read open exchange transfer handoff dropped file contents | อ่านไฟล์แลกเปลี่ยน",
     "delentia_save_exchange_file": "save put write drop place into transfer folder handoff exchange share other agent | บันทึกลงโฟลเดอร์ ส่งไฟล์ แชร์ไฟล์",
+    "delentia_send_email": "send email mail message write to reply notify tell someone draft letter | ส่งอีเมล ส่งเมล ส่งข้อความ ตอบกลับ แจ้ง ร่างอีเมล",
     "delentia_convert_content": "convert transform format csv json html markdown yaml xml turn into | แปลงไฟล์ แปลงรูปแบบ",
     "delentia_check_ground_truth_claim": "verify check true fact claim statement correct accurate false is it true | ตรวจสอบข้อเท็จจริง จริงไหม ถูกต้องไหม",
     "delentia_daemon_status": "daemon scheduler background running alive status tasks last ran | ทำงานอยู่ไหม สถานะ เบื้องหลัง scheduler",

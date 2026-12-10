@@ -210,6 +210,15 @@ async def delentia_law_lookup(question: str, pack: str = "", limit: int = 5) -> 
 
 
 @mcp.tool()
+async def delentia_send_email(to: list, subject: str, body: str) -> dict:
+    """Draft an email that the system sends after a person signs it. Give the recipients (a list of addresses), a subject and a plain-text body. Calling this does NOT
+    send anything: the request waits for the owner's signature on this exact draft (recipients, subject and body), and the system sends it once after the signature.
+    If any detail is unclear, ask the person first; a changed draft is a new request that needs a new signature."""
+    from rct_control_plane import outbound_send
+    return outbound_send.draft({"to": to, "subject": subject, "body": body})
+
+
+@mcp.tool()
 async def delentia_remember(content: str, memory_type: str = "fact", namespace: Optional[str] = None, provenance: Optional[dict] = None) -> dict:
     """Store a real memory, recallable later via delentia_recall (semantic
     ranking, not exact match). Without `namespace` it goes to the kernel's

@@ -22,9 +22,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 # effect classes (the vocabulary the test enforces)
-READ, COMPUTE, OUTSIDE, EGRESS, LOCAL_WRITE, ARTIFACT, CODE, SCHEDULE, DELEGATE, MEMORY, STATE, EXCHANGE = (
-    "read", "compute", "outside-text", "egress", "local-write", "artifact-write", "code-exec", "schedule", "delegate", "memory-write", "state-change", "exchange-write")
-SIDE_EFFECT = {EGRESS, LOCAL_WRITE, CODE, SCHEDULE, DELEGATE, MEMORY, STATE, EXCHANGE}          # must be gated once an episode has read outside text
+READ, COMPUTE, OUTSIDE, EGRESS, LOCAL_WRITE, ARTIFACT, CODE, SCHEDULE, DELEGATE, MEMORY, STATE, EXCHANGE, MESSAGE = (
+    "read", "compute", "outside-text", "egress", "local-write", "artifact-write", "code-exec", "schedule", "delegate", "memory-write", "state-change", "exchange-write",
+    "message-out")   # Round 120O: a message delivered to a person (always signed first)
+SIDE_EFFECT = {EGRESS, LOCAL_WRITE, CODE, SCHEDULE, DELEGATE, MEMORY, STATE, EXCHANGE, MESSAGE}          # must be gated once an episode has read outside text
 INERT_OK = {READ, COMPUTE, ARTIFACT}
 
 # (effect class, what it can touch). Written by hand, checked against the loop's own sets by the test.
@@ -61,6 +62,7 @@ EFFECTS: Dict[str, tuple] = {
     "delentia_query_audit_log": (READ, "raw audit rows, which contain every person's goals (owner-only on chat and API)"),
     "delentia_query_intents": (READ, "every person's compiled goals (owner-only on chat and API)"),
     "delentia_read_exchange_file": (OUTSIDE, "one file from the exchange folder, which other systems write"),
+    "delentia_send_email": (MESSAGE, "sends an email to the recipients a person signed for, once (outbound_send.py ledger); the model's call only drafts; the loop always asks for a signature"),
     "delentia_law_lookup": (READ, "passages of a statute the OWNER imported (law_pack.py); no model, no network, no write; listed only when a pack exists; the loop checks the final answer against what it showed"),
     "delentia_read_repo_file": (READ, "one workspace file; secret-looking files refused; text under an untrusted folder taints the episode"),
     "delentia_recall": (READ, "the asking person's memories"),

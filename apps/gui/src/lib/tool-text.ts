@@ -24,6 +24,7 @@ export const TOOL_TH: Record<string, string> = {
   delentia_export_session_state: "ส่งออกสถานะเซสชัน (ALGO-06 JITNA)",
   delentia_generate_image: "สร้างภาพ (ALGO-14 RCT-Diffusion)",
   delentia_import_session_state: "นำเข้าสถานะเซสชัน (ALGO-06 JITNA) ที่เคยส่งออกไว้",
+  delentia_send_email: "ร่างอีเมลแล้วรอคุณลงชื่อ ระบบส่งให้ครั้งเดียวหลังลงชื่อ ตรงตามผู้รับ หัวเรื่อง และเนื้อความที่คุณเห็น",
   delentia_law_lookup: "ค้นว่ากฎหมายกล่าวไว้อย่างไร: คืนข้อความจากชุดกฎหมายที่เจ้าของนำเข้า พร้อมเลขมาตราและฉบับ",
   delentia_list_capabilities: "แสดงความสามารถทุกอย่างที่ลงทะเบียนในเคอร์เนล",
   delentia_list_exchange_files: "แสดงไฟล์ในโฟลเดอร์แลกเปลี่ยน",

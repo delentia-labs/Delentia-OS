@@ -57,7 +57,7 @@ From strongest to weakest; a lower level never undoes a higher one:
 6. **Approvals**: a signature over one exact action or one numbered plan. Single use, expiring, revocable, void if the payload changes.
 7. **The model**: proposes. It cannot sign, pin a rule, change the policy or change the mode.
 
-A signature satisfies "this needs a signature" and nothing else. The full contract, with who can change each level and a table of all 51 tools as the code decides today: [the Authority Contract](docs/reference/authority-contract.md).
+A signature satisfies "this needs a signature" and nothing else. The full contract, with who can change each level and a table of all 52 tools as the code decides today: [the Authority Contract](docs/reference/authority-contract.md).
 
 ### What the runtime does not cover
 
@@ -172,7 +172,7 @@ There is **no head-to-head result that shows Delentia is better at anything**. W
 | **Risky actions** | Your policy plus a built-in floor decide per call; writing, sending and running code wait for a signature over that exact action, single use, expiring | Approval settings and isolation options for dangerous commands; we did not find signed, per-action, single-use approvals in the documentation we read |
 | **Text from outside** | Reading it taints the episode; from then on side-effect tools need a signature whatever the model says | We did not find a rule of this kind in the documentation we read |
 | **The record** | A hash-chained, signed log, verifiable offline, with per-person erasure that keeps the chains valid | Session history and logs; we did not find tamper-evidence described |
-| **Breadth and community** | Seven chat channels, 51 tools, one author, no outside users yet | A much wider set of platforms and tools and a large active community: **breadth is where Hermes is ahead, and Delentia does not claim parity** |
+| **Breadth and community** | Seven chat channels, 52 tools, one author, no outside users yet | A much wider set of platforms and tools and a large active community: **breadth is where Hermes is ahead, and Delentia does not claim parity** |
 
 If you want the widest set of integrations and a large community today, use a mature general agent; Delentia is not that. If your problem is "I let an agent act for me, a person must approve the risky parts, and I need to show afterwards exactly what happened", Delentia is built for that. Any HTTP service that publishes an OpenAPI document can be put behind Delentia's gate. If a sentence about another project is wrong, [open an issue](https://github.com/delentia-labs/Delentia-OS/issues/new/choose) and we will correct it. The full page: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
