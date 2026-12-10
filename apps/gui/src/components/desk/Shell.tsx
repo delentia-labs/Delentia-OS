@@ -8,6 +8,7 @@ import {
   Gauge, Inbox, LayoutGrid, Settings, ShieldCheck, SquareTerminal, TrendingUp, UserCog, Users, Wrench, X, Landmark, PenLine, Undo2, OctagonPause, Anchor, GraduationCap, Gavel,
 } from "lucide-react";
 import { DelentiaMark } from "./mark";
+import { HelpButton, HelpSection } from "./Help";
 import { LangProvider, useLang, type DictKey } from "./i18n";
 import { useDeskData } from "./ui";
 import { desk } from "@/lib/desk-api";
@@ -256,7 +257,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2">
           {railItems().map((item) => <RailLink key={item.href} item={item} pathname={pathname} count={countOf(item.href)} />)}
         </ul>
-        <div className="px-2 pt-2"><MoreButton open={context} onClick={() => setContext(!context)} /></div>
+        <div className="space-y-1 px-2 pt-2"><HelpButton /><MoreButton open={context} onClick={() => setContext(!context)} /></div>
       </nav>
 
       {context ? (
@@ -274,7 +275,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <X className="h-5 w-5" />
             </button>
           </div>
-          <ContextNav countOf={countOf} onNavigate={() => setSheet(false)} />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <ContextNav countOf={countOf} onNavigate={() => setSheet(false)} />
+            <HelpSection />
+          </div>
           <SystemPanel mode={mode} setMode={setMode} />
         </div>
       ) : null}
