@@ -6,7 +6,7 @@ export type NavKey =
   | "inbox" | "chat" | "sessions" | "team" | "subagents" | "cron" | "checkpoints"
   | "approvals" | "signatures" | "fdia" | "governance" | "audit" | "safety" | "sovereignty" | "hooks" | "jitna"
   | "memory" | "skills" | "growth" | "learning" | "law" | "forge" | "algorithms" | "experiments"
-  | "models" | "usage" | "tools" | "channels"
+  | "models" | "usage" | "connect" | "tools" | "channels"
   | "identity"
   | "status";                                   // Status is shown on its own above the groups and is in none of them
 
@@ -32,7 +32,7 @@ export const GROUPS: NavGroup[] = [
     { href: "/algorithms", key: "algorithms" }, { href: "/experiments", key: "experiments" },
   ] },
   { id: "connect", items: [
-    { href: "/llm", key: "models" }, { href: "/usage", key: "usage" }, { href: "/tools", key: "tools" }, { href: "/channels", key: "channels" },
+    { href: "/connect", key: "connect" }, { href: "/llm", key: "models" }, { href: "/usage", key: "usage" }, { href: "/tools", key: "tools" }, { href: "/channels", key: "channels" },
   ] },
   { id: "system", items: [{ href: "/identity", key: "identity" }] },
 ];

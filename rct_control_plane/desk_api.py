@@ -1633,6 +1633,12 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
             "storage": data_home.describe(),
         }
 
+    @router.get("/connect")
+    async def connect() -> Dict[str, Any]:
+        """Round 120O (D6): the outside tool servers the owner configured and how much each is trusted; starter skills; forged tools. Read only."""
+        from rct_control_plane import desk_connect
+        return await asyncio.to_thread(desk_connect.build, _kernel()._persistence, _skills().db_path)
+
     @router.get("/usage")
     async def usage(days: str = "30") -> Dict[str, Any]:
         """Round 120O (D3): tokens, calls and the meter's estimated cost per model and per day, from the episodes already recorded. Read only."""

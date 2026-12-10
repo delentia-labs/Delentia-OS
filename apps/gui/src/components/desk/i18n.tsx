@@ -10,6 +10,7 @@ const DICT = {
   status: { en: "Status", th: "สถานะ" },
   inbox: { en: "Waiting for you", th: "รอคุณ" },
   usage: { en: "Usage", th: "การใช้งาน" },
+  connect: { en: "Connect", th: "เชื่อมต่อ" },
   rail_inbox: { en: "Waiting", th: "รอคุณ" },
   more: { en: "More", th: "เพิ่มเติม" },
   context_open: { en: "Show all pages", th: "แสดงทุกหน้า" },
