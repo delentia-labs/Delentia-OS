@@ -60,3 +60,38 @@ export function groupOf(pathname: string): NavGroupId | null {
 export function parseMode(value: string | null | undefined): DeskMode {
   return value === "advanced" ? "advanced" : "simple";        // anything else, including nothing saved, is Simple
 }
+
+// ---- Round 120O (D2): a rail that stays put on every page, and a context bar beside it that lists every group with every page (nothing folded).
+export const STATUS: NavItem = { href: "/", key: "status" };
+
+/** What the rail shows on a wide screen: Status and the Simple-mode pages, with their names under the icons. */
+export function railItems(): NavItem[] {
+  return [STATUS, ...SIMPLE];
+}
+
+/** What the bottom bar shows at phone width, besides "More": what someone in control needs first. */
+export const PHONE: NavItem[] = [STATUS, { href: "/inbox", key: "inbox" }, { href: "/chat", key: "chat" }, { href: "/approvals", key: "approvals" }];
+
+/** The context bar: every group with every page; the group that holds the current page comes first. */
+export function contextGroups(pathname: string): NavGroup[] {
+  const active = groupOf(pathname);
+  if (!active) return GROUPS;
+  return [...GROUPS.filter((g) => g.id === active), ...GROUPS.filter((g) => g.id !== active)];
+}
+
+/** Clicks from any page to `href`: 1 when it is on the always-visible bar, 2 when it is in the context bar (More, then the link), otherwise Infinity. */
+export function clicksTo(href: string, surface: "rail" | "phone"): number {
+  const bar = surface === "rail" ? railItems() : PHONE;
+  if (bar.some((i) => i.href === href)) return 1;
+  if (GROUPS.some((g) => g.items.some((i) => i.href === href))) return 2;
+  return Infinity;
+}
+
+export const CONTEXT_KEY = "delentia-desk-context";
+
+/** Whether the context bar starts open: a saved choice wins; otherwise open in Advanced, closed in Simple. */
+export function contextOpenByDefault(mode: DeskMode, saved: string | null | undefined): boolean {
+  if (saved === "open") return true;
+  if (saved === "closed") return false;
+  return mode === "advanced";
+}

@@ -9,6 +9,11 @@ export type Lang = "th" | "en";
 const DICT = {
   status: { en: "Status", th: "สถานะ" },
   inbox: { en: "Waiting for you", th: "รอคุณ" },
+  rail_inbox: { en: "Waiting", th: "รอคุณ" },
+  more: { en: "More", th: "เพิ่มเติม" },
+  context_open: { en: "Show all pages", th: "แสดงทุกหน้า" },
+  context_close: { en: "Hide all pages", th: "ซ่อนรายการหน้า" },
+  this_group: { en: "You are here", th: "อยู่ที่นี่" },
   chat: { en: "Chat", th: "แชท" },
   sessions: { en: "Sessions", th: "เซสชัน" },
   subagents: { en: "Subagents", th: "Subagent" },
