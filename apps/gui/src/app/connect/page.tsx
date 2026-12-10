@@ -5,9 +5,11 @@ import { Globe, Lock, PlugZap, ServerCog, Terminal } from "lucide-react";
 import { useLang } from "@/components/desk/i18n";
 import { Code, ErrorNote, PageBody, PageHeader, useDeskData } from "@/components/desk/ui";
 import { desk, type ConnectServer } from "@/lib/desk-api";
+import MailPanel from "@/components/desk/MailPanel";
 
 // Round 120O (D6, criteria research/DESK_CONNECT_D6_CRITERIA_R120.md): what the agent can reach outside itself, and how much each thing is trusted,
-// exactly as the owner configured it. Read only: the page has no button that changes or deletes anything; a server is turned off in the owner's file.
+// exactly as the owner configured it. The tool servers are read only (a server is turned off in the owner's file); since Round 120P DS6 the Mail panel saves the
+// mail settings and a sealed password (owner routes, nothing is ever sent back).
 
 type Text = { en: string; th: string };
 const C = {
@@ -134,6 +136,7 @@ export default function ConnectPage() {
             </section>
 
             <div className="grid min-w-0 content-start gap-5">
+              <MailPanel />
               <section aria-labelledby="connect-add" className="desk-surface min-w-0 rounded-card border border-dl-rule bg-dl-panel p-5">
                 <h2 id="connect-add" className="text-[13px] text-dl-muted">{T("add")}</h2>
                 <p className="mt-2 text-[13px] text-dl-muted">{T("file")}</p>

@@ -519,6 +519,16 @@ export type ConnectView = {
   starter_skills: { available: number; installed: number | null }; forged_tools: { active: number; off: number };
 };
 
+// Round 120P DS6: mail settings for sending after a signature. The password is never returned, only whether one is saved.
+export type MailSettings = { address: string; smtp_host: string; smtp_port: number; starttls: boolean; allowed: string[] };
+export type MailLedgerRow = {
+  approval_id: string; channel: string; to: string[]; status: "sent" | "sending" | "failed" | string;
+  message_id: string | null; created_at: number; sent_at: number | null; error: string | null;
+};
+export type MailView = {
+  settings: MailSettings | null; password_saved: boolean; from_environment: string[]; ready: boolean; missing: string; ledger?: MailLedgerRow[];
+};
+
 export interface InboxView {
   generated_at: number; paused: { by: string; reason: string; at: number | null } | null;
   needs_you: InboxItem[]; working: InboxItem[]; waiting: InboxItem[];
@@ -533,6 +543,10 @@ export const desk = {
   templates: () => call<TemplateView>("/v1/desk/templates"),
   library: () => call<LibraryView>("/v1/desk/library"),
   connect: () => call<ConnectView>("/v1/desk/connect"),
+  mail: () => call<MailView>("/v1/desk/mail"),
+  mailSave: (settings: MailSettings) => call<MailView>("/v1/desk/mail", { method: "POST", body: JSON.stringify(settings) }),
+  mailPassword: (password: string) => call<MailView>("/v1/desk/mail/password", { method: "POST", body: JSON.stringify({ password }) }),
+  mailPasswordForget: () => call<MailView>("/v1/desk/mail/password/forget", { method: "POST", body: JSON.stringify({}) }),
   usage: (days: number) => call<UsageView>(`/v1/desk/usage?days=${days}`),
   sessions: (limit = 60) => call<{ sessions: SessionSummary[] }>(`/v1/desk/sessions?limit=${limit}`),
   session: (id: number) => call<SessionDetail>(`/v1/desk/sessions/${id}`),

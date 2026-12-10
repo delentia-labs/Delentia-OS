@@ -315,6 +315,11 @@ def cli():
         secret_store.apply_to_environment()
     except Exception:                          # noqa: BLE001 - an unreadable store must never stop a command; the person is asked for the key again
         pass
+    try:                                       # Round 120P DS6: the mail settings and sealed password saved in the Desk; a name set from outside wins
+        from rct_control_plane import mail_settings
+        mail_settings.apply_to_environment()
+    except Exception:                          # noqa: BLE001 - unreadable settings must never stop a command
+        pass
 
 
 @cli.command()
