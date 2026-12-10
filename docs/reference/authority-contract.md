@@ -117,6 +117,7 @@ D and I are a different thing. D scores the evidence and I scores how demanding 
 | `delentia_schedule_self_evolution` | gated | checked | - | ask | `R-REACH` | ask |
 | `delentia_search_repo_files` | inert | - | - | allow | `R-READ` | as when clean |
 | `delentia_search_sessions` | inert | - | - | allow | `R-READ` | as when clean |
+| `delentia_send_email` | gated | checked | signature | ask | `R-SIDE-EFFECTS` | ask |
 | `delentia_spawn_subagents` | gated | checked | - | ask | `R-REACH` | ask |
 | `delentia_speak` | inert | - | - | allow | `R-OTHER-ACTIONS` | as when clean |
 | `delentia_synthesize_function` | gated | checked | - | ask | `R-CODE` | ask |

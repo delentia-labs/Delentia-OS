@@ -23,7 +23,7 @@ def test_every_exposed_tool_has_an_entry_and_every_entry_names_a_real_tool():
 
 
 def test_effect_labels_come_from_the_fixed_vocabulary():
-    vocabulary = {inv.READ, inv.COMPUTE, inv.OUTSIDE, inv.EGRESS, inv.LOCAL_WRITE, inv.ARTIFACT, inv.CODE, inv.SCHEDULE, inv.DELEGATE, inv.MEMORY, inv.STATE, inv.EXCHANGE}
+    vocabulary = {inv.READ, inv.COMPUTE, inv.OUTSIDE, inv.EGRESS, inv.LOCAL_WRITE, inv.ARTIFACT, inv.CODE, inv.SCHEDULE, inv.DELEGATE, inv.MEMORY, inv.STATE, inv.EXCHANGE, inv.MESSAGE}
     assert {effect for effect, _ in inv.EFFECTS.values()} <= vocabulary
     assert all(touches.strip() for _, touches in inv.EFFECTS.values())
 

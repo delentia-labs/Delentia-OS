@@ -70,6 +70,7 @@ authority resolver (token -> person, role), canonicalisation of arguments, the F
 | `delentia_schedule_self_evolution` | schedule | a periodic self-evolution cycle; new capability only enters through the Tool Forge and a human signature | FDIA gate; a signature once the episode has read outside text | person-neutral (reviewed) |
 | `delentia_search_repo_files` | read | a regex search across the workspace; secret-looking files skipped | FDIA gate; reviewed inert | person-neutral (reviewed) |
 | `delentia_search_sessions` | read | the asking person's own past episodes | FDIA gate; reviewed inert | pinned to the asker (the loop overwrites its namespace argument) |
+| `delentia_send_email` | message-out | sends an email to the recipients a person signed for, once (outbound_send.py ledger); the model's call only drafts; the loop always asks for a signature | a signature on every call | person-neutral (reviewed) |
 | `delentia_spawn_subagents` | delegate | up to 3 goals in separate OS processes and git worktrees; the child's taint comes back signed | FDIA gate; a signature once the episode has read outside text | person-neutral (reviewed) |
 | `delentia_speak` | artifact-write | one bounded audio file under the scratch/exchange folders | FDIA gate; reviewed inert | person-neutral (reviewed) |
 | `delentia_synthesize_function` | code-exec | generates and executes a function in the sandbox | FDIA gate; a signature once the episode has read outside text | person-neutral (reviewed) |

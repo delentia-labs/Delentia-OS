@@ -203,6 +203,7 @@ RISKY_TOOLS = frozenset({
     "delentia_import_session_state",    # merges external/untrusted JITNA state
     "delentia_run_forged_tool",         # runs code the system wrote for itself (a human signed its hash)
     "delentia_web_search",              # outbound query to a search provider the owner configured (Round 55)
+    "delentia_send_email",              # sends a message out after a signature (Round 120O)
     "delentia_browse_page",             # runs a stranger's page scripts in a browser (Round 58)
     "delentia_browser_act",             # clicks and types on somebody else's site (Round 62)
     "delentia_describe_image",          # sends a file's bytes to a model, possibly another country's (Round 58)
@@ -304,6 +305,8 @@ _ALWAYS_NEEDS_APPROVAL_TOOLS = frozenset({
     "delentia_cron_create",
     # Round 62: clicking and typing act on a third party's site (a form can be a purchase): a person signs the exact address and step list every time.
     "delentia_browser_act",
+    # Round 120O (the owner's decision of 2026-12-09: draft, a human signs, the system sends): every message out is signed, recipients, subject and body as drafted.
+    "delentia_send_email",
 })
 
 
@@ -336,6 +339,7 @@ TAINT_GATED_TOOLS = frozenset({
     "delentia_synthesize_function",       # generates AND executes new code in the sandbox
     "delentia_process_intent",            # the deep pipeline can execute generated code (algorithm_kernel_41 runs it through the sandbox)
     "delentia_check_reminders",           # fires stored goals as new episodes
+    "delentia_send_email",                # Round 120O: sends a message out (it always waits for a signature anyway)
 })
 # Round 60: every tool the runtime exposes must be classified for the taint gate: a SOURCE of outside text, GATED (needs a signature once the episode is tainted), or
 # INERT = reviewed by a person and judged unable to cause a side effect or move data out (it reads, computes, or writes only a bounded scratch/exchange artefact).
@@ -367,6 +371,7 @@ PERSON_NEUTRAL_TOOLS = frozenset({
     "delentia_remove_worktree", "delentia_run_forged_tool", "delentia_run_sandboxed_command", "delentia_save_exchange_file", "delentia_schedule_self_evolution",
     "delentia_search_repo_files", "delentia_spawn_subagents", "delentia_speak", "delentia_synthesize_function", "delentia_transcribe_audio",
     "delentia_verify_intent_conservation", "delentia_web_search", "delentia_write_repo_file",
+    "delentia_send_email",                # Round 120O: sends only what the owner signed; reads nobody's data
 })
 DELEGATION_TOOLS = frozenset({"delentia_delegate", "delentia_spawn_subagents"})    # Round 59: results carry the child's taint (see _child_taint)
 TAINT_EGRESS_TOOLS = frozenset({"delentia_crawl_url", "delentia_browse_page", "delentia_browser_act"})      # may fetch only an address the person or a page the agent already saw named
@@ -3120,7 +3125,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
         if action.tool_name == plan_approval.PLAN_TOOL:
             A, a_reason, tool_result = await self._execute_plan(action)
         else:
-            A, a_reason, tool_result = await self._execute_approved(action.tool_name, action.tool_args, action.goal)
+            A, a_reason, tool_result = await self._execute_approved(action.tool_name, action.tool_args, action.goal, approval_id=approval_id)
 
         store.mark_executed(approval_id, tool_result)
         await self._notarise_best_effort("approved_action_result", approval_id=approval_id,
@@ -3173,7 +3178,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
         return outcome
 
 
-    async def _execute_approved(self, tool_name: str, tool_args: Dict[str, Any], goal: str) -> Tuple[float, str, Dict[str, Any]]:
+    async def _execute_approved(self, tool_name: str, tool_args: Dict[str, Any], goal: str, approval_id: str = "") -> Tuple[float, str, Dict[str, Any]]:
         """Runs ONE action a person approved. The refusals that no signature can lift (the floor, a denied path, a blocked pattern, a policy that cannot be loaded) are applied again here."""
         budget_share.current_episode.set({"episode_id": self._episode_id, "namespace": self.namespace, "taint": lambda: getattr(self, "_episode_taint", None)})   # Round 120O (D7c): an approved write is still the episode's write
         A, a_reason = self._authorization_signal(tool_name, tool_args)
@@ -3187,6 +3192,10 @@ class GovernedAutonomousLoop(AutonomousLoop):
                 A, a_reason = 0.0, f"owner policy {again.rule_id}: {again.reason}"
         if A <= 0.0:
             return A, a_reason, {"fdia_blocked": True, "reason": a_reason}
+        if tool_name == "delentia_send_email":
+            # Round 120O: the MCP tool only drafts; the send happens here, after a signature, once per approval (outbound_send keeps a ledger written before the call).
+            from rct_control_plane import outbound_send
+            return A, a_reason, await asyncio.to_thread(outbound_send.send, tool_args, approval_id=approval_id, persistence=self._persistence)
         if tool_name == "delentia_run_sandboxed_command":
             # Called directly with approved=True: the MCP tool deliberately
             # has no such flag, so the model can never approve itself.
@@ -3231,7 +3240,8 @@ class GovernedAutonomousLoop(AutonomousLoop):
             except NotaryUnavailable as exc:
                 halted = f"step {step.get('n')}: the notary cannot be reached ({exc}); this step and the ones after it did not run"
                 break
-            A, a_reason, outcome = await self._execute_approved(str(step.get("tool") or ""), args, action.goal)
+            A, a_reason, outcome = await self._execute_approved(str(step.get("tool") or ""), args, action.goal,
+                                                                approval_id=f"{getattr(action, 'approval_id', '')}#{step.get('n')}")
             await self._notarise_best_effort("plan_step_result", approval_id=getattr(action, "approval_id", ""), step=step.get("n"), tool_name=step.get("tool"), result_sha256=_sha(outcome))
             failed = A <= 0.0 or (isinstance(outcome, dict) and bool(outcome.get("error") or outcome.get("fdia_blocked") or outcome.get("blocked_reason")))
             done.append({"n": step.get("n"), "tool": step.get("tool"), "kind": step.get("kind"), "ran": A > 0.0, "result": outcome})

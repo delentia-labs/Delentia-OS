@@ -748,7 +748,8 @@ _SHELL_SAFE_CONDITIONS = [
 ]
 _SECRET_PATHS = [".env", ".git/*", "*.pem", "*.key", "id_rsa*", "/etc/*"]
 # Round 120 (C1/F2): short tool names (as _forms gives them) decided by name in the argument-aware starter.
-SIDE_EFFECT_ASK = frozenset({"process_intent", "check_reminders", "cron_delete", "export_session_state"})
+SIDE_EFFECT_ASK = frozenset({"process_intent", "check_reminders", "cron_delete", "export_session_state",
+                             "send_email"})                # Round 120O: a message out always asks, by name
 OWN_MEMORY_ALLOW = frozenset({"remember"})
 
 
