@@ -722,6 +722,10 @@ def template(name: str, tool_names: List[str]) -> Dict[str, Any]:
     if planfirst:
         # The Architect's answer to Q1/Q2 (2026-10-25): every kind except editing documents is confirmed once as a plan; a small edit of a file the request names runs without a signature.
         extra = {"plan_first": list(PLANFIRST_KINDS), "small_edit_autorun": True, "thin_data_asks": True}
+    elif argaware:
+        # Round 120 (the owner's decision, 2026-12-10, research/THIN_DATA_ASKS_DEFAULT_CRITERIA_R120.md): in the default starter thin evidence (0 < F < threshold, A > 0) is a
+        # question with the numbers, not a refusal, so a fresh install offers the "ask" its rules promise. F = 0 and A = 0 stay refusals; an owner's own file decides for itself.
+        extra = {"thin_data_asks": True}
     return {
         **extra,
         "version": "1.0.0", "policy_id": f"template-{name}", "policy_name": "Plan-first starter" if planfirst else ("Strict starter" if strict else ("Argument-aware starter" if argaware else ("Careful starter" if careful else "Balanced starter"))),
