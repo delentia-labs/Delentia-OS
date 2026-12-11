@@ -67,6 +67,11 @@ def test_forget_removes_the_saved_password():
 
 # M2
 def test_m2_the_password_file_is_not_in_a_backup_and_not_readable_by_the_agent(home, tmp_path):
+    # a fresh data home holds nothing to back up (a CI runner has no database): put one real
+    # database there, so the backup has something to hold beside the password it must leave out
+    import sqlite3
+    mail_settings._home().mkdir(parents=True, exist_ok=True)
+    sqlite3.connect(str(mail_settings._home() / "agentic.db")).close()
     mail_settings.save_password(PW)
     assert secret_paths.blocked_reason(str(mail_settings.password_path()))
     assert secret_paths.blocked_reason("keys/mail_password.dat")
