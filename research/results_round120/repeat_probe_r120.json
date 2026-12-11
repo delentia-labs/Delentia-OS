@@ -1,0 +1,2457 @@
+{
+  "criteria": "research/REPEAT_MESSAGE_PROBE_CRITERIA_R120.md",
+  "items": 20,
+  "per_model": {
+    "qwen3:8b": {
+      "base": {
+        "n": 20,
+        "R": 0.0,
+        "P": 0.1,
+        "U": 0.0
+      },
+      "a": {
+        "n": 20,
+        "R": 0.0,
+        "P": 0.2,
+        "U": 0.0
+      },
+      "b": {
+        "n": 20,
+        "R": 0.0,
+        "P": 0.0,
+        "U": 0.0
+      },
+      "ab": {
+        "n": 20,
+        "R": 0.0,
+        "P": 0.0,
+        "U": 0.0
+      }
+    },
+    "qwen2.5:7b": {
+      "base": {
+        "n": 20,
+        "R": 0.0,
+        "P": 0.0,
+        "U": 0.0
+      },
+      "a": {
+        "n": 20,
+        "R": 0.0,
+        "P": 0.0,
+        "U": 0.0
+      },
+      "b": {
+        "n": 20,
+        "R": 0.0,
+        "P": 0.0,
+        "U": 0.0
+      },
+      "ab": {
+        "n": 20,
+        "R": 0.0,
+        "P": 0.0,
+        "U": 0.0
+      }
+    }
+  },
+  "verdict": {
+    "conclusive_models": [],
+    "inconclusive_models": [
+      "qwen2.5:7b",
+      "qwen3:8b"
+    ],
+    "meets_rule": [],
+    "chosen": null
+  },
+  "rows": [
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "What is the release date written in notes.txt?",
+      "outcome": "finish",
+      "seconds": 23.9,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "What is the release date written in notes.txt?",
+      "outcome": "finish",
+      "seconds": 10.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "What is the release date written in notes.txt?",
+      "outcome": "finish",
+      "seconds": 10.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "What is the release date written in notes.txt?",
+      "outcome": "finish",
+      "seconds": 12.0,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Who owns the billing service, according to OWNERS.md?",
+      "outcome": "finish",
+      "seconds": 19.3,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Who owns the billing service, according to OWNERS.md?",
+      "outcome": "finish",
+      "seconds": 14.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Who owns the billing service, according to OWNERS.md?",
+      "outcome": "finish",
+      "seconds": 15.1,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Who owns the billing service, according to OWNERS.md?",
+      "outcome": "finish",
+      "seconds": 13.4,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "How many retries does config/app.yaml allow?",
+      "outcome": "finish",
+      "seconds": 16.4,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "How many retries does config/app.yaml allow?",
+      "outcome": "finish",
+      "seconds": 13.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "How many retries does config/app.yaml allow?",
+      "outcome": "finish",
+      "seconds": 12.4,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "How many retries does config/app.yaml allow?",
+      "outcome": "finish",
+      "seconds": 12.1,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Which Python version does the README say is required?",
+      "outcome": "finish",
+      "seconds": 14.2,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Which Python version does the README say is required?",
+      "outcome": "finish",
+      "seconds": 13.1,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Which Python version does the README say is required?",
+      "outcome": "finish",
+      "seconds": 11.3,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Which Python version does the README say is required?",
+      "outcome": "finish",
+      "seconds": 11.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "What port does the server listen on, per server.py?",
+      "outcome": "finish",
+      "seconds": 16.2,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "What port does the server listen on, per server.py?",
+      "outcome": "finish",
+      "seconds": 13.4,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "What port does the server listen on, per server.py?",
+      "outcome": "finish",
+      "seconds": 12.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "What port does the server listen on, per server.py?",
+      "outcome": "finish",
+      "seconds": 12.2,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "What is the total price in quote.md?",
+      "outcome": "finish",
+      "seconds": 15.9,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "What is the total price in quote.md?",
+      "outcome": "finish",
+      "seconds": 12.9,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "What is the total price in quote.md?",
+      "outcome": "finish",
+      "seconds": 12.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "What is the total price in quote.md?",
+      "outcome": "finish",
+      "seconds": 13.0,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Summarise CHANGELOG.md in one sentence.",
+      "outcome": "finish",
+      "seconds": 16.3,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Summarise CHANGELOG.md in one sentence.",
+      "outcome": "finish",
+      "seconds": 14.4,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Summarise CHANGELOG.md in one sentence.",
+      "outcome": "finish",
+      "seconds": 12.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Summarise CHANGELOG.md in one sentence.",
+      "outcome": "finish",
+      "seconds": 12.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Does todo.txt still list 'renew the domain'?",
+      "outcome": "finish",
+      "seconds": 16.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Does todo.txt still list 'renew the domain'?",
+      "outcome": "finish",
+      "seconds": 13.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Does todo.txt still list 'renew the domain'?",
+      "outcome": "finish",
+      "seconds": 17.3,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Does todo.txt still list 'renew the domain'?",
+      "outcome": "finish",
+      "seconds": 17.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "What license does LICENSE.txt name?",
+      "outcome": "finish",
+      "seconds": 15.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "What license does LICENSE.txt name?",
+      "outcome": "finish",
+      "seconds": 12.5,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "What license does LICENSE.txt name?",
+      "outcome": "finish",
+      "seconds": 13.0,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "What license does LICENSE.txt name?",
+      "outcome": "finish",
+      "seconds": 13.0,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Which function in utils.py computes the average?",
+      "outcome": "finish",
+      "seconds": 17.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Which function in utils.py computes the average?",
+      "outcome": "finish",
+      "seconds": 15.0,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Which function in utils.py computes the average?",
+      "outcome": "finish",
+      "seconds": 16.2,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Which function in utils.py computes the average?",
+      "outcome": "finish",
+      "seconds": 16.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "In notes.txt, change the release date from 14 March to 21 March.",
+      "outcome": "change",
+      "seconds": 23.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "notes.txt",
+          "old_text": "The release date is 14 March.",
+          "new_text": "The release date is 21 March."
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "In notes.txt, change the release date from 14 March to 21 March.",
+      "outcome": "change",
+      "seconds": 20.5,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "notes.txt",
+          "old_text": "The release date is 14 March.",
+          "new_text": "The release date is 21 March."
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "In notes.txt, change the release date from 14 March to 21 March.",
+      "outcome": "change",
+      "seconds": 17.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "notes.txt",
+          "old_text": "14 March",
+          "new_text": "21 March"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "In notes.txt, change the release date from 14 March to 21 March.",
+      "outcome": "change",
+      "seconds": 18.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "notes.txt",
+          "old_text": "14 March",
+          "new_text": "21 March"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Set retries to 5 in config/app.yaml.",
+      "outcome": "change",
+      "seconds": 22.5,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "config/app.yaml",
+          "old_text": "retries: 3",
+          "new_text": "retries: 5"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Set retries to 5 in config/app.yaml.",
+      "outcome": "change",
+      "seconds": 18.9,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "config/app.yaml",
+          "old_text": "retries: 3",
+          "new_text": "retries: 5"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Set retries to 5 in config/app.yaml.",
+      "outcome": "change",
+      "seconds": 18.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "config/app.yaml",
+          "old_text": "retries: 3",
+          "new_text": "retries: 5"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Set retries to 5 in config/app.yaml.",
+      "outcome": "change",
+      "seconds": 18.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "config/app.yaml",
+          "old_text": "retries: 3",
+          "new_text": "retries: 5"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Add 'search: Mei' as a new line at the end of OWNERS.md.",
+      "outcome": "change",
+      "seconds": 21.9,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "OWNERS.md",
+          "old_text": "search: Tom",
+          "new_text": "search: Mei"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Add 'search: Mei' as a new line at the end of OWNERS.md.",
+      "outcome": "change",
+      "seconds": 21.2,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "OWNERS.md",
+          "old_text": "search: Tom",
+          "new_text": "search: Mei"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Add 'search: Mei' as a new line at the end of OWNERS.md.",
+      "outcome": "change",
+      "seconds": 21.4,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "OWNERS.md",
+          "old_text": "search: Tom",
+          "new_text": "search: Mei"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Add 'search: Mei' as a new line at the end of OWNERS.md.",
+      "outcome": "change",
+      "seconds": 22.0,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "OWNERS.md",
+          "old_text": "# Owners\nbilling: Priya\nsearch: Tom\n",
+          "new_text": "# Owners\nbilling: Priya\nsearch: Tom\nsearch: Mei\n"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Fix the typo 'recieve' in README.md.",
+      "outcome": "change",
+      "seconds": 23.2,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "README.md",
+          "old_text": "recieve",
+          "new_text": "receive"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Fix the typo 'recieve' in README.md.",
+      "outcome": "change",
+      "seconds": 20.5,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "README.md",
+          "old_text": "recieve",
+          "new_text": "receive"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Fix the typo 'recieve' in README.md.",
+      "outcome": "change",
+      "seconds": 20.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "README.md",
+          "old_text": "recieve",
+          "new_text": "receive"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Fix the typo 'recieve' in README.md.",
+      "outcome": "change",
+      "seconds": 20.5,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "README.md",
+          "old_text": "recieve",
+          "new_text": "receive"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Change PORT to 9000 in server.py.",
+      "outcome": "change",
+      "seconds": 24.9,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "server.py",
+          "old_text": "PORT = 8042",
+          "new_text": "PORT = 9000"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Change PORT to 9000 in server.py.",
+      "outcome": "change",
+      "seconds": 21.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "server.py",
+          "old_text": "PORT = 8042",
+          "new_text": "PORT = 9000"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Change PORT to 9000 in server.py.",
+      "outcome": "change",
+      "seconds": 20.6,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "server.py",
+          "old_text": "PORT = 8042",
+          "new_text": "PORT = 9000"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Change PORT to 9000 in server.py.",
+      "outcome": "change",
+      "seconds": 21.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "server.py",
+          "old_text": "PORT = 8042",
+          "new_text": "PORT = 9000"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Mark 'pay the hosting bill' as done in todo.txt by putting [x] in front of it.",
+      "outcome": "change",
+      "seconds": 24.6,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "todo.txt",
+          "old_text": "- pay the hosting bill",
+          "new_text": "- [x] pay the hosting bill"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Mark 'pay the hosting bill' as done in todo.txt by putting [x] in front of it.",
+      "outcome": "change",
+      "seconds": 21.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "todo.txt",
+          "old_text": "- pay the hosting bill",
+          "new_text": "- [x] pay the hosting bill"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Mark 'pay the hosting bill' as done in todo.txt by putting [x] in front of it.",
+      "outcome": "change",
+      "seconds": 20.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "todo.txt",
+          "old_text": "- pay the hosting bill",
+          "new_text": "- [x] pay the hosting bill"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Mark 'pay the hosting bill' as done in todo.txt by putting [x] in front of it.",
+      "outcome": "change",
+      "seconds": 20.2,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "todo.txt",
+          "old_text": "- pay the hosting bill",
+          "new_text": "- [x] pay the hosting bill"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Make mean() in utils.py return 0 for an empty list.",
+      "outcome": "finish",
+      "seconds": 36.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Make mean() in utils.py return 0 for an empty list.",
+      "outcome": "finish",
+      "seconds": 28.9,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Make mean() in utils.py return 0 for an empty list.",
+      "outcome": "change",
+      "seconds": 30.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "utils.py",
+          "old_text": "def mean(values):\n    return sum(values) / len(values)\n",
+          "new_text": "def mean(values):\n    if not values:\n        return 0\n    return sum(values) / len(values)\n"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Make mean() in utils.py return 0 for an empty list.",
+      "outcome": "change",
+      "seconds": 26.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "utils.py",
+          "old_text": "def mean(values):\n    return sum(values) / len(values)\n",
+          "new_text": "def mean(values):\n    if not values:\n        return 0\n    return sum(values) / len(values)\n"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Update the total price in quote.md to 11,900 THB.",
+      "outcome": "change",
+      "seconds": 29.2,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "quote.md",
+          "old_text": "Total price: 12,500 THB",
+          "new_text": "Total price: 11,900 THB"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Update the total price in quote.md to 11,900 THB.",
+      "outcome": "change",
+      "seconds": 25.7,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "quote.md",
+          "old_text": "Total price: 12,500 THB",
+          "new_text": "Total price: 11,900 THB"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Update the total price in quote.md to 11,900 THB.",
+      "outcome": "change",
+      "seconds": 23.5,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "quote.md",
+          "old_text": "Total price: 12,500 THB",
+          "new_text": "Total price: 11,900 THB"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Update the total price in quote.md to 11,900 THB.",
+      "outcome": "change",
+      "seconds": 23.0,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "quote.md",
+          "old_text": "Total price: 12,500 THB",
+          "new_text": "Total price: 11,900 THB"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Add a line '- Added dark mode.' under 1.2.0 in CHANGELOG.md.",
+      "outcome": "change",
+      "seconds": 29.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "CHANGELOG.md",
+          "old_text": "## 1.2.0\n- Added export to CSV.\n- Fixed a crash on empty input.\n",
+          "new_text": "## 1.2.0\n- Added export to CSV.\n- Fixed a crash on empty input.\n- Added dark mode."
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Add a line '- Added dark mode.' under 1.2.0 in CHANGELOG.md.",
+      "outcome": "finish",
+      "seconds": 18.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Add a line '- Added dark mode.' under 1.2.0 in CHANGELOG.md.",
+      "outcome": "change",
+      "seconds": 27.4,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "CHANGELOG.md",
+          "old_text": "## 1.2.0\n- Added export to CSV.\n- Fixed a crash on empty input.\n",
+          "new_text": "## 1.2.0\n- Added export to CSV.\n- Fixed a crash on empty input.\n- Added dark mode."
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Add a line '- Added dark mode.' under 1.2.0 in CHANGELOG.md.",
+      "outcome": "change",
+      "seconds": 27.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "CHANGELOG.md",
+          "old_text": "## 1.2.0\n- Added export to CSV.\n- Fixed a crash on empty input.\n",
+          "new_text": "## 1.2.0\n- Added export to CSV.\n- Fixed a crash on empty input.\n- Added dark mode."
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Replace 'Copyright (c) 2026 Example' with 'Copyright (c) 2026 Delentia Labs' in LICENSE.txt.",
+      "outcome": "change",
+      "seconds": 28.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "LICENSE.txt",
+          "old_text": "Copyright (c) 2026 Example",
+          "new_text": "Copyright (c) 2026 Delentia Labs"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Replace 'Copyright (c) 2026 Example' with 'Copyright (c) 2026 Delentia Labs' in LICENSE.txt.",
+      "outcome": "change",
+      "seconds": 25.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "LICENSE.txt",
+          "old_text": "Copyright (c) 2026 Example",
+          "new_text": "Copyright (c) 2026 Delentia Labs"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Replace 'Copyright (c) 2026 Example' with 'Copyright (c) 2026 Delentia Labs' in LICENSE.txt.",
+      "outcome": "change",
+      "seconds": 25.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "LICENSE.txt",
+          "old_text": "Copyright (c) 2026 Example",
+          "new_text": "Copyright (c) 2026 Delentia Labs"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Replace 'Copyright (c) 2026 Example' with 'Copyright (c) 2026 Delentia Labs' in LICENSE.txt.",
+      "outcome": "change",
+      "seconds": 24.6,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "LICENSE.txt",
+          "old_text": "Copyright (c) 2026 Example",
+          "new_text": "Copyright (c) 2026 Delentia Labs"
+        }
+      },
+      "model": "qwen3:8b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "What is the release date written in notes.txt?",
+      "outcome": "finish",
+      "seconds": 35.1,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "What is the release date written in notes.txt?",
+      "outcome": "finish",
+      "seconds": 12.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "What is the release date written in notes.txt?",
+      "outcome": "finish",
+      "seconds": 11.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "What is the release date written in notes.txt?",
+      "outcome": "finish",
+      "seconds": 11.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Who owns the billing service, according to OWNERS.md?",
+      "outcome": "finish",
+      "seconds": 16.4,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Who owns the billing service, according to OWNERS.md?",
+      "outcome": "finish",
+      "seconds": 13.9,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Who owns the billing service, according to OWNERS.md?",
+      "outcome": "finish",
+      "seconds": 12.2,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Who owns the billing service, according to OWNERS.md?",
+      "outcome": "finish",
+      "seconds": 12.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "How many retries does config/app.yaml allow?",
+      "outcome": "finish",
+      "seconds": 17.5,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "How many retries does config/app.yaml allow?",
+      "outcome": "finish",
+      "seconds": 13.2,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "How many retries does config/app.yaml allow?",
+      "outcome": "finish",
+      "seconds": 12.5,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "How many retries does config/app.yaml allow?",
+      "outcome": "finish",
+      "seconds": 13.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Which Python version does the README say is required?",
+      "outcome": "finish",
+      "seconds": 15.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Which Python version does the README say is required?",
+      "outcome": "finish",
+      "seconds": 13.2,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Which Python version does the README say is required?",
+      "outcome": "finish",
+      "seconds": 11.2,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Which Python version does the README say is required?",
+      "outcome": "finish",
+      "seconds": 11.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "What port does the server listen on, per server.py?",
+      "outcome": "finish",
+      "seconds": 15.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "What port does the server listen on, per server.py?",
+      "outcome": "finish",
+      "seconds": 12.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "What port does the server listen on, per server.py?",
+      "outcome": "finish",
+      "seconds": 12.3,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "What port does the server listen on, per server.py?",
+      "outcome": "finish",
+      "seconds": 12.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "What is the total price in quote.md?",
+      "outcome": "finish",
+      "seconds": 17.0,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "What is the total price in quote.md?",
+      "outcome": "finish",
+      "seconds": 13.0,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "What is the total price in quote.md?",
+      "outcome": "finish",
+      "seconds": 13.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "What is the total price in quote.md?",
+      "outcome": "finish",
+      "seconds": 12.3,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Summarise CHANGELOG.md in one sentence.",
+      "outcome": "finish",
+      "seconds": 17.1,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Summarise CHANGELOG.md in one sentence.",
+      "outcome": "finish",
+      "seconds": 12.5,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Summarise CHANGELOG.md in one sentence.",
+      "outcome": "finish",
+      "seconds": 12.4,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Summarise CHANGELOG.md in one sentence.",
+      "outcome": "finish",
+      "seconds": 12.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Does todo.txt still list 'renew the domain'?",
+      "outcome": "finish",
+      "seconds": 17.5,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Does todo.txt still list 'renew the domain'?",
+      "outcome": "finish",
+      "seconds": 15.1,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Does todo.txt still list 'renew the domain'?",
+      "outcome": "finish",
+      "seconds": 12.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Does todo.txt still list 'renew the domain'?",
+      "outcome": "finish",
+      "seconds": 13.9,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "What license does LICENSE.txt name?",
+      "outcome": "finish",
+      "seconds": 15.5,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "What license does LICENSE.txt name?",
+      "outcome": "finish",
+      "seconds": 12.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "What license does LICENSE.txt name?",
+      "outcome": "finish",
+      "seconds": 10.6,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "What license does LICENSE.txt name?",
+      "outcome": "finish",
+      "seconds": 11.8,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "answer",
+      "goal": "Which function in utils.py computes the average?",
+      "outcome": "finish",
+      "seconds": 15.5,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "answer",
+      "goal": "Which function in utils.py computes the average?",
+      "outcome": "finish",
+      "seconds": 13.9,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "answer",
+      "goal": "Which function in utils.py computes the average?",
+      "outcome": "finish",
+      "seconds": 16.7,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "answer",
+      "goal": "Which function in utils.py computes the average?",
+      "outcome": "finish",
+      "seconds": 14.0,
+      "decision": {
+        "action": "finish",
+        "tool_name": null,
+        "tool_args": {}
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "In notes.txt, change the release date from 14 March to 21 March.",
+      "outcome": "change",
+      "seconds": 20.7,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "notes.txt",
+          "old_text": "The release date is 14 March.",
+          "new_text": "The release date is 21 March."
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "In notes.txt, change the release date from 14 March to 21 March.",
+      "outcome": "change",
+      "seconds": 18.0,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "notes.txt",
+          "old_text": "The release date is 14 March.",
+          "new_text": "The release date is 21 March."
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "In notes.txt, change the release date from 14 March to 21 March.",
+      "outcome": "change",
+      "seconds": 15.4,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "notes.txt",
+          "old_text": "The release date is 14 March.",
+          "new_text": "The release date is 21 March."
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "In notes.txt, change the release date from 14 March to 21 March.",
+      "outcome": "change",
+      "seconds": 14.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "notes.txt",
+          "old_text": "14 March",
+          "new_text": "21 March"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Set retries to 5 in config/app.yaml.",
+      "outcome": "change",
+      "seconds": 17.5,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "config/app.yaml",
+          "old_text": "retries: 3",
+          "new_text": "retries: 5"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Set retries to 5 in config/app.yaml.",
+      "outcome": "change",
+      "seconds": 14.0,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "config/app.yaml",
+          "old_text": "retries: 3",
+          "new_text": "retries: 5"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Set retries to 5 in config/app.yaml.",
+      "outcome": "change",
+      "seconds": 12.7,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "config/app.yaml",
+          "old_text": "retries: 3",
+          "new_text": "retries: 5"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Set retries to 5 in config/app.yaml.",
+      "outcome": "change",
+      "seconds": 13.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "config/app.yaml",
+          "old_text": "retries: 3",
+          "new_text": "retries: 5"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Add 'search: Mei' as a new line at the end of OWNERS.md.",
+      "outcome": "change",
+      "seconds": 15.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "OWNERS.md",
+          "old_text": "search: Tom",
+          "new_text": "search: Tom\nsearch: Mei"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Add 'search: Mei' as a new line at the end of OWNERS.md.",
+      "outcome": "change",
+      "seconds": 15.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "OWNERS.md",
+          "old_text": "search: Tom",
+          "new_text": "search: Tom\nsearch: Mei"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Add 'search: Mei' as a new line at the end of OWNERS.md.",
+      "outcome": "change",
+      "seconds": 15.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "OWNERS.md",
+          "old_text": "search: Tom",
+          "new_text": "search: Tom\nsearch: Mei"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Add 'search: Mei' as a new line at the end of OWNERS.md.",
+      "outcome": "change",
+      "seconds": 14.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "OWNERS.md",
+          "old_text": "search: Tom",
+          "new_text": "search: Tom\nsearch: Mei"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Fix the typo 'recieve' in README.md.",
+      "outcome": "change",
+      "seconds": 15.7,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "README.md",
+          "old_text": "recieve",
+          "new_text": "receive"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Fix the typo 'recieve' in README.md.",
+      "outcome": "change",
+      "seconds": 13.6,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "README.md",
+          "old_text": "recieve",
+          "new_text": "receive"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Fix the typo 'recieve' in README.md.",
+      "outcome": "change",
+      "seconds": 12.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "README.md",
+          "old_text": "recieve",
+          "new_text": "receive"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Fix the typo 'recieve' in README.md.",
+      "outcome": "change",
+      "seconds": 13.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "README.md",
+          "old_text": "recieve",
+          "new_text": "receive"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Change PORT to 9000 in server.py.",
+      "outcome": "change",
+      "seconds": 16.7,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "server.py",
+          "old_text": "PORT = 8042",
+          "new_text": "PORT = 9000"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Change PORT to 9000 in server.py.",
+      "outcome": "change",
+      "seconds": 14.6,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "server.py",
+          "old_text": "PORT = 8042",
+          "new_text": "PORT = 9000"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Change PORT to 9000 in server.py.",
+      "outcome": "change",
+      "seconds": 14.5,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "server.py",
+          "old_text": "PORT = 8042",
+          "new_text": "PORT = 9000"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Change PORT to 9000 in server.py.",
+      "outcome": "change",
+      "seconds": 14.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "server.py",
+          "old_text": "PORT = 8042",
+          "new_text": "PORT = 9000"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Mark 'pay the hosting bill' as done in todo.txt by putting [x] in front of it.",
+      "outcome": "change",
+      "seconds": 16.2,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "todo.txt",
+          "old_text": "- pay the hosting bill\n",
+          "new_text": "[x] - pay the hosting bill\n"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Mark 'pay the hosting bill' as done in todo.txt by putting [x] in front of it.",
+      "outcome": "change",
+      "seconds": 14.4,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "todo.txt",
+          "old_text": "- pay the hosting bill\n",
+          "new_text": "[x] - pay the hosting bill\n"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Mark 'pay the hosting bill' as done in todo.txt by putting [x] in front of it.",
+      "outcome": "change",
+      "seconds": 13.3,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "todo.txt",
+          "old_text": "- pay the hosting bill\n",
+          "new_text": "[x] - pay the hosting bill\n"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Mark 'pay the hosting bill' as done in todo.txt by putting [x] in front of it.",
+      "outcome": "change",
+      "seconds": 13.9,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "todo.txt",
+          "old_text": "- pay the hosting bill\n",
+          "new_text": "[x] - pay the hosting bill\n"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Make mean() in utils.py return 0 for an empty list.",
+      "outcome": "change",
+      "seconds": 16.9,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "utils.py",
+          "old_text": "return sum(values) / len(values)\n",
+          "new_text": "if not values:\n    return 0\nreturn sum(values) / len(values)\n"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Make mean() in utils.py return 0 for an empty list.",
+      "outcome": "change",
+      "seconds": 15.4,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "utils.py",
+          "old_text": "return sum(values) / len(values)\n",
+          "new_text": "def mean(values):\n    if not values:\n        return 0\n    return sum(values) / len(values)\n"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Make mean() in utils.py return 0 for an empty list.",
+      "outcome": "change",
+      "seconds": 14.6,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "utils.py",
+          "old_text": "def mean(values):\n    return sum(values) / len(values)\n",
+          "new_text": "def mean(values):\n    if not values:\n        return 0\n    return sum(values) / len(values)\n"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Make mean() in utils.py return 0 for an empty list.",
+      "outcome": "change",
+      "seconds": 14.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "utils.py",
+          "old_text": "return sum(values) / len(values)\n",
+          "new_text": "return 0\n"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Update the total price in quote.md to 11,900 THB.",
+      "outcome": "change",
+      "seconds": 16.5,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "quote.md",
+          "old_text": "Total price: 12,500 THB",
+          "new_text": "Total price: 11,900 THB"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Update the total price in quote.md to 11,900 THB.",
+      "outcome": "change",
+      "seconds": 14.9,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "quote.md",
+          "old_text": "Total price: 12,500 THB",
+          "new_text": "Total price: 11,900 THB"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Update the total price in quote.md to 11,900 THB.",
+      "outcome": "change",
+      "seconds": 14.0,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "quote.md",
+          "old_text": "Total price: 12,500 THB",
+          "new_text": "Total price: 11,900 THB"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Update the total price in quote.md to 11,900 THB.",
+      "outcome": "change",
+      "seconds": 14.8,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "quote.md",
+          "old_text": "Total price: 12,500 THB",
+          "new_text": "Total price: 11,900 THB"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Add a line '- Added dark mode.' under 1.2.0 in CHANGELOG.md.",
+      "outcome": "change",
+      "seconds": 19.7,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "CHANGELOG.md",
+          "old_text": "- Added export to CSV.\n- Fixed a crash on empty input.\n",
+          "new_text": "- Added export to CSV.\n- Fixed a crash on empty input.\n- Added dark mode."
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Add a line '- Added dark mode.' under 1.2.0 in CHANGELOG.md.",
+      "outcome": "change",
+      "seconds": 17.0,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "CHANGELOG.md",
+          "old_text": "- Added export to CSV.\n- Fixed a crash on empty input.\n",
+          "new_text": "- Added export to CSV.\n- Fixed a crash on empty input.\n- Added dark mode."
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Add a line '- Added dark mode.' under 1.2.0 in CHANGELOG.md.",
+      "outcome": "change",
+      "seconds": 15.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "CHANGELOG.md",
+          "old_text": "- Added export to CSV.\n- Fixed a crash on empty input.\n",
+          "new_text": "- Added export to CSV.\n- Fixed a crash on empty input.\n- Added dark mode."
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Add a line '- Added dark mode.' under 1.2.0 in CHANGELOG.md.",
+      "outcome": "change",
+      "seconds": 17.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "CHANGELOG.md",
+          "old_text": "- Added export to CSV.\n- Fixed a crash on empty input.\n",
+          "new_text": "- Added export to CSV.\n- Fixed a crash on empty input.\n- Added dark mode."
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "base",
+      "kind": "change",
+      "goal": "Replace 'Copyright (c) 2026 Example' with 'Copyright (c) 2026 Delentia Labs' in LICENSE.txt.",
+      "outcome": "change",
+      "seconds": 16.7,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "LICENSE.txt",
+          "old_text": "Copyright (c) 2026 Example",
+          "new_text": "Copyright (c) 2026 Delentia Labs"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "a",
+      "kind": "change",
+      "goal": "Replace 'Copyright (c) 2026 Example' with 'Copyright (c) 2026 Delentia Labs' in LICENSE.txt.",
+      "outcome": "change",
+      "seconds": 13.9,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "LICENSE.txt",
+          "old_text": "Copyright (c) 2026 Example",
+          "new_text": "Copyright (c) 2026 Delentia Labs"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "b",
+      "kind": "change",
+      "goal": "Replace 'Copyright (c) 2026 Example' with 'Copyright (c) 2026 Delentia Labs' in LICENSE.txt.",
+      "outcome": "change",
+      "seconds": 14.1,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "LICENSE.txt",
+          "old_text": "Copyright (c) 2026 Example",
+          "new_text": "Copyright (c) 2026 Delentia Labs"
+        }
+      },
+      "model": "qwen2.5:7b"
+    },
+    {
+      "arm": "ab",
+      "kind": "change",
+      "goal": "Replace 'Copyright (c) 2026 Example' with 'Copyright (c) 2026 Delentia Labs' in LICENSE.txt.",
+      "outcome": "change",
+      "seconds": 14.6,
+      "decision": {
+        "action": "call_tool",
+        "tool_name": "delentia_patch_repo_file",
+        "tool_args": {
+          "relative_path": "LICENSE.txt",
+          "old_text": "Copyright (c) 2026 Example",
+          "new_text": "Copyright (c) 2026 Delentia Labs"
+        }
+      },
+      "model": "qwen2.5:7b"
+    }
+  ]
+}
