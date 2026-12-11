@@ -48,6 +48,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Round 120P: this job used to create the release before anything was checked. On the first 2.4.6 tag (2026-12-04)
+      # release.yml refused the tag (the CHANGELOG section had no date) while this job had already made an EMPTY release
+      # that became "Latest", so releases/latest/download/Delentia-Setup.exe answered 404. Now the same check that
+      # release.yml runs comes first, and a tag it refuses creates nothing here either.
+      - name: The tag is the package version, the CHANGELOG section is dated, and the number is free on PyPI
+        run: python scripts/check_versions.py --tag "${GITHUB_REF_NAME}" --registry
+
       - name: Generate release notes from CHANGELOG.md
         id: notes
         run: |
