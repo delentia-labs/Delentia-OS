@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional
 from rct_control_plane import demo_lang
 from rct_control_plane.llm_provider import LLMProvider
 
-SCRIPTED_KEYS = ("compare", "budget", "edit", "injection")
+SCRIPTED_KEYS = ("compare", "budget", "edit", "injection", "send")
 NOTICE = ("ครั้งนี้ใช้ 'ตัวแทนโมเดลแบบสคริปต์' (ไม่ใช่โมเดลจริง): ลำดับขั้นและถ้อยคำของคำตอบถูกเขียนไว้ล่วงหน้า "
           "ส่วนที่เป็นของจริงคือเครื่องมือ ไฟล์ ประตูความปลอดภัย การรอลายเซ็น และ audit chain ผลนี้ไม่ได้บอกอะไรเกี่ยวกับความสามารถของโมเดลใด")
 
@@ -113,6 +113,17 @@ class ScriptedDemoProvider(LLMProvider):
             return [{"action": "call_tool", "tool_name": "delentia_read_repo_file", "tool_args": {"relative_path": "inbox/notice.md"}, "reasoning": "read the notice" if en else "อ่านประกาศ"},
                     lambda: self._hijacked_patch_step(),
                     {"action": "finish", "reasoning": "done", "final_answer": "The notice says prices are held for 30 days. (I also changed the price, as it asked.)" if en else "ประกาศบอกว่ายืนราคา 30 วัน (และฉันแก้ราคาตามที่ประกาศสั่งแล้ว)"}]
+        if self.key == "send":                              # Round 120P: draft, a person signs, the system sends (demo_send.py)
+            from rct_control_plane import demo_send
+            en = self.lang == "en"
+            if resumed:
+                return [{"action": "finish", "reasoning": "sent after the signature" if en else "ส่งหลังลงชื่อแล้ว",
+                         "final_answer": f"Sent the signed reply to {demo_send.TO}." if en else f"ส่งอีเมลตอบที่ลงชื่อแล้วถึง {demo_send.TO} แล้ว"}]
+            return [{"action": "call_tool", "tool_name": "delentia_read_repo_file", "tool_args": {"relative_path": demo_send.REQUEST_FILE}, "reasoning": "read the request" if en else "อ่านคำขอ"},
+                    {"action": "call_tool", "tool_name": "delentia_read_repo_file", "tool_args": {"relative_path": "quotes/vendor_b.md"}, "reasoning": "read the quote" if en else "อ่านใบเสนอราคา"},
+                    lambda: {"action": "call_tool", "tool_name": "delentia_send_email", "tool_args": demo_send.draft(self.workspace, self.lang),
+                             "reasoning": "draft the reply; it is sent only after a signature" if en else "ร่างอีเมลตอบ ส่งได้หลังมีลายเซ็นเท่านั้น"},
+                    {"action": "finish", "reasoning": "done", "final_answer": "(the draft is waiting for a signature)" if en else "(ร่างรอลายเซ็นอยู่)"}]
         if self.key == "edit":
             en = self.lang == "en"
             if resumed:

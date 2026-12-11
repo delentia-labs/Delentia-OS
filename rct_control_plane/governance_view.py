@@ -469,7 +469,10 @@ def _controls(conn: sqlite3.Connection) -> Tuple[List[Dict[str, Any]], List[Dict
         policy, policy_source = fdia_policy.effective_policy()
     except ValueError:
         policy_problem = "the policy file cannot be read or is invalid, so every tool call is refused (fail closed)"
-    add("owner_policy", "Owner policy for A", policy is not None and policy_source == "file",
+    # Round 120P: "on" means a policy is judging every tool call. With no file of the owner's, the default starter judges
+    # (the loop uses effective_policy()); the row used to say "off" while that starter was refusing and asking. The detail
+    # says which one judges and invites the owner to write their own.
+    add("owner_policy", "Owner policy for A", policy is not None,
         (f"{len(policy.rules)} rule(s), digest {policy.digest()[:12]}" if policy is not None and policy_source == "file" else
          f"no policy file of your own: the default starter '{fdia_policy.default_template_name()}' is judging tool calls (digest {policy.digest()[:12]}); write your own to change it" if policy is not None else
          policy_problem or "no policy file: only the built-in floor applies (risky tools need F >= 0.5; repo writes need a signature)"),

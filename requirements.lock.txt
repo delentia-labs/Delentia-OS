@@ -79,7 +79,7 @@ fastjsonschema==2.21.2
 fastparquet==2026.5.0
 feedfinder2==0.0.4
 feedparser==6.0.12
-filelock==4.2.1
+filelock==4.3.0  # fixes the Windows strict-lock stall advisory (30 Dependabot alerts); needs Python >=3.11, this snapshot is of the 3.13 dev environment. Not imported by our code (a dependency of model libraries).
 fonttools==4.63.0
 frozenlist==1.8.0
 fsspec==2026.6.0
