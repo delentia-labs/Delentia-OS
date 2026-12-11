@@ -876,6 +876,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
             self._start_tainted(self._initial_taint)
         self._meter = None                         # a loop that is reused must not report the previous episode's cost for one that never started
         budget_share.current_meter.set(None)
+        budget_share.current_episode.set({"episode_id": self._episode_id, "namespace": self.namespace, "taint": lambda: getattr(self, "_episode_taint", None)})   # Round 120O (D7c): the Library's provenance of a write
         self._episode_call_counts: Dict[str, int] = {}
         self._episode_last_result: Dict[str, str] = {}      # Amendment 15: the hash of the last result of each call fingerprint; a repeat counts only while the result stays the same
         self._plan_proposals: List[Dict[str, Any]] = []     # Round 101: effects of a planned kind that were asked for and NOT run
@@ -2649,6 +2650,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
         result["notary"] = self._notary_summary()
         result["cost"] = self._meter.summary() if self._meter is not None else None
         budget_share.current_meter.set(None)         # Round 89: nothing outside this episode may spend against its meter
+        budget_share.current_episode.set(None)
         residency_summary = getattr(self._llm_provider, "summary", None)
         if self._llm_provider is not self._meter and callable(residency_summary):
             result["residency"] = residency_summary()
@@ -2990,6 +2992,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
                 "prompt_tokens": (result.get("cost") or {}).get("prompt_tokens"),
                 "completion_tokens": (result.get("cost") or {}).get("completion_tokens"),
                 "cost_usd": (result.get("cost") or {}).get("cost_usd"),
+                "cached_prompt_tokens": (result.get("cost") or {}).get("cached_prompt_tokens"),   # Round 120O (D3): the Desk Usage page reads it
                 "tool_outputs_compressed": len(self._episode_compressions),
                 "tool_output_chars_saved": sum(c["chars_saved"] for c in self._episode_compressions),
                 "stopped_reason": result["stopped_reason"],
@@ -3177,6 +3180,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
 
     async def _execute_approved(self, tool_name: str, tool_args: Dict[str, Any], goal: str, approval_id: str = "") -> Tuple[float, str, Dict[str, Any]]:
         """Runs ONE action a person approved. The refusals that no signature can lift (the floor, a denied path, a blocked pattern, a policy that cannot be loaded) are applied again here."""
+        budget_share.current_episode.set({"episode_id": self._episode_id, "namespace": self.namespace, "taint": lambda: getattr(self, "_episode_taint", None)})   # Round 120O (D7c): an approved write is still the episode's write
         A, a_reason = self._authorization_signal(tool_name, tool_args)
         policy, policy_error = self._active_policy()
         if policy_error:

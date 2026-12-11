@@ -111,6 +111,26 @@ html, body { height: 100%; overflow: hidden; }
   background: color-mix(in srgb, var(--dl-pine) 45%, transparent);
   box-shadow: inset 3px 0 0 var(--dl-leaf), inset 0 0 0 1px color-mix(in srgb, var(--dl-leaf) 18%, transparent);
 }
+/* Round 120O (D2): a rail item is an icon with its name under it (the rail never depends on a tooltip). */
+.desk-rail-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.25rem;
+  min-height: 56px;
+  border-radius: 12px;
+  font-family: var(--font-th), var(--font-mono-en), ui-sans-serif, sans-serif;
+  color: var(--dl-muted);
+  text-align: center;
+}
+.desk-rail-link:hover { color: var(--dl-text); background: color-mix(in srgb, var(--dl-pine) 22%, transparent); }
+.desk-rail-link[aria-current="page"], .desk-rail-link-on {
+  color: var(--dl-text);
+  background: color-mix(in srgb, var(--dl-pine) 50%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dl-leaf) 22%, transparent);
+}
+.desk-rail-link[aria-current="page"] svg { color: var(--dl-leaf); }
 /* A panel or card: a hairline of light on its top edge so it reads as lifted, without a heavy shadow. */
 .desk-surface { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035), 0 1px 2px rgb(0 0 0 / 0.25); }
 .desk-nav-link:focus-visible,

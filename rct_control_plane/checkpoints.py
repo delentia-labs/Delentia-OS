@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from rct_control_plane import data_home
+from rct_control_plane import budget_share, data_home
 
 ENABLED_ENV = "DELENTIA_CHECKPOINTS"
 MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -70,6 +70,10 @@ class CheckpointStore:
         self._blobs.mkdir(parents=True, exist_ok=True)
         with self._p._connect() as conn:
             conn.executescript(SCHEMA)
+            have = {r[1] for r in conn.execute("PRAGMA table_info(repo_checkpoints)")}
+            for col in ("episode_id", "outside_text"):      # Round 120O (D7c): added columns, old rows keep NULL (= not recorded)
+                if col not in have:
+                    conn.execute(f"ALTER TABLE repo_checkpoints ADD COLUMN {col} TEXT")
 
     # ------------------------------------------------------------------ blobs
 
@@ -108,8 +112,9 @@ class CheckpointStore:
             else:
                 before = self._put(data)
         with self._p._connect() as conn:
-            cur = conn.execute("INSERT INTO repo_checkpoints (project, rel_path, tool, existed_before, before_sha, protected, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                               (str(Path(project_root).resolve()), rel_path, tool, 1 if existed else 0, before, protected, note, time.time()))
+            ep = budget_share.episode_now()
+            cur = conn.execute("INSERT INTO repo_checkpoints (project, rel_path, tool, existed_before, before_sha, protected, note, created_at, episode_id, outside_text) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               (str(Path(project_root).resolve()), rel_path, tool, 1 if existed else 0, before, protected, note, time.time(), ep["episode_id"], ep["outside_text"]))
             return int(cur.lastrowid or 0)
 
     def seal(self, checkpoint_id: Optional[int], project_root: Path, rel_path: str) -> None:

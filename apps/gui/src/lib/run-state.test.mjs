@@ -84,4 +84,12 @@ test("a plan that arrived before the first tool is shown as such, and the THINK 
   const none = deriveRun([user, tool("x"), summary()], false);
   assert.equal(none.plan, null);                                   // no plan event: nothing is claimed
 });
+test("work products come from the current run only, in order (Round 120O, D4)", () => {
+  const prod = (path, state) => ({ kind: "step", step: { iteration: 1, kind: state === "proposed" ? "pending" : "tool", tool: "delentia_write_repo_file", thinking: "", result: null,
+    product: { kind: "file", tool: "delentia_write_repo_file", state, path } } });
+  const second = { kind: "user", text: "Write two notes" };
+  const r = deriveRun([user, prod("old.md", "written"), summary(), second, prod("a.md", "proposed"), tool("delentia_read_repo_file"), prod("b.md", "written")], true);
+  assert.deepEqual(r.products.map((p) => p.path), ["a.md", "b.md"]);
+  assert.deepEqual(deriveRun([user, tool("x")], true).products, []);
+});
 console.log(`${n} tests passed`);

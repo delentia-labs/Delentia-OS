@@ -7,6 +7,7 @@ import { serverText } from "@/lib/server-text-th";
 import { Badge, Button, Code, Empty, ErrorNote, PageBody, PageHeader, Panel, Row, fmtTime, useDeskData } from "@/components/desk/ui";
 import { desk, type CronJob, type CronPreview } from "@/lib/desk-api";
 import { taskDescription } from "@/lib/task-text";
+import { TemplateGallery } from "@/components/desk/Templates";
 
 function every(seconds: number, th = false) {
   if (seconds % 86400 === 0) return th ? `ทุก ${seconds / 86400} วัน` : `every ${seconds / 86400} d`;
@@ -109,10 +110,19 @@ function Jobs() {
         </ul>
       </Panel>
 
+      <Panel title={th ? "แบบงานสำเร็จรูป" : "Templates"}>
+        <TemplateGallery onUse={(t) => {
+          setGoal(t.goal); setSchedule(t.schedule); setName(t.name);
+          const box = document.getElementById("cron-goal");
+          box?.scrollIntoView({ block: "center" });
+          box?.focus();
+        }} />
+      </Panel>
+
       <Panel title={th ? "สร้างงานใหม่" : "New job"}>
         <div className="space-y-3">
           <label className="block"><span className="desk-mono text-[12px] text-dl-muted">{th ? "ให้เอเจนต์ทำอะไร" : "What should the agent do?"}</span>
-            <textarea value={goal} onChange={(e) => setGoal(e.target.value)} rows={3} maxLength={2000}
+            <textarea id="cron-goal" value={goal} onChange={(e) => setGoal(e.target.value)} rows={3} maxLength={2000}
               className="desk-focus mt-1 w-full rounded border border-dl-rule bg-dl-ink p-2 text-[13px] text-dl-text" placeholder={th ? "สรุปบันทึกของเมื่อคืนและบอกสิ่งที่ผิดปกติ" : "Summarise the overnight audit log and flag anything unusual"} /></label>
           <label className="block"><span className="desk-mono text-[12px] text-dl-muted">{th ? "เมื่อไร" : "When?"} ({th ? "เขตเวลา" : "timezone"}: {serverText(d?.timezone, th) || "…"})</span>
             <input value={schedule} onChange={(e) => setSchedule(e.target.value)} maxLength={200}

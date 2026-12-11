@@ -469,6 +469,56 @@ export interface InboxItem {
   status?: string; last_tool?: string | null; steps?: number; steps_total?: number; steps_done?: number; tainted?: boolean;
   name?: string; schedule?: string; next_run_at?: number | null; last_status?: string | null;
 }
+// Round 120O (D3): the Usage page. Everything comes from recorded episodes; a cost the meter did not know is counted as unknown, never as $0.
+export type UsageBucket = { episodes: number; llm_calls: number; prompt_tokens: number; completion_tokens: number; cost_usd: number; episodes_unknown_cost: number };
+export type UsageView = {
+  days: number;
+  generated_at: string;
+  since: string | null;
+  totals: UsageBucket & { cached_prompt_tokens: number; episodes_with_cache_data: number; cache_hit_rate: number | null };
+  by_model: (UsageBucket & { model: string })[];
+  by_day: { day: string; episodes: number; tokens: number; cost_usd: number; episodes_unknown_cost: number }[];
+  last_24h: { cost_usd: number; tokens: number; episodes: number; episodes_with_unknown_cost: number } | null;
+  daily_limit_usd: number | null;
+  daily_limit_tokens: number | null;
+  basis: "meter_list_price";
+};
+
+// Round 120O (D6): outside tool servers as the owner configured them. Names, kinds and trust only: never arguments, URL paths or variable values.
+// Round 120O (D7): Status widgets, workflow templates, Library. Counts of real rows; nothing invented, nothing in the Library carries file content.
+export type TodayView = {
+  generated_at: number; since: number; window_hours: number;
+  runs: { finished: number; waiting: number; stopped_by_rules: number; did_not_finish: number; total: number };
+  gate: { judged: number; refused: number; asked_thin_data: number; signatures_requested: number };
+  spend: { cost_usd: number; tokens: number; episodes: number; episodes_with_unknown_cost: number };
+  limits: { daily_usd: number | null; daily_tokens: number | null };
+  basis: string;
+};
+export type TemplateGate = "runs" | "asks" | "plan_first" | "refused";
+export type TemplateView = {
+  policy_source: string; policy_error: string; autonomy_mode: string; plan_first: string[];
+  templates: { id: string; workflow: string; title: { en: string; th: string }; goal: { en: string; th: string }; schedule: { en: string; th: string };
+    steps: { tool: string; gate: TemplateGate; rule: string }[] }[];
+};
+export type LibraryChange = {
+  id: number; path: string; tool: string; at: number; created: boolean; can_undo: boolean; undone: boolean;
+  episode_id: string | null; outside_text: "yes" | "no" | "not_recorded"; outside_source: string | null;
+};
+export type LibraryView = {
+  changes: LibraryChange[];
+  exchange: { root: string | null; files: { path: string; bytes: number; at: number }[]; error: string };
+  counts: { changes: number; can_undo: number; outside_text: number; exchange: number };
+};
+
+export type ConnectServer = {
+  name: string; enabled: boolean; kind: "local" | "remote" | "http_service"; where: string; region: string | null; persistent: boolean;
+  pinned: boolean; oauth: boolean; env_names: string[]; read_only_tools: string[]; taint_exempt_tools: string[]; resources: boolean; prompts: boolean;
+};
+export type ConnectView = {
+  config_path: string; config_exists: boolean; config_error: string; servers: ConnectServer[];
+  starter_skills: { available: number; installed: number | null }; forged_tools: { active: number; off: number };
+};
+
 export interface InboxView {
   generated_at: number; paused: { by: string; reason: string; at: number | null } | null;
   needs_you: InboxItem[]; working: InboxItem[]; waiting: InboxItem[];
@@ -479,6 +529,11 @@ export const desk = {
   health: () => call<Health>("/health"),
   overview: () => call<Overview>("/v1/desk/overview"),
   inbox: () => call<InboxView>("/v1/desk/inbox"),
+  today: () => call<TodayView>("/v1/desk/today"),
+  templates: () => call<TemplateView>("/v1/desk/templates"),
+  library: () => call<LibraryView>("/v1/desk/library"),
+  connect: () => call<ConnectView>("/v1/desk/connect"),
+  usage: (days: number) => call<UsageView>(`/v1/desk/usage?days=${days}`),
   sessions: (limit = 60) => call<{ sessions: SessionSummary[] }>(`/v1/desk/sessions?limit=${limit}`),
   session: (id: number) => call<SessionDetail>(`/v1/desk/sessions/${id}`),
   tools: () => call<{ tools: Tool[]; count: number }>("/v1/desk/tools"),

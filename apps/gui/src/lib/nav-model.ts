@@ -3,10 +3,10 @@
  * Pure (no React), so a node test can check that every page is reachable and listed exactly once.
  */
 export type NavKey =
-  | "inbox" | "chat" | "sessions" | "team" | "subagents" | "cron" | "checkpoints"
+  | "inbox" | "chat" | "sessions" | "team" | "subagents" | "cron" | "library" | "checkpoints"
   | "approvals" | "signatures" | "fdia" | "governance" | "audit" | "safety" | "sovereignty" | "hooks" | "jitna"
   | "memory" | "skills" | "growth" | "learning" | "law" | "forge" | "algorithms" | "experiments"
-  | "models" | "tools" | "channels"
+  | "models" | "usage" | "connect" | "tools" | "channels"
   | "identity"
   | "status";                                   // Status is shown on its own above the groups and is in none of them
 
@@ -19,7 +19,7 @@ export type NavGroup = { id: NavGroupId; items: NavItem[] };
 export const GROUPS: NavGroup[] = [
   { id: "work", items: [
     { href: "/inbox", key: "inbox" }, { href: "/chat", key: "chat" }, { href: "/sessions", key: "sessions" }, { href: "/team", key: "team" }, { href: "/subagents", key: "subagents" },
-    { href: "/cron", key: "cron" }, { href: "/checkpoints", key: "checkpoints" },
+    { href: "/cron", key: "cron" }, { href: "/library", key: "library" }, { href: "/checkpoints", key: "checkpoints" },
   ] },
   { id: "gates", items: [
     { href: "/approvals", key: "approvals" }, { href: "/signatures", key: "signatures" }, { href: "/fdia", key: "fdia" },
@@ -32,7 +32,7 @@ export const GROUPS: NavGroup[] = [
     { href: "/algorithms", key: "algorithms" }, { href: "/experiments", key: "experiments" },
   ] },
   { id: "connect", items: [
-    { href: "/llm", key: "models" }, { href: "/tools", key: "tools" }, { href: "/channels", key: "channels" },
+    { href: "/connect", key: "connect" }, { href: "/llm", key: "models" }, { href: "/usage", key: "usage" }, { href: "/tools", key: "tools" }, { href: "/channels", key: "channels" },
   ] },
   { id: "system", items: [{ href: "/identity", key: "identity" }] },
 ];
@@ -59,4 +59,39 @@ export function groupOf(pathname: string): NavGroupId | null {
 
 export function parseMode(value: string | null | undefined): DeskMode {
   return value === "advanced" ? "advanced" : "simple";        // anything else, including nothing saved, is Simple
+}
+
+// ---- Round 120O (D2): a rail that stays put on every page, and a context bar beside it that lists every group with every page (nothing folded).
+export const STATUS: NavItem = { href: "/", key: "status" };
+
+/** What the rail shows on a wide screen: Status and the Simple-mode pages, with their names under the icons. */
+export function railItems(): NavItem[] {
+  return [STATUS, ...SIMPLE];
+}
+
+/** What the bottom bar shows at phone width, besides "More": what someone in control needs first. */
+export const PHONE: NavItem[] = [STATUS, { href: "/inbox", key: "inbox" }, { href: "/chat", key: "chat" }, { href: "/approvals", key: "approvals" }];
+
+/** The context bar: every group with every page; the group that holds the current page comes first. */
+export function contextGroups(pathname: string): NavGroup[] {
+  const active = groupOf(pathname);
+  if (!active) return GROUPS;
+  return [...GROUPS.filter((g) => g.id === active), ...GROUPS.filter((g) => g.id !== active)];
+}
+
+/** Clicks from any page to `href`: 1 when it is on the always-visible bar, 2 when it is in the context bar (More, then the link), otherwise Infinity. */
+export function clicksTo(href: string, surface: "rail" | "phone"): number {
+  const bar = surface === "rail" ? railItems() : PHONE;
+  if (bar.some((i) => i.href === href)) return 1;
+  if (GROUPS.some((g) => g.items.some((i) => i.href === href))) return 2;
+  return Infinity;
+}
+
+export const CONTEXT_KEY = "delentia-desk-context";
+
+/** Whether the context bar starts open: a saved choice wins; otherwise open in Advanced, closed in Simple. */
+export function contextOpenByDefault(mode: DeskMode, saved: string | null | undefined): boolean {
+  if (saved === "open") return true;
+  if (saved === "closed") return false;
+  return mode === "advanced";
 }

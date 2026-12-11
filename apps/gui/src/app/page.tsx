@@ -9,6 +9,7 @@ import { desk } from "@/lib/desk-api";
 import { describeReason } from "@/lib/reason-text";
 import { describeCheck } from "@/lib/readiness-text";
 import { UpdateBanner } from "@/components/desk/UpdatePanel";
+import { StatusWidgets } from "@/components/desk/StatusWidgets";
 
 // Round 101 (UX audit): the home page answers three questions in this order: does anything need me, what did the agent last do (in words), and is the system healthy.
 // The technical rows (hash chain, A1/A2/A3, daemon) are still here, folded under "Details", with their labels in both languages.
@@ -41,6 +42,7 @@ export default function StatusPage() {
       />
       <PageBody>
         <UpdateBanner />
+        <StatusWidgets />
         {health.error ? <div className="mb-6"><ErrorNote error={health.error} onRetry={health.reload} /></div> : null}
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">

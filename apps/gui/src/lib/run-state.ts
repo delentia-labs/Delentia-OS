@@ -2,9 +2,15 @@
  * What the Execution Inspector shows, derived ONLY from the events the runtime actually sent.
  * A pure function (no React, no network): nothing here is written by the interface after the fact, and anything the events do not say stays "unknown".
  */
+/** Round 120O (D4): what a step made or proposed, as the runtime described it (names, sizes and states only; never file content or a message body). */
+export type WorkProduct = {
+  kind: "file" | "exchange" | "message" | "media"; tool: string; state: "proposed" | "written" | "sent";
+  path?: string | null; chars?: number; bytes?: number; lines_removed?: number; lines_added?: number; checkpoint?: boolean;
+  to?: string[]; subject?: string;
+};
 export type RunStep = {
   iteration: number; kind: "tool" | "finish" | "blocked" | "pending" | "notary_down" | "unknown_tool";
-  tool: string | null; thinking: string; result: string | null; F?: number; reason?: string;
+  tool: string | null; thinking: string; result: string | null; F?: number; reason?: string; product?: WorkProduct | null;
 };
 export type RunSummary = {
   stopped_reason: string; iterations: number;
@@ -37,6 +43,8 @@ export type RunState = {
   mood: Mood;
   cycle: { name: (typeof CYCLE)[number]; status: CycleStatus; note: string }[];
   gates: GateRow[];
+  /** Round 120O (D4): the files and messages this run made or proposed, in order. */
+  products: WorkProduct[];
   /** The RCT-7 plan that arrived before the first tool (R6), or null when none was sent. */
   plan: string[] | null;
   approvalId: string | null;
@@ -95,6 +103,7 @@ export function deriveRun(allEntries: RunEntry[], running: boolean): RunState {
 
   return {
     intent, mood, cycle, gates, plan,
+    products: steps.map((s) => s.product).filter((p): p is WorkProduct => !!p),
     approvalId: summary?.approval_id ?? null,
     verification,
     evidence: {

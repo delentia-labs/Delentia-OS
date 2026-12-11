@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // Round 120O (D2): the dev-only Next badge sat on the rail's "More" button at the bottom left; keep it on the right.
+  devIndicators: { position: "bottom-right" },
   // Allow API calls to localhost gateway
   async headers() {
     return [

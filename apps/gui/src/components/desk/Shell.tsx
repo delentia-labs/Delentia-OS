@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Activity, BookOpen, Brain, FileCheck2, Hammer, Scale, Globe2, Clock, Cpu, FlaskConical, GitBranch, History, Layers, Link2, Menu, Radio,
-  Inbox, Settings, ShieldCheck, SquareTerminal, TrendingUp, UserCog, Users, Wrench, X, Landmark, PenLine, Undo2, OctagonPause, Anchor, GraduationCap, Gavel,
+  Activity, BookOpen, Brain, FileCheck2, Hammer, Scale, Globe2, Clock, Cpu, FlaskConical, GitBranch, History, Layers, Link2, Radio,
+  Gauge, Inbox, LayoutGrid, Library, Plug, Settings, ShieldCheck, SquareTerminal, TrendingUp, UserCog, Users, Wrench, X, Landmark, PenLine, Undo2, OctagonPause, Anchor, GraduationCap, Gavel,
 } from "lucide-react";
 import { DelentiaMark } from "./mark";
+import { HelpButton, HelpSection } from "./Help";
 import { LangProvider, useLang, type DictKey } from "./i18n";
 import { useDeskData } from "./ui";
 import { desk } from "@/lib/desk-api";
 import { loadLocalConfig } from "@/lib/local-config";
 import { MODE_EVENT, MODE_KEY } from "./mode";
-import { GROUPS, SIMPLE, groupOf, parseMode, type DeskMode, type NavItem } from "@/lib/nav-model";
+import { CONTEXT_KEY, PHONE, contextGroups, contextOpenByDefault, groupOf, parseMode, railItems, type DeskMode, type NavItem } from "@/lib/nav-model";
 import { milestoneLine } from "@/lib/milestone";
 
 // Order follows Hermes' dashboard (chat first), with Delentia's own pages
@@ -37,12 +38,15 @@ const PRIMARY: { href: string; key: DictKey; icon: typeof Activity }[] = [
   { href: "/safety", key: "safety", icon: OctagonPause },
   { href: "/approvals", key: "approvals", icon: ShieldCheck },
   { href: "/signatures", key: "signatures", icon: PenLine },
+  { href: "/library", key: "library", icon: Library },
   { href: "/checkpoints", key: "checkpoints", icon: Undo2 },
   { href: "/identity", key: "identity", icon: UserCog },
   { href: "/sovereignty", key: "sovereignty", icon: Globe2 },
   { href: "/jitna", key: "jitna", icon: FileCheck2 },
   { href: "/audit", key: "audit", icon: Link2 },
   { href: "/llm", key: "models", icon: Cpu },
+  { href: "/usage", key: "usage", icon: Gauge },
+  { href: "/connect", key: "connect", icon: Plug },
   { href: "/skills", key: "skills", icon: BookOpen },
   { href: "/tools", key: "tools", icon: Wrench },
   { href: "/cron", key: "cron", icon: Clock },
@@ -161,101 +165,139 @@ function NavLink({ item, pathname, onNavigate, count }: { item: NavItem; pathnam
   );
 }
 
-/** Simple mode: Status and five pages, flat. Advanced: Status, then five groups (the group that holds the current page is open; the others are folded). */
-function Nav({ mode, onNavigate }: { mode: DeskMode; onNavigate?: () => void }) {
+/** Round 120O (D2): the context bar lists every group with every page, the group of the current page first. Nothing is folded, so any page is one click away once it is open. */
+function ContextNav({ onNavigate, countOf }: { onNavigate?: () => void; countOf: (href: string) => number | undefined }) {
   const pathname = usePathname() || "/";
   const { t } = useLang();
-  const activeGroup = groupOf(pathname);
-  // Round 120O (D1): the menu shows how many things wait for the owner, so it is seen from every page.
-  const inbox = useDeskData(() => desk.inbox(), [], 10000);
-  const countOf = (href: string) => (href === "/inbox" ? inbox.data?.counts.needs_you ?? 0 : undefined);
-  const [opened, setOpened] = useState<Record<string, boolean>>({ work: true });
-
+  const active = groupOf(pathname);
   return (
-    <nav aria-label="Desk" className="min-h-0 flex-1 overflow-y-auto py-3">
-      <ul>
-        <NavLink item={{ href: "/", key: "status" }} pathname={pathname} onNavigate={onNavigate} />
-      </ul>
-      {mode === "simple" ? (
-        <ul>
-          {SIMPLE.map((item) => <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} count={countOf(item.href)} />)}
-        </ul>
-      ) : (
-        GROUPS.map((g) => {
-          const isOpen = g.id === activeGroup || !!opened[g.id];
-          return (
-            <section key={g.id} className="mt-2">
-              <button type="button" aria-expanded={isOpen} onClick={() => setOpened((o) => ({ ...o, [g.id]: !isOpen }))}
-                className="desk-focus desk-mono flex w-full items-center justify-between px-5 py-1.5 text-[11px] uppercase tracking-[0.1em] text-dl-muted hover:text-dl-text">
-                <span>{t(`group_${g.id}` as DictKey)}</span>
-                <span aria-hidden>{isOpen ? "▾" : "▸"}</span>
-              </button>
-              {isOpen ? <ul>{g.items.map((item) => <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} count={countOf(item.href)} />)}</ul> : null}
-            </section>
-          );
-        })
-      )}
+    <nav aria-label={t("context_open")} className="min-h-0 flex-1 overflow-y-auto py-3">
+      {contextGroups(pathname).map((g) => (
+        <section key={g.id} className="mb-2" aria-labelledby={`ctx-${g.id}`}>
+          <h2 id={`ctx-${g.id}`} className="desk-mono flex items-center gap-2 px-5 py-1.5 text-[11px] uppercase tracking-[0.1em] text-dl-muted">
+            <span>{t(`group_${g.id}` as DictKey)}</span>
+            {g.id === active ? <span className="rounded-full bg-dl-pine px-2 py-px normal-case tracking-normal text-dl-text">{t("this_group")}</span> : null}
+          </h2>
+          <ul>{g.items.map((item) => <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} count={countOf(item.href)} />)}</ul>
+        </section>
+      ))}
     </nav>
   );
 }
 
-function Brand() {
+function RailLink({ item, pathname, count, compact }: { item: NavItem; pathname: string; count?: number; compact?: boolean }) {
+  const { t, lang } = useLang();
+  const Icon = ICON_OF[item.href] ?? Activity;
+  const label = item.key === "inbox" ? t("rail_inbox") : t(item.key);
+  const current = isActive(pathname, item.href);
   return (
-    <Link href="/" className="desk-focus flex items-center gap-3 px-5 py-5">
-      <DelentiaMark size={34} />
-      <span className="desk-mono text-[15px] font-semibold leading-[1.05] tracking-[0.14em] text-dl-text">
-        DELENTIA<br />AGENT
-      </span>
-    </Link>
+    <li className={compact ? "min-w-0 flex-1" : undefined}>
+      <Link href={item.href} aria-current={current ? "page" : undefined} title={t(item.key)}
+        className={`desk-rail-link desk-focus ${compact ? "min-h-[52px]" : ""}`}>
+        <span className="relative">
+          <Icon className="h-[18px] w-[18px]" aria-hidden />
+          {count ? (
+            <span className="desk-mono absolute -right-3 -top-2 min-w-[18px] rounded-full bg-dl-amber px-1 text-center text-[10px] font-semibold leading-[16px] text-dl-ink"
+              aria-label={lang === "th" ? `${count} รายการรอคุณ` : `${count} waiting for you`}>{count}</span>
+          ) : null}
+        </span>
+        <span className="mt-1 block max-w-full truncate text-[10.5px] leading-tight">{label}</span>
+      </Link>
+    </li>
+  );
+}
+
+function MoreButton({ open, onClick, compact }: { open: boolean; onClick: () => void; compact?: boolean }) {
+  const { t } = useLang();
+  return (
+    <button type="button" onClick={onClick} aria-expanded={open} aria-controls={compact ? undefined : "desk-context"}
+      className={`desk-rail-link desk-focus w-full ${open ? "desk-rail-link-on" : ""} ${compact ? "min-h-[52px]" : ""}`}>
+      <LayoutGrid className="h-[18px] w-[18px]" aria-hidden />
+      <span className="mt-1 block text-[10.5px] leading-tight">{t("more")}</span>
+    </button>
   );
 }
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const { lang } = useLang();
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname() || "/";
   // Simple is the default (a first visit, a cleared browser, or a browser that refuses storage all start in Simple).
   const [mode, setModeState] = useState<DeskMode>(() => {
     try { return parseMode(window.localStorage.getItem(MODE_KEY)); } catch { return "simple"; }
   });
+  const [context, setContextState] = useState<boolean>(() => {
+    try { return contextOpenByDefault(parseMode(window.localStorage.getItem(MODE_KEY)), window.localStorage.getItem(CONTEXT_KEY)); } catch { return false; }
+  });
+  const [sheet, setSheet] = useState(false);                     // the phone-width sheet that holds the context bar
+  const setContext = (open: boolean) => {
+    setContextState(open);
+    try { window.localStorage.setItem(CONTEXT_KEY, open ? "open" : "closed"); } catch { /* not remembered */ }
+  };
   const setMode = (m: DeskMode) => {
     setModeState(m);
     try { window.localStorage.setItem(MODE_KEY, m); } catch { /* the choice just is not remembered */ }
     window.dispatchEvent(new Event(MODE_EVENT));            // pages that read the mode (the chat welcome) follow the sidebar at once
   };
+  // Round 120O (D1): the rail shows how many things wait for the owner, so it is seen from every page.
+  const inbox = useDeskData(() => desk.inbox(), [], 10000);
+  const countOf = (href: string) => (href === "/inbox" ? inbox.data?.counts.needs_you ?? 0 : undefined);
+  const [sheetPath, setSheetPath] = useState(pathname);
+  if (sheet && sheetPath !== pathname) { setSheet(false); setSheetPath(pathname); }   // a link chosen in the sheet closes it
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {                                              // a dialog: focus moves into it, and Escape closes it
+    if (!sheet) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheet]);
+
   return (
     <div className="desk-root flex h-screen w-full overflow-hidden">
-      <aside aria-label={lang === "th" ? "เมนู Delentia" : "Delentia menu"} className="hidden w-64 shrink-0 flex-col border-r border-dl-rule bg-dl-panel md:flex">
-        <Brand />
-        <Nav mode={mode} />
-        <SystemPanel mode={mode} setMode={setMode} />
-      </aside>
+      <nav aria-label={lang === "th" ? "เมนูหลัก Delentia" : "Delentia main menu"} className="hidden w-[84px] shrink-0 flex-col items-stretch border-r border-dl-rule bg-dl-ink py-3 md:flex">
+        <Link href="/" className="desk-focus mx-auto mb-3 rounded-ctl p-1" aria-label="Delentia"><DelentiaMark size={34} /></Link>
+        <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2">
+          {railItems().map((item) => <RailLink key={item.href} item={item} pathname={pathname} count={countOf(item.href)} />)}
+        </ul>
+        <div className="space-y-1 px-2 pt-2"><HelpButton /><MoreButton open={context} onClick={() => setContext(!context)} /></div>
+      </nav>
 
-      {open ? (
-        <div className="fixed inset-0 z-40 flex md:hidden">
-          <div className="flex w-72 flex-col border-r border-dl-rule bg-dl-panel">
-            <div className="flex items-center justify-between pr-3">
-              <Brand />
-              <button onClick={() => setOpen(false)} aria-label={lang === "th" ? "ปิดเมนู" : "Close menu"} className="desk-focus p-2 text-dl-muted">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <Nav mode={mode} onNavigate={() => setOpen(false)} />
-            <SystemPanel mode={mode} setMode={setMode} />
+      {context ? (
+        <aside id="desk-context" aria-label={lang === "th" ? "ทุกหน้าของ Desk" : "Every Desk page"} className="hidden w-[232px] shrink-0 flex-col border-r border-dl-rule bg-dl-panel md:flex">
+          <ContextNav countOf={countOf} />
+          <SystemPanel mode={mode} setMode={setMode} />
+        </aside>
+      ) : null}
+
+      {sheet ? (
+        <div className="fixed inset-0 z-40 flex flex-col bg-dl-panel md:hidden" role="dialog" aria-modal="true" aria-label={lang === "th" ? "ทุกหน้าของ Desk" : "Every Desk page"}>
+          <div className="flex items-center justify-between border-b border-dl-rule px-4 py-2.5">
+            <span className="flex items-center gap-2"><DelentiaMark size={22} /><span className="desk-mono text-sm tracking-[0.14em]">DELENTIA</span></span>
+            <button ref={closeRef} onClick={() => setSheet(false)} aria-label={lang === "th" ? "ปิดเมนู" : "Close menu"} className="desk-focus rounded-full p-2 text-dl-muted">
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button aria-label={lang === "th" ? "ปิดเมนู" : "Close menu"} className="flex-1 bg-black/50" onClick={() => setOpen(false)} />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <ContextNav countOf={countOf} onNavigate={() => setSheet(false)} />
+            <HelpSection />
+          </div>
+          <SystemPanel mode={mode} setMode={setMode} />
         </div>
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* a <header> (the page's banner landmark) so the phone-width bar is not content outside every landmark */}
         <header className="flex items-center gap-3 border-b border-dl-rule bg-dl-panel px-4 py-2.5 md:hidden">
-          <button onClick={() => setOpen(true)} aria-label={lang === "th" ? "เปิดเมนู" : "Open menu"} className="desk-focus text-dl-muted">
-            <Menu className="h-5 w-5" />
-          </button>
           <DelentiaMark size={22} />
           <span className="desk-mono text-sm tracking-[0.14em]">DELENTIA</span>
         </header>
         <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+        <nav aria-label={lang === "th" ? "เมนูหลัก Delentia" : "Delentia main menu"} className="border-t border-dl-rule bg-dl-ink px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
+          <ul className="flex">
+            {PHONE.map((item) => <RailLink key={item.href} item={item} pathname={pathname} count={countOf(item.href)} compact />)}
+            <li className="min-w-0 flex-1"><MoreButton open={sheet} onClick={() => setSheet(true)} compact /></li>
+          </ul>
+        </nav>
       </div>
     </div>
   );

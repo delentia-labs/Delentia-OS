@@ -32,6 +32,11 @@ _DAYS = {"mon": 1, "monday": 1, "tue": 2, "tues": 2, "tuesday": 2, "wed": 3, "we
          "fri": 5, "friday": 5, "sat": 6, "saturday": 6, "sun": 0, "sunday": 0}
 _MONTHS = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12}
 _THAI_DAYS = [("อาทิตย์", 0), ("จันทร์", 1), ("อังคาร", 2), ("พุธ", 3), ("พฤหัสบดี", 4), ("พฤหัส", 4), ("ศุกร์", 5), ("เสาร์", 6)]
+_DAY_NUMBER = {**_DAYS, **dict(_THAI_DAYS)}
+# Day names in the order they are written; English ones as whole words, Thai ones longest first (Thai has no spaces between words).
+_DAY_TOKEN = re.compile("(?<![a-z])(?:" + "|".join(sorted(_DAYS, key=len, reverse=True)) + ")(?![a-z])|"
+                        + "|".join(sorted((n for n, _ in _THAI_DAYS), key=len, reverse=True)))
+_RANGE_SEP = re.compile(r"\s{0,3}(?:-|–|to|through|thru|ถึง)\s{0,3}(?:วัน)?\s{0,3}")
 _UNIT_S = {"second": 1, "sec": 1, "minute": 60, "min": 60, "hour": 3600, "hr": 3600, "day": 86400, "week": 604800}
 _THAI_UNIT_S = {"วินาที": 1, "นาที": 60, "ชั่วโมง": 3600, "ชม.": 3600, "วัน": 86400, "สัปดาห์": 604800, "อาทิตย์": 604800}
 
@@ -194,14 +199,19 @@ def _weekdays(text: str) -> Optional[Set[int]]:
     if re.search(r"weekends?|เสาร์อาทิตย์|วันหยุดสุดสัปดาห์", t):
         return {0, 6}
     found: Set[int] = set()
-    for word in re.findall(r"[a-z]+", t):
-        if word in _DAYS:
-            found.add(_DAYS[word])
-    for name, number in _THAI_DAYS:
-        if name in t:
-            found.add(number)
-    if "พฤหัสบดี" in t:
-        found.add(4)
+    # Round 120O: a range between two day names ("monday-friday", "mon to fri", "จันทร์-ศุกร์", "จันทร์ถึงศุกร์") means every day in between, not just the two
+    # ends (found while writing the Desk's workflow templates: "ทุกวันจันทร์-ศุกร์ 08:00" ran on Monday and Friday only).
+    tokens = [(m.start(), m.end(), _DAY_NUMBER[m.group(0)]) for m in _DAY_TOKEN.finditer(t)]
+    for (_s1, e1, a), (s2, _e2, b) in zip(tokens, tokens[1:], strict=False):
+        if _RANGE_SEP.fullmatch(t[e1:s2]):
+            day = a
+            while True:
+                found.add(day)
+                if day == b:
+                    break
+                day = (day + 1) % 7
+    for _s, _e, number in tokens:
+        found.add(number)
     return found or None
 
 
