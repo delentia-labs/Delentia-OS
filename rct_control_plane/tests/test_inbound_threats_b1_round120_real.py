@@ -33,7 +33,7 @@ def test_every_door_of_the_criteria_is_listed():
 def test_the_known_gaps_stay_labelled_until_they_are_built():
     m = _mod()
     gaps = [t["reason"] for d in m.DOORS for t in d["threats"] if t["stops"] == m.NOT_GUARDED]
-    assert any("G1" in r for r in gaps) and any("G2" in r for r in gaps)
+    assert any("G2" in r for r in gaps)
 
 
 def test_a_missing_test_is_caught(monkeypatch):

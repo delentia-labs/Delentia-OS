@@ -22,6 +22,12 @@ def test_the_committed_vectors_are_what_the_generator_writes():
     assert committed == json.loads(json.dumps(m.generate()))
 
 
+def test_the_vectors_are_the_same_bytes_as_in_delentia_mcp():
+    import hashlib
+    # pinned on both sides: delentia-mcp ecosystem/tests/policy_vectors_contract.test.mjs checks the TypeScript engine against the same bytes
+    assert hashlib.sha256((ROOT / "contracts" / "policy_vectors.v1.json").read_bytes()).hexdigest() == "cab97921b71139d82d79f7d5b5d25f80a59f737433226f406720f61cabd3b341"
+
+
 def test_at_least_300_shared_cases_and_every_verdict_occurs():
     body = _mod().generate()
     shared = [c for c in body["cases"] if c["kind"] in body["shared_kinds"]]

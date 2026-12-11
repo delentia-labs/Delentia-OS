@@ -20,7 +20,7 @@ from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "rct_control_plane" / "tests"
-GUARD_TESTS_CANDIDATES = [ROOT.parent / "delentia-mcp" / "ecosystem" / "tests", ROOT.parent.parent / "Delentia" / "delentia-mcp" / "ecosystem" / "tests"]
+GUARD_TESTS_CANDIDATES = [ROOT.parent / "delentia-mcp" / "ecosystem" / "tests", ROOT.parent / "r120_mcp_wt" / "ecosystem" / "tests", ROOT.parent.parent / "Delentia" / "delentia-mcp" / "ecosystem" / "tests"]
 NOT_GUARDED = "NOT GUARDED"
 
 AUTH = "test_api_auth_real.py"
@@ -143,8 +143,10 @@ DOORS: List[Dict[str, object]] = [
          "tests": ["guard:guard_hardening_r91.test.mjs::--allow-hosts (allowedHosts): only listed hosts and their subdomains may be named in a URL"]},
         {"attack": "an outside AI over the network, identified per caller", "stops": NOT_GUARDED, "tests": [],
          "reason": "Guard speaks stdio to the program that started it; per-caller keys exist on the runtime side (/v1/inbound, B3) but not in Guard (gap G2 for Guard)"},
-        {"attack": "the same policy judged differently by Guard and by the runtime", "stops": NOT_GUARDED, "tests": [],
-         "reason": "two engines; the shared policy vectors (B2, contracts/policy_vectors.v1.json) agree 460/460 only with delentia-mcp #13, which is not merged yet (gap G1)"},
+        {"attack": "the same policy judged differently by Guard and by the runtime (gap G1)", "stops": "460 shared policy vectors, byte-identical in both repositories, each CI checks its own engine (B2)",
+         "tests": ["test_policy_vectors_b2_round120_real.py::test_the_python_engine_agrees_with_every_case",
+                   "test_policy_vectors_b2_round120_real.py::test_the_vectors_are_the_same_bytes_as_in_delentia_mcp",
+                   "guard:policy_vectors_contract.test.mjs::the TypeScript engine gives the intended verdict on every one of the 460 cases"]},
     ]},
     {"door": "Signed inbound requests from an outside caller (/v1/inbound/<name>, Round 120 B3)", "who": "a registered outside program or agent", "threats": [
         {"attack": "an unregistered caller or a key the owner never registered", "stops": "inbound_callers: the caller's own Ed25519 public key, registered by name",
