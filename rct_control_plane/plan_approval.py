@@ -61,7 +61,44 @@ def _words(command: str) -> List[str]:
     return found
 
 
+# F6 (Round 120P, research/F6_SHELL_EFFECT_KINDS_CRITERIA_R120.md): a command is read part by part, not by its first word alone, so an effect behind
+# `ls;`, a pipe, `&&`, `$( )` or back quotes is seen. The command's kind is the most consequential kind of any part. Bounded patterns only.
+_PARTS_SPLIT = re.compile(r"\|\||&&|[;|&\n]")
+_SUBSHELL = re.compile(r"\$\(([^()]{0,400})\)|`([^`]{0,400})`")
+_DEV_NET = re.compile(r">\s{0,3}/dev/(?:tcp|udp)/")
+_INLINE_CODE = re.compile(r"^(?:python3?|py|node|deno|bun)(?:\.exe)?\s{1,3}(?:-[A-Za-z]{1,3}\s{1,3}){0,3}?-[ce]\s", re.IGNORECASE)
+_NET_CODE = re.compile(r"urllib|requests\.|http\.client|\bsocket\b|httpx|\bfetch\(|smtplib|ftplib|aiohttp|XMLHttpRequest", re.IGNORECASE)
+_KIND_ORDER = ("delete", "outward", "publish", "permissions", "money", "move_shutdown", "restore_cancel", "document_edit")
+_RUNS_ANOTHER = re.compile(r"(?:^|\s)(?:-exec|-execdir|-ok)\s{1,3}|^xargs(?:\s{1,3}-[A-Za-z0-9]{1,4}(?:\s{1,3}(?:\d{1,6}|\{\}))?){0,4}\s{1,3}", re.IGNORECASE)
+MAX_SHELL_PARTS = 40
+
+
 def _shell_kind(command: str) -> Optional[str]:
+    text = str(command or "")[:MAX_ARG_CHARS]
+    found: List[str] = []
+    if _DEV_NET.search(text):
+        found.append("outward")
+    pieces = [text] + [a or b for a, b in _SUBSHELL.findall(text)]
+    parts: List[str] = []
+    for piece in pieces:
+        parts.extend(p.strip().lstrip("({ ").strip() for p in _PARTS_SPLIT.split(piece))
+    for part in [p for p in parts if p][:MAX_SHELL_PARTS]:
+        inner = _RUNS_ANOTHER.search(part)                  # find ... -exec CMD, xargs CMD: the command that really runs is the one after the word
+        if inner:
+            parts_kind = _single_kind(part[inner.end():])
+            if parts_kind:
+                found.append(parts_kind)
+        if _INLINE_CODE.search(part) and _NET_CODE.search(part):
+            found.append("outward")
+        kind = _single_kind(part)
+        if kind:
+            found.append(kind)
+    if not found:
+        return None
+    return min(found, key=lambda k: _KIND_ORDER.index(k) if k in _KIND_ORDER else len(_KIND_ORDER))
+
+
+def _single_kind(command: str) -> Optional[str]:
     words = _words(command)
     if not words:
         return None
@@ -104,7 +141,7 @@ def _shell_kind(command: str) -> Optional[str]:
     if first in _OUTWARD_WORDS:
         return "outward"
     if first in _CURL_WORDS:
-        if re.search(r"(?:-x|--request|-method)\s*(?:post|put|patch|delete)|\s-d\b|--data|--upload-file|-t\s|-f\s|--form|--post-data|-body", lowered):
+        if re.search(r"(?:-x|--request|-method)\s*(?:post|put|patch|delete)|\s-d\b|--data|--upload-file|-t\s|-f\s|--form|--post-data|--post-file|--body-file|-body|-infile", lowered):
             return "outward"
         return None
     return None
