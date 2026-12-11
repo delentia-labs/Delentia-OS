@@ -154,6 +154,28 @@ def _render_turn_full(step: LoopStep) -> str:
     return f"Iteration {step.iteration}: called {step.tool_name}({step.tool_args}) -> {step.tool_result}"
 
 
+REPEAT_MESSAGE_ENV = "DELENTIA_REPEAT_MESSAGE"
+
+
+def _repeat_message_arms() -> str:
+    """PL1 Amendment 7 probe (research/REPEAT_MESSAGE_PROBE_CRITERIA_R120.md): "a" (plain history line for an exact repeat), "b" (the nudge names the earlier
+    iteration), "ab" (both). Unset or anything else: the prompt is exactly what it was."""
+    value = (os.environ.get(REPEAT_MESSAGE_ENV) or "").strip().lower()
+    return value if value in ("a", "b", "ab") else ""
+
+
+def _earlier_identical(history: List[LoopStep], index: int) -> Optional[int]:
+    """The iteration number of the latest earlier step with the same tool, the same arguments and the same result as history[index], or None."""
+    step = history[index]
+    if step.tool_name is None:
+        return None
+    for j in range(index - 1, -1, -1):
+        prior = history[j]
+        if prior.tool_name == step.tool_name and prior.tool_args == step.tool_args and prior.tool_result == step.tool_result:
+            return prior.iteration
+    return None
+
+
 def render_history(history: List[LoopStep], delta_engine: Optional[DeltaEngine] = None) -> str:
     """Round 41: builds the real history text handed to the LLM provider
     as part of the prompt - this replaces the inline `history_desc`
@@ -189,8 +211,17 @@ def render_history(history: List[LoopStep], delta_engine: Optional[DeltaEngine] 
 
     lines: List[str] = [_render_turn_full(history[0])]
     prior_state = _turn_state(history[0])
-    for step in history[1:]:
+    plain_repeats = "a" in _repeat_message_arms()
+    for index, step in enumerate(history[1:], start=1):
         current_state = _turn_state(step)
+        if plain_repeats:
+            same_as = _earlier_identical(history, index)
+            if same_as is not None:
+                # Candidate (a): an exact repeat is said in words, not as an empty patch "[delta vs iteration N] []".
+                lines.append(f"Iteration {step.iteration}: the same call as iteration {same_as} ({step.tool_name} with the same arguments), "
+                             f"and it returned the same result as iteration {same_as}. Nothing new was learned.")
+                prior_state = current_state
+                continue
         compression = engine.compress_intent_delta(prior_state, current_state)
         full_line = _render_turn_full(step)
         chosen = full_line
@@ -380,6 +411,15 @@ def _detect_repeated_call(history: List[LoopStep]) -> str:
         if prior.tool_name == last.tool_name and prior.tool_args == last.tool_args:
             if any(_changed_something(step) for step in history[j + 1:-1]):
                 return ""                   # PL1 Amendment 4, A2: something changed in between (a write ran), so the same call can answer differently: checking is not a loop
+            if "b" in _repeat_message_arms():
+                # Candidate (b): name the earlier iteration that already holds the answer, and say what to do instead.
+                return (
+                    f"IMPORTANT: Iteration {last.iteration} repeated iteration {prior.iteration} exactly: {last.tool_name} with the same arguments. "
+                    f"The result is already in iteration {prior.iteration} of the history and it will not change if you call it again. "
+                    f"Use that result now. Your next step must be different: call another tool (for example one that changes the file, "
+                    f"if the goal needs a change), or respond with action: finish if the goal is already answered. "
+                    f"Do not call {last.tool_name} with these exact arguments again."
+                )
             return (
                 f"IMPORTANT: You already called {last.tool_name}({last.tool_args}) and "
                 f"received this result: {last.tool_result}. Calling it again with the same "
