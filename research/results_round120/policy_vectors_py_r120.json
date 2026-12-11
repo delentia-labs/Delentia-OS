@@ -1,0 +1,32 @@
+{
+ "engine": "python",
+ "by_kind": {
+  "core": {
+   "n": 260,
+   "agree": 260,
+   "disagreements": []
+  },
+  "denied_paths_conditional": {
+   "n": 80,
+   "agree": 80,
+   "disagreements": []
+  },
+  "blocked_with_rules": {
+   "n": 40,
+   "agree": 40,
+   "disagreements": []
+  },
+  "denied_paths_on_signature_rule": {
+   "n": 40,
+   "agree": 40,
+   "disagreements": []
+  },
+  "dual_with_rules": {
+   "n": 40,
+   "agree": 40,
+   "disagreements": []
+  }
+ },
+ "shared_n": 340,
+ "shared_agree": 340
+}

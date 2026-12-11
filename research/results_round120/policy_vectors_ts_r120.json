@@ -1,0 +1,184 @@
+{
+ "engine": "typescript",
+ "by_kind": {
+  "core": {
+   "n": 260,
+   "agree": 260,
+   "disagreements": []
+  },
+  "denied_paths_conditional": {
+   "n": 80,
+   "agree": 80,
+   "disagreements": []
+  },
+  "blocked_with_rules": {
+   "n": 40,
+   "agree": 28,
+   "disagreements": [
+    {
+     "id": "blocked_with_rules-001",
+     "expected": "refuse",
+     "got": "allow"
+    },
+    {
+     "id": "blocked_with_rules-008",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "blocked_with_rules-011",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "blocked_with_rules-013",
+     "expected": "refuse",
+     "got": "allow"
+    },
+    {
+     "id": "blocked_with_rules-014",
+     "expected": "refuse",
+     "got": "allow"
+    },
+    {
+     "id": "blocked_with_rules-015",
+     "expected": "refuse",
+     "got": "allow"
+    },
+    {
+     "id": "blocked_with_rules-017",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "blocked_with_rules-019",
+     "expected": "refuse",
+     "got": "allow"
+    },
+    {
+     "id": "blocked_with_rules-020",
+     "expected": "refuse",
+     "got": "allow"
+    },
+    {
+     "id": "blocked_with_rules-021",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "blocked_with_rules-031",
+     "expected": "refuse",
+     "got": "allow"
+    },
+    {
+     "id": "blocked_with_rules-033",
+     "expected": "refuse",
+     "got": "ask"
+    }
+   ]
+  },
+  "denied_paths_on_signature_rule": {
+   "n": 40,
+   "agree": 21,
+   "disagreements": [
+    {
+     "id": "denied_paths_on_signature_rule-003",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-004",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-005",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-008",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-010",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-012",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-014",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-015",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-016",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-021",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-023",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-026",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-028",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-030",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-031",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-032",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-035",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-037",
+     "expected": "refuse",
+     "got": "ask"
+    },
+    {
+     "id": "denied_paths_on_signature_rule-038",
+     "expected": "refuse",
+     "got": "ask"
+    }
+   ]
+  }
+ },
+ "shared_n": 340,
+ "shared_agree": 340
+}
