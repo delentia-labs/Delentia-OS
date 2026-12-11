@@ -256,7 +256,7 @@ _HELP_SECTIONS = (
     ("Start here", ("setup", "launch", "serve", "desk", "demo", "agent", "chat", "approvals", "doctor")),
     ("Everyday", ("update", "model","memory", "profile", "skills", "cron", "task", "sessions", "checkpoints", "clarify", "law", "credentials", "context", "insights")),
     ("Safety and records", ("fdia", "pause", "resume", "limits", "audit-chain", "notary", "backup", "tokens", "pairing", "hooks", "sovereignty", "jury", "episodes", "state-log", "trace", "host-check", "host-metrics")),
-    ("Connect and extend", ("mcp", "acp", "webhook", "forge", "search-status", "jitna", "intent-contract")),
+    ("Connect and extend", ("mcp", "acp", "webhook", "inbound", "forge", "search-status", "jitna", "intent-contract")),
     ("Measure and research", ("experiments", "growth", "trajectories", "algorithms", "metrics")),
     ("Older commands (still work)", ("adapter", "audit", "build", "compile", "evaluate", "governance", "init", "list", "logs", "replay", "reset", "start", "status", "timeline", "workflow", "version")),
 )
@@ -6078,3 +6078,46 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+@cli.group("inbound")
+def inbound_group():
+    """Outside callers that sign every request with their own key (Round 120, Bidirectional FDIA Shield B3; callers live in <data home>/inbound_callers.json, public keys only)."""
+
+
+@inbound_group.command("list")
+def inbound_list() -> None:
+    """The registered callers, their roles, and whether the owner policy gives each one any rule (A for that caller)."""
+    from rct_control_plane import inbound_callers as ic
+    callers, problems = ic.load_callers()
+    click.echo(f"config: {ic.config_path()}")
+    for c in callers.values():
+        ok, why = ic.caller_permitted(c)
+        state = "open" if ok else f"CLOSED: {why}"
+        click.echo(f"  POST /v1/inbound/{c.name}  role={c.role}  key={c.public_key_hex[:16]}...  [{state}]")
+    for problem in problems:
+        click.echo(click.style(f"  NOT ACCEPTED: {problem}", fg="yellow"))
+    if not callers and not problems:
+        click.echo("  no callers")
+
+
+@inbound_group.command("keygen")
+@click.argument("name")
+@click.option("--out-dir", type=click.Path(file_okay=False), required=True, help="where to write the CALLER's private key (give it to the caller, keep it outside this machine's agent folders)")
+@click.option("--role", default="partner", show_default=True, help="the role the owner policy will name for this caller")
+def inbound_keygen(name: str, out_dir: str, role: str) -> None:
+    """Make a key pair for a new caller and print the entry to add to inbound_callers.json (it holds only the public key)."""
+    from pathlib import Path as _Path
+    from rct_control_plane import inbound_callers as ic
+    if os.environ.get("DELENTIA_AGENT_SHELL"):
+        click.echo(click.style("Error: the agent's shell may not create caller keys", fg="red"), err=True)
+        sys.exit(1)
+    try:
+        entry = ic.keygen(name, _Path(out_dir))
+    except (ValueError, FileExistsError) as exc:
+        click.echo(click.style(f"Error: {exc}", fg="red"), err=True)
+        sys.exit(1)
+    click.echo(f"private key for the caller: {entry['private_key_file']}")
+    click.echo("add this to inbound_callers.json under \"callers\":")
+    click.echo(json.dumps({"name": entry["name"], "public_key_hex": entry["public_key_hex"], "role": role}, indent=2))
+    click.echo(f"and in the owner policy: roles.principals[\"inbound-{name}\"] = \"{role}\", plus allowed_roles [\"{role}\"] on each rule this caller may use.")

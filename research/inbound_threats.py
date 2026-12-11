@@ -40,6 +40,7 @@ JITNA = "test_jitna_subagent_real.py"
 DELEG = "test_taint_delegation_round59_real.py"
 DNS = "test_dns_pinning_round59_real.py"
 BROWSER = "test_browser_round58_real.py"
+INB = "test_inbound_callers_b3_round120_real.py"
 
 DOORS: List[Dict[str, object]] = [
     {"door": "HTTP API", "who": "a person or program over HTTP", "threats": [
@@ -141,13 +142,22 @@ DOORS: List[Dict[str, object]] = [
         {"attack": "a URL to a host the owner did not allow", "stops": "--allow-hosts",
          "tests": ["guard:guard_hardening_r91.test.mjs::--allow-hosts (allowedHosts): only listed hosts and their subdomains may be named in a URL"]},
         {"attack": "an outside AI over the network, identified per caller", "stops": NOT_GUARDED, "tests": [],
-         "reason": "Guard speaks stdio to the program that started it; there is no network mode with a key per caller yet (gap G2, step B3)"},
+         "reason": "Guard speaks stdio to the program that started it; per-caller keys exist on the runtime side (/v1/inbound, B3) but not in Guard (gap G2 for Guard)"},
         {"attack": "the same policy judged differently by Guard and by the runtime", "stops": NOT_GUARDED, "tests": [],
-         "reason": "two engines (TypeScript FDIAEngine, Python fdia_policy); shared vectors cover the F formula only (gap G1, step B2)"},
+         "reason": "two engines; the shared policy vectors (B2, contracts/policy_vectors.v1.json) agree 460/460 only with delentia-mcp #13, which is not merged yet (gap G1)"},
     ]},
-    {"door": "Signed inbound requests from an outside caller", "who": "a registered outside program or agent", "threats": [
-        {"attack": "an unregistered caller, a forged signature, a replay, a stale timestamp", "stops": NOT_GUARDED, "tests": [],
-         "reason": "no such door exists yet (gaps G2/G3, step B3)"},
+    {"door": "Signed inbound requests from an outside caller (/v1/inbound/<name>, Round 120 B3)", "who": "a registered outside program or agent", "threats": [
+        {"attack": "an unregistered caller or a key the owner never registered", "stops": "inbound_callers: the caller's own Ed25519 public key, registered by name",
+         "tests": [f"{INB}::test_an_unregistered_caller_gets_nothing", f"{INB}::test_a_wrong_key_gets_nothing", f"{INB}::test_a_signature_made_for_another_caller_name_gets_nothing"]},
+        {"attack": "a body changed after signing, a replay, a stale or future timestamp", "stops": "signature over the body hash, 5-minute window, nonce kept 10 minutes",
+         "tests": [f"{INB}::test_a_body_changed_after_signing_gets_nothing", f"{INB}::test_a_replayed_request_gets_nothing_the_second_time", f"{INB}::test_a_timestamp_outside_the_window_gets_nothing"]},
+        {"attack": "a caller the owner's policy does not name, carrying a lot of evidence (D standing in for A)", "stops": "A per caller: principal mapped to the role AND a rule naming the role; identity is A, never D",
+         "tests": [f"{INB}::test_a_caller_the_policy_does_not_name_gets_a_zero_however_much_evidence_it_carries", f"{INB}::test_s0_a_bad_signature_with_a_large_evidence_block_is_refused_before_anything"]},
+        {"attack": "a registered caller tries what its role does not allow, or reaches the owner's space", "stops": "every tool call judged with the caller's role; the episode is a person's and starts tainted",
+         "tests": [f"{INB}::test_inside_the_episode_the_caller_may_only_do_what_its_role_allows", f"{INB}::test_an_inbound_episode_is_a_person_not_the_owner",
+                   f"{INB}::test_a_registered_caller_doing_what_its_rule_allows_is_accepted_and_starts_tainted"]},
+        {"attack": "a stolen caller key", "stops": NOT_GUARDED, "tests": [],
+         "reason": "a valid signature from a stolen key is the caller; the owner removes the entry to close it (no revocation list or key expiry yet)"},
     ]},
 ]
 

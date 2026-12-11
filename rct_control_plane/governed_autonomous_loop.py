@@ -1233,7 +1233,7 @@ class GovernedAutonomousLoop(AutonomousLoop):
     # Channel namespaces belong to outside senders; the shared default store (what the
     # owner's own MCP client wrote) is not shown to them. DELENTIA_SHARED_MEMORY=1/0 overrides.
     # Round 57: whatsapp-, signal- and email- were missing (those gateways arrived in Round 55), so a sender on them could read the owner's shared memory.
-    CHANNEL_NAMESPACE_PREFIXES = ("telegram-", "discord-", "slack-", "line-", "whatsapp-", "signal-", "email-", "http-agent-")
+    CHANNEL_NAMESPACE_PREFIXES = ("telegram-", "discord-", "slack-", "line-", "whatsapp-", "signal-", "email-", "http-agent-", "inbound-")     # Round 120 B3: a registered outside caller is a person, never the owner
 
     def _scope_tool_args(self, tool_name: str, tool_args: Dict[str, Any]) -> Dict[str, Any]:
         if tool_name in self.MEMORY_TOOLS:
