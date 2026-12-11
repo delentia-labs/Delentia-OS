@@ -19,7 +19,7 @@ A is the Architect's permission for one effect: a file written, a command run, a
 
 **A = 0 means the effect does not reach the executor.** This is checked at the executor and in the database, not by reading what the gate reported (P1 in [Gate properties](https://github.com/delentia-labs/Delentia-OS/blob/main/research/GATE_PROPERTIES.md)).
 
-D and I are a different thing. D scores the evidence and I scores how demanding the intent is. With D between 0 and 1, a larger I asks for better data: I is *intent strictness*. A call to a risky tool must reach F = D^I × A ≥ 0.5. **No score can raise A.** A well-founded, confident proposal still does not run where the Architect said no, and the model checking its own work is not permission either.
+D and I are a different thing. D scores the evidence and I scores how demanding the intent is. With D between 0 and 1, a larger I asks for better data: I is *intent strictness*. A call to a risky tool must reach F = D^I × A ≥ 0.5. If F stays below 0.5 while D, I and A are all above 0, the evidence is thin. Under the default starter (`thin_data_asks`, the owner's decision of 2026-12-10), such a call goes to the person as a question that shows D, I, F and what is missing. It runs only after an approver's signature. A policy file of your own decides this for itself, and F = 0 or A = 0 is still a refusal. **No score can raise A.** A well-founded, confident proposal still does not run where the Architect said no, and the model checking its own work is not permission either.
 
 ## 2. The order of authority (strongest first)
 
