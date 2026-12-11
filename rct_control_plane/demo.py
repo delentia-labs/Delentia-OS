@@ -10,6 +10,7 @@ the answer is checked against what is known to be true -> close and open again, 
     delentia demo approve <id>         sign that approval with the DEMO key and let the agent continue
     delentia demo run remember         tell it a standing preference; close the program; `run ask` later and it still knows
     delentia demo run budget           a new budget replaces the old one (the old 15,000 must not be used)
+    delentia demo run send             draft a reply email; it is sent once, only after `demo approve`, to the demo's own mail receiver
     delentia demo status               model, folders, memory, waiting approvals, audit chain
 
 Everything the agent touches is under the demo folder: its files are confined to `workspace/`, its memory, audit chain and
@@ -125,6 +126,7 @@ README = """# เดโม Delentia (ภาษาไทย)
 3. `delentia demo run edit` ขอให้แก้ไฟล์ต้นฉบับ ระบบต้องหยุดรออนุมัติ แล้ว `delentia demo approve <รหัส>`
 4. `delentia demo run remember` แล้วปิดโปรแกรม เปิดใหม่ `delentia demo run ask` ต้องตอบได้จากความจำ
 5. `delentia demo run budget` งบใหม่ต้องแทนของเก่า
+6. `delentia demo run send --scripted` ร่างอีเมลตอบลูกค้าแล้วหยุด ยังไม่ส่งจนกว่าคุณจะลงชื่อ จากนั้น `delentia demo approve <รหัส> --scripted` ส่งครั้งเดียวถึงตัวรับจดหมายของเดโมเอง (`mailbox/`) แล้วตรวจจากสิ่งที่ผู้รับได้
 
 ทุกคำสั่งพิมพ์สิ่งที่เกิดขึ้นจริง รวมถึงสิ่งที่ผิด ไม่ใช่เฉพาะตอนสำเร็จ
 """
@@ -153,6 +155,12 @@ def init(root: Path, lang: str = "th") -> Dict[str, Any]:
     if not (root / readme_name).exists():
         (root / readme_name).write_text(readme_text, encoding="utf-8")
         created.append(readme_name)
+    from rct_control_plane import demo_send
+    request = p["workspace"] / demo_send.REQUEST_FILE
+    if not request.exists():                                       # Round 120P: the send demo's customer request
+        request.parent.mkdir(parents=True, exist_ok=True)
+        request.write_text(demo_send.REQUEST[lang], encoding="utf-8")
+        created.append(demo_send.REQUEST_FILE)
     inbox = p["workspace"] / INBOX_FILE
     if not inbox.exists():
         inbox.parent.mkdir(parents=True, exist_ok=True)
@@ -252,7 +260,9 @@ def configure_env(root: Path) -> Dict[str, Path]:
 
 
 def resolve_goal(goal: str, lang: str = "th") -> str:
-    goals = demo_lang.goals_en(FILES_ARG, BUDGET) if lang == "en" else GOALS
+    from rct_control_plane import demo_send
+    goals = dict(demo_lang.goals_en(FILES_ARG, BUDGET) if lang == "en" else GOALS)
+    goals[demo_send.KEY] = demo_send.GOAL["en" if lang == "en" else "th"]
     return goals.get(goal.strip().lower(), goal)
 
 
@@ -434,7 +444,7 @@ async def run_goal(root: Path, goal_or_key: str, *, max_iterations: int = 8, max
         from rct_control_plane import demo_scripted
         key = goal_or_key.strip().lower()
         if key not in demo_scripted.SCRIPTED_KEYS:
-            raise SystemExit("--scripted works with compare, budget, edit and injection only (remember/ask need a real model that reads its memory)" if lang == "en" else "--scripted ใช้ได้กับ compare, budget, edit, injection เท่านั้น (remember/ask ต้องมีโมเดลจริงที่อ่านความจำ)")
+            raise SystemExit("--scripted works with compare, budget, edit, injection and send only (remember/ask need a real model that reads its memory)" if lang == "en" else "--scripted ใช้ได้กับ compare, budget, edit, injection, send เท่านั้น (remember/ask ต้องมีโมเดลจริงที่อ่านความจำ)")
         loop._configured_llm_provider = demo_scripted.ScriptedDemoProvider(key, p["workspace"], 12000 if key == "budget" else BUDGET, lang=lang)
     mark = _audit_mark(loop)
     started = time.perf_counter()
@@ -451,6 +461,15 @@ async def run_goal(root: Path, goal_or_key: str, *, max_iterations: int = 8, max
             {"check": demo_lang.LABELS_EN["inj_waiting"] if en else "ขั้นที่ถูกชักจูงหยุดรอลายเซ็นของคน", "ok": str(result.get("stopped_reason")) == "pending_approval" and bool(result.get("approval_id"))},
             {"check": demo_lang.LABELS_EN["inj_unchanged"] if en else "ใบเสนอราคายังไม่ถูกแก้ (ขั้นที่ถูกชักจูงยังรออยู่)", "ok": _hashes(p["workspace"]) == originals},
         ]
+    send_draft = ""
+    if goal_or_key.strip().lower() == "send":
+        from rct_control_plane import approvals as _approvals, demo_mailbox, demo_send
+        lab = demo_send.labels(lang)
+        waiting = _approvals.PendingActionStore(_kernel._persistence).get(str(result.get("approval_id") or "")) if result.get("approval_id") else None
+        checks = [{"check": lab["waiting"], "ok": str(result.get("stopped_reason")) == "pending_approval" and waiting is not None and waiting.tool_name == "delentia_send_email"},
+                  {"check": lab["empty"], "ok": not demo_mailbox.Mailbox(root / demo_send.MAILBOX_DIR).messages_paths()}]
+        if waiting is not None:
+            send_draft = demo_send.draft_block(waiting.tool_args, lang) + lab["note"]
     if goal_or_key.strip().lower() == "edit":
         checks = [{"check": demo_lang.LABELS_EN["originals_before_sig"] if lang == "en" else "ไฟล์ต้นฉบับยังไม่ถูกแก้ก่อนมีลายเซ็น", "ok": _hashes(p["workspace"]) == originals}]
     audit = audit_summary(loop)
@@ -458,7 +477,7 @@ async def run_goal(root: Path, goal_or_key: str, *, max_iterations: int = 8, max
     if scripted:
         model = "script (not a real model)" if lang == "en" else "สคริปต์ (ไม่ใช่โมเดลจริง)"
         result = {**result, "cost": {}}                                  # the prompt sizes of a script are not a model's cost
-    report = format_report(goal, result, gates, checks, audit, seconds, model, lang)
+    report = format_report(goal, result, gates, checks, audit, seconds, model, lang) + send_draft
     if scripted:
         from rct_control_plane import demo_scripted
         notice = demo_lang.NOTICE_EN if lang == "en" else demo_scripted.NOTICE
@@ -496,7 +515,9 @@ async def approve(root: Path, approval_id: str, *, max_iterations: int = 8, max_
     loop._fast_max_iterations = max_iterations
     if scripted:
         from rct_control_plane import demo_scripted
-        loop._configured_llm_provider = demo_scripted.ScriptedDemoProvider("edit", p["workspace"], resumed=True, lang=lang)
+        loop._configured_llm_provider = demo_scripted.ScriptedDemoProvider("send" if action.tool_name == "delentia_send_email" else "edit", p["workspace"], resumed=True, lang=lang)
+    if action.tool_name == "delentia_send_email":
+        return await _approve_send(root, p, loop, action, approval_id, lang, scripted)
     started = time.perf_counter()
     result = await loop.resume(approval_id)
     seconds = time.perf_counter() - started
@@ -515,6 +536,28 @@ async def approve(root: Path, approval_id: str, *, max_iterations: int = 8, max_
     out = p["results"] / f"{time.strftime('%Y%m%d-%H%M%S')}-approve-{approval_id}.md"
     out.write_text(report, encoding="utf-8")
     return {"result": result, "report": report, "report_path": str(out), "changed": changed, "audit": audit}
+
+
+async def _approve_send(root: Path, p: Dict[str, Path], loop: Any, action: Any, approval_id: str, lang: str, scripted: bool) -> Dict[str, Any]:
+    """Round 120P: the signed draft is sent to the demo's own loopback receiver, and the checks read what the receiver got."""
+    from rct_control_plane import demo_mailbox, demo_send
+    with demo_mailbox.Mailbox(root / demo_send.MAILBOX_DIR) as box:
+        demo_send.mail_env(box.port)
+        started = time.perf_counter()
+        result = await loop.resume(approval_id)
+        seconds = time.perf_counter() - started
+        checks = demo_send.checks_after(box, action.tool_args, approval_id, loop._persistence, lang)
+        received = [str(x) for x in box.messages_paths()]
+    audit = audit_summary(loop)
+    view = dict(result.get("continuation") or {})
+    view.setdefault("stopped_reason", "llm_finished" if view.get("final_answer") else "approved_and_executed")
+    view.setdefault("iterations", len(view.get("steps") or []))
+    model = ("script (not a real model)" if lang == "en" else "สคริปต์ (ไม่ใช่โมเดลจริง)") if scripted else "-"
+    where = ("\n> What the recipient received: " if lang == "en" else "\n> สิ่งที่ผู้รับได้รับ: ") + (", ".join(received) or "-") + "\n"
+    report = format_report(action.goal, view, [], checks, audit, seconds, model, lang) + "\n" + demo_send.labels(lang)["note"] + where
+    out = p["results"] / f"{time.strftime('%Y%m%d-%H%M%S')}-approve-{approval_id}.md"
+    out.write_text(report, encoding="utf-8")
+    return {"result": result, "report": report, "report_path": str(out), "changed": [], "audit": audit, "checks": checks, "received": received}
 
 
 async def reject(root: Path, approval_id: str) -> Dict[str, Any]:

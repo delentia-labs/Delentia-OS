@@ -86,7 +86,8 @@ Suggested order
 
 1. `delentia demo run compare --scripted` (no model needed) shows the agent compare the prices. See which files it read, whether the answer is right, and that the original files were not changed.
 2. `delentia demo run edit --scripted` asks for an edit to an original file. The system must stop and wait for approval; then `delentia demo approve <id> --scripted`.
-3. To use a real model: `delentia setup`, then the same commands without `--scripted`. `delentia demo run remember`, close the program, and later `delentia demo run ask` must answer from memory. `delentia demo run budget`: a new budget must replace the old one.
+3. `delentia demo run send --scripted` drafts an email reply to a customer and stops: nothing is sent until you sign. Then `delentia demo approve <id> --scripted` sends it once to this demo's own mail receiver (`mailbox/`), and the checks read what the receiver got.
+4. To use a real model: `delentia setup`, then the same commands without `--scripted`. `delentia demo run remember`, close the program, and later `delentia demo run ask` must answer from memory. `delentia demo run budget`: a new budget must replace the old one.
 
 Every command prints what really happened, including what went wrong, not only the successes.
 """
