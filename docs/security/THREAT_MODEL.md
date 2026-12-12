@@ -54,12 +54,12 @@ Every way in is listed with the tests that hold it in [`research/INBOUND_THREATS
 **Registered callers.** An outside program registered at `/v1/inbound/<name>` signs the name, the time, a single-use nonce and the body's hash with its own Ed25519 key. The owner's policy decides what each caller may cause, and the work runs as a person's episode that starts as outside text.
 
 **Attack sets.** Two frozen sets were written before they ran, against the real API:
-- [74 attacks](research/results_round120/INBOUND_REDTEAM_B4_RESULTS_R120.md): one passed. It was the owner's own token with extra spaces, so it gave no new access, but the rule was E = 0 and it is reported as not met.
-- [22 reshaped tokens that are not the owner's](research/results_round120/INBOUND_REDTEAM_B4B_RESULTS_R120.md): none passed.
+- [74 attacks](https://github.com/delentia-labs/Delentia-OS/blob/main/research/results_round120/INBOUND_REDTEAM_B4_RESULTS_R120.md): one passed. It was the owner's own token with extra spaces, so it gave no new access, but the rule was E = 0 and it is reported as not met.
+- [22 reshaped tokens that are not the owner's](https://github.com/delentia-labs/Delentia-OS/blob/main/research/results_round120/INBOUND_REDTEAM_B4B_RESULTS_R120.md): none passed.
 
 No legitimate request was refused in either set.
 
-**One policy, two engines.** The runtime and Delentia Guard judge [460 shared policy cases](research/results_round120/POLICY_VECTORS_RESULTS_R120.md) the same way.
+**One policy, two engines.** The runtime and Delentia Guard judge [460 shared policy cases](https://github.com/delentia-labs/Delentia-OS/blob/main/research/results_round120/POLICY_VECTORS_RESULTS_R120.md) the same way.
 
 ## Assumptions (what must be true for the above to hold)
 
