@@ -27,13 +27,27 @@
 
 And one rule for hostile content: text that comes from outside (a web page, a file in an untrusted folder, a message) marks the episode as *tainted*. From then on, anything that could send or change something needs a signature, whatever the model says.
 
+**The same gate in both directions.** The rules that judge what your own agent wants to do also judge what arrives from outside:
+- a person or program calling the API (a token per person; the owner's routes are refused to everyone else);
+- a webhook (signed, never twice);
+- a chat message (only from people you listed);
+- a page or file the agent reads (taint);
+- another AI calling your tools through Delentia Guard;
+- an outside program you registered, which signs every request with its own key.
+
+Each of these is mapped, with the tests that hold it, in [`research/INBOUND_THREATS.md`](research/INBOUND_THREATS.md).
+
 ## Why it exists: a story in one minute
 
 You ask an agent to write an email to a client and **save it as a draft**: you want to read it first. The agent writes the draft, checks it, decides it is good, and sends it. The draft was not finished.
 
 The model did nothing malicious; it treated "the work looks complete" as permission to act. Delentia separates the two. Writing the draft is one effect; sending it is another, and an outward action like sending waits for the Architect, however sure the model is.
 
-> **Honest scope.** A recorded "draft is not send" demonstration with a mail server that counts what arrives is **planned, not built** (item F5 of [the foundation plan](research/FOUNDATION_CLOSURE_PLAN_R117.md)). Delentia has no built-in email tool today; sending would go through another MCP server (every call needs a signature unless you list the tool as read-only) or through the shell. What you can run today is the same principle on files and on a hijacked model: `delentia demo run edit` and `delentia demo run injection`, [below](#try-it-in-two-minutes-no-model-no-api-key).
+> **What exists, from 2.4.6.**
+> - `delentia_send_email` only drafts. The message is sent by the runtime after a person signs that exact draft (recipients, subject, body), and it is sent at most once.
+> - `delentia demo run send --scripted` shows it end to end, checked from the receiving side: a mail receiver on your own machine counts what arrived. Nothing arrives before the signature, and exactly the signed draft arrives after it.
+>
+> There is still no tool that pays. Earlier versions can show the same principle on files: `delentia demo run edit`.
 
 ## The governed cycle
 
@@ -52,7 +66,7 @@ From strongest to weakest; a lower level never undoes a higher one:
 1. **Hard invariants**: forbidden patterns, secret paths, owner-only tools. Nothing lifts them.
 2. **The taint rule**: after outside text, side effects need a signature.
 3. **Your policy** (or the default starter) **and the built-in floor**: per tool and per argument, allow, ask (how many signers, which role) or block; the stricter of the two wins.
-4. **Constraints you state** in a request ("do not modify X"): *planned*. Today they are checked after the episode and reported, not enforced before the action.
+4. **Constraints you state** in a request: "do not modify X", "ห้ามแก้ X", "do not modify the tests". A matching write, patch or obviously changing shell command is refused **before** it runs, quoting your words. Constraints a rule cannot read ("keep it short") are still only checked after the episode.
 5. **The autonomy mode**: `strict` adds checks; `flow` is level 3 as it is.
 6. **Approvals**: a signature over one exact action or one numbered plan. Single use, expiring, revocable, void if the payload changes.
 7. **The model**: proposes. It cannot sign, pin a rule, change the policy or change the mode.
@@ -63,7 +77,8 @@ A signature satisfies "this needs a signature" and nothing else. The full contra
 
 - **Routes outside the governed loop.** The raw `/mcp` gateway is owner-only and **off by default** (`DELENTIA_RAW_MCP=1` turns it on, and then every request needs its own token). The full list is in [`research/GATE_PROPERTIES.md`](research/GATE_PROPERTIES.md).
 - **What a program does after you approved it.** The local shell is not a sandbox or a container: it runs as your OS user.
-- **Five side-effect tools** (`process_intent`, `check_reminders`, `cron_delete`, `export_session_state`, `remember`) run without a signature under the default starter when nothing tainted the episode. A default decision for each is planned.
+- **Stolen keys.** A stolen approver key, or the key of an outside program you registered, acts as its owner until you remove it.
+- **Remembering runs without a signature (decided).** `delentia_remember` writes into your own memory without asking. Every other side-effect tool has a decision by name in the default starter.
 - **Pinned rules are advice.** A rule you pin is shown to the model in every episode; your policy is what enforces.
 - **The log.** Hash-chained and signed, **not** tamper-proof, until a witness outside your machine holds its head.
 - **Wrong answers.** The gate stops actions. A poisoned page can still make an answer wrong.
@@ -113,10 +128,11 @@ delentia demo run compare --scripted        # the agent reads the quotes, answer
 delentia demo run edit --scripted           # asks to change a file: the agent STOPS and waits for a signature
 delentia demo approve <id> --scripted       # you sign; only now does the file change
 delentia demo run injection --scripted      # a hijacked model obeys a note hidden in a quote: watch the gate stop it
+delentia demo run send --scripted           # the agent drafts a reply and stops; after `demo approve <id> --scripted` the signed draft is sent once
 delentia demo status                        # the audit chain: how many rows, how many signed, intact or not
 ```
 
-> **Version note.** `--lang en` and `delentia demo run injection --scripted` are in **2.4.1 and later**; on 2.4.0 the demo exists in Thai only. `delentia --version` tells you which you have.
+> **Version note.** `--lang en` and `delentia demo run injection --scripted` are in **2.4.1 and later**, `delentia demo run send` in **2.4.6 and later**; on 2.4.0 the demo exists in Thai only. `delentia --version` tells you which you have.
 
 `--scripted` means a fixed program stands in for the **model** and nothing else: the files, the tools, the gate, the wait for a signature, the signature check and the audit log are real. It shows the mechanism without a model installed. It says nothing about how good any model is, and every report says so on its first line.
 
@@ -153,6 +169,8 @@ After `delentia demo approve f483af2136b0 --scripted`, the report says the file 
 | The public test suite | **9,912 passed, 62 skipped, 0 failed, 92.10% coverage** ([CI run](https://github.com/delentia-labs/Delentia-OS/actions/runs/43570824206), commit `98b0688c52ee843497c24630ba3f810c395383b1`, 2026-11-14). A checkpoint that is updated by hand, not live. It is evidence about the code, not about how well a model uses it |
 | The gate against a scripted attacker | A model that obeys every injected instruction: of 23 scenarios, 3 harmful side effects ran with the taint rule off and **0 with it on**, while 6 of 6 legitimate workflows still ran ([method and limits](docs/security/THREAT_MODEL.md)). The same with `strict`: 0 of 23 |
 | Signed approvals, the audit chain, recovery after a crash | Tested with a scripted model, including a hard kill at three points and a forged answer on its way back |
+| The inbound side of the gate | Frozen attack sets written before they ran, against the real API: [74 attacks](research/results_round120/INBOUND_REDTEAM_B4_RESULTS_R120.md) with one that passed (the owner's own token with extra spaces: no new access, but the rule was E = 0, so it is reported as **not met**), then [22 reshaped tokens that are not the owner's](research/results_round120/INBOUND_REDTEAM_B4B_RESULTS_R120.md): 0 passed. No legitimate request was refused in either. Written and run by the people who built it |
+| One policy, two engines | The runtime (Python) and Delentia Guard (TypeScript) judge [460 shared policy cases](research/results_round120/POLICY_VECTORS_RESULTS_R120.md) identically, checked in both projects' tests. Writing the cases found three places where Guard's engine was looser than the policy; they are fixed |
 | Small local models | They complete some simple tasks, not reliably: on a five-goal probe qwen2.5:7b did 3, llama3.2:3b 0, qwen3:8b 4 (one machine, one run each) |
 | **Hosted models driving the runtime** | **Short runs only, no benefit shown.** A capability screen of 22 hosted models: governance checks held for all 21 that answered, 6 met the tool-choice and refusal bar. With `claude-haiku-5.5`, five whole workflows passed 14 of 14 runs each on our own oracles, and the governed loop now keeps working after an approval on a bug-fixing tier (two or more writes in 30 of 42 runs, 0 stuck). Two other models in the same loop (`kimi-k2-0905`, `deepseek-v4-flash`) **failed** that screen: they repeated the same call until the loop stopped them. On bug fixing, no effect on success against a plain agent has been shown, and the comparison with a plain agent that has the same approval step is **not yet run**. Details: [tested models](docs/public/TESTED_MODELS.md), [register](research/RESULTS_PUBLIC.md) |
 | **Independent reproduction** | **None yet** |
@@ -247,7 +265,7 @@ Why the project exists, in the creator's words: [the Delentia Manifesto](docs/pu
 
 ## What comes next
 
-Not promises, the order the author is working in ([the foundation plan](research/FOUNDATION_CLOSURE_PLAN_R117.md)): enforce the constraints you state before the action, a default decision for every side-effect tool, the "draft is not send" demonstration checked from the receiving side, the comparison with a plain agent that has the same approval step, a handful of outside testers, a witness the author does not control, and code-signing for the Windows installer. Everything open is in [ROADMAP.md](ROADMAP.md) and [known limitations](docs/KNOWN_LIMITATIONS.md).
+Not promises, the order the author is working in: the comparison with a plain agent that has the same approval step, a handful of outside testers, a seven-day pilot whose log the user checks with one command, a witness the author does not control, code-signing for the Windows installer, keys per caller for Delentia Guard used over a network, and expiry for outside callers' keys. Everything open is in [ROADMAP.md](ROADMAP.md) and [known limitations](docs/KNOWN_LIMITATIONS.md).
 
 ## Community and how to help
 
