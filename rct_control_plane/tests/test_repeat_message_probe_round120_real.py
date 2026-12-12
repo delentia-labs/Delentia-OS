@@ -1,12 +1,11 @@
 """
 PL1 Amendment 7 probe switch (research/REPEAT_MESSAGE_PROBE_CRITERIA_R120.md): unset, the history text and the repeat nudge are byte for byte what the code
-before the switch produced (checked against that code, loaded from git); set, the candidates say what they claim.
+before the switch produced (checked against that code, a pinned copy of it in tests/fixtures/repeat_probe); set, the candidates say what they claim.
 """
 import sys, os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 import importlib.util
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -19,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def before(tmp_path_factory):
-    source = subprocess.run(["git", "show", "e66b054b:rct_control_plane/autonomous_loop.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    # the loop as it was at e66b054b, before the switch existed. A pinned copy, not `git show`: CI checks out without history.
+    source = (Path(__file__).parent / "fixtures" / "repeat_probe" / "autonomous_loop_before_switch.py.txt").read_text(encoding="utf-8")
     path = tmp_path_factory.mktemp("old") / "autonomous_loop_before.py"
     path.write_text(source, encoding="utf-8")
     spec = importlib.util.spec_from_file_location("autonomous_loop_before", path)
