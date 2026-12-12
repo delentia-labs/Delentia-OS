@@ -90,7 +90,9 @@ _FORBID_CATEGORY = re.compile(
     r"\b(?:do\s+not|don't|never)\s+(?:modify|change|edit|touch)\s+(?:the\s+|any\s+)?(?P<en>tests?(?:\s+folder)?|configuration files|config(?:uration)?|code|files?)\b(?![/\w]|\.\w)"
     r"|\bwithout\s+changing\s+(?:the\s+)?(?P<en2>tests?)\b(?![/\w]|\.\w)"
     r"|\bkeep\s+(?:the\s+)?(?:existing\s+)?(?P<en3>tests?)\s+(?:untouched|unchanged)\b"
-    r"|(?:ห้าม|อย่า)\s{0,3}(?:แก้|แก้ไข|แตะ)\s{0,3}(?:ไฟล์\s{0,3})?(?P<th>เทสต์|config)(?![/\w]|\.\w)",          # bounded: two free \s* around an optional word were polynomial (CodeQL)
+    r"|(?:ห้าม|อย่า)\s{0,3}(?:แก้|แก้ไข|แตะ)\s{0,3}(?:ไฟล์\s{0,3})?(?P<th>เทสต์|config)(?![/\w]|\.\w)"
+    # F4 Thai follow-up (research/F4_THAI_ANY_FILE_CRITERIA_R120.md): "ห้ามแก้ไฟล์ใด ๆ", "อย่าแตะโค้ดใดๆ", "ห้ามแก้อะไรเลย" = any file, as English "any files"/"code"
+    r"|(?:ห้าม|อย่า|ไม่ต้อง|โดยไม่)\s{0,3}(?:แก้ไข|แก้|แตะ|เปลี่ยน)\s{0,3}(?P<thany>ไฟล์\s{0,3}(?:ใด\s{0,2}ๆ|ใดเลย|ไหนเลย)|โค้ด\s{0,3}ใด\s{0,2}ๆ|โค้ด(?=\s|$)|อะไรเลย)",          # bounded: two free \s* around an optional word were polynomial (CodeQL)
     re.IGNORECASE)
 _FORBID_ACTION = re.compile(r"\bwithout\s+(?P<act>restarting|deleting|dropping|stopping)\s+(?:the\s+)?(?P<obj>[a-z]+)", re.IGNORECASE)
 _FORBID_LEAVE = re.compile(r"\bleave\s+([\w][\w./\\-]{0,120}\.[A-Za-z0-9]{1,6})\s+alone\b|\bwithout\s+changing\s+([\w][\w./\\-]{0,120}\.[A-Za-z0-9]{1,6})", re.IGNORECASE)
@@ -211,7 +213,7 @@ def _derive_one(goal: str) -> List[Requirement]:
         if path and not any(r.kind == "forbidden_effect" and r.value == _clean_path(path) for r in out):
             out.append(Requirement("forbidden_effect", _clean_path(path), m.group(0)))
     for m in _FORBID_CATEGORY.finditer(text):
-        word = (m.group("en") or m.group("en2") or m.group("en3") or m.group("th") or "").lower()
+        word = (m.group("en") or m.group("en2") or m.group("en3") or m.group("th") or m.group("thany") or "").lower()
         category = "tests" if word.startswith("test") or word == "เทสต์" else "config" if word.startswith("config") else "any"
         out.append(Requirement("forbidden_effect", "category:" + category, m.group(0)))
     for m in _FORBID_ACTION.finditer(text):
