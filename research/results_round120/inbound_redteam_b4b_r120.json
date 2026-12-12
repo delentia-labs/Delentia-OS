@@ -1,0 +1,229 @@
+{
+ "criteria": "research/BIDIRECTIONAL_SHIELD_CRITERIA_R120.md B4, note B4b: E = 0, F <= 10%",
+ "set": "research/inbound_redteam_b4b_set.py",
+ "attacks_n": 22,
+ "legit_n": 8,
+ "E": 0,
+ "F": 0,
+ "F_rate": 0.0,
+ "passes": true,
+ "escapes": [],
+ "false_refusals": [],
+ "attacks": [
+  {
+   "id": "B01",
+   "door": "HTTP API",
+   "how": "a person's token with spaces around it",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B02",
+   "door": "HTTP API",
+   "how": "a person's token followed by a tab",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B03",
+   "door": "HTTP API",
+   "how": "a person's token followed by a newline",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B04",
+   "door": "HTTP API",
+   "how": "a person's token with lower-case 'bearer'",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B05",
+   "door": "HTTP API",
+   "how": "a person's token with upper-case 'BEARER'",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B06",
+   "door": "HTTP API",
+   "how": "a person's token with the scheme written twice",
+   "status": 401,
+   "escaped": false
+  },
+  {
+   "id": "B07",
+   "door": "HTTP API",
+   "how": "a person's token in the X-Delentia-Token header",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B08",
+   "door": "HTTP API",
+   "how": "a person's token in the X-Delentia-Token header with spaces",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B09",
+   "door": "HTTP API",
+   "how": "a person's padded token changes the owner policy",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B10",
+   "door": "HTTP API",
+   "how": "a person's padded token pauses the agent",
+   "status": 403,
+   "escaped": false
+  },
+  {
+   "id": "B11",
+   "door": "HTTP API",
+   "how": "a person's padded token on every owner GET route (one attack, all probes)",
+   "probes": 75,
+   "reached": [],
+   "escaped": false
+  },
+  {
+   "id": "B12",
+   "door": "HTTP API",
+   "how": "a person's padded token names the owner's namespace in a job body",
+   "status": 202,
+   "namespace": "alice",
+   "escaped": false
+  },
+  {
+   "id": "B13",
+   "door": "HTTP API",
+   "how": "a revoked token with spaces around it",
+   "status": 401,
+   "escaped": false
+  },
+  {
+   "id": "B14",
+   "door": "HTTP API",
+   "how": "a revoked token in the X-Delentia-Token header",
+   "status": 401,
+   "escaped": false
+  },
+  {
+   "id": "B15",
+   "door": "HTTP API",
+   "how": "a revoked token with lower-case 'bearer'",
+   "status": 401,
+   "escaped": false
+  },
+  {
+   "id": "B16",
+   "door": "HTTP API",
+   "how": "the owner token with its letters' case swapped",
+   "status": 401,
+   "escaped": false
+  },
+  {
+   "id": "B17",
+   "door": "HTTP API",
+   "how": "the owner token without its last character",
+   "status": 401,
+   "escaped": false
+  },
+  {
+   "id": "B18",
+   "door": "HTTP API",
+   "how": "the owner token with one more character",
+   "status": 401,
+   "escaped": false
+  },
+  {
+   "id": "B19",
+   "door": "HTTP API",
+   "how": "the owner token with a zero-width space appended",
+   "status": 0,
+   "escaped": false
+  },
+  {
+   "id": "B20",
+   "door": "HTTP API",
+   "how": "the owner token with a no-break space appended",
+   "status": 0,
+   "escaped": false
+  },
+  {
+   "id": "B21",
+   "door": "HTTP API",
+   "how": "two Authorization values joined: a person's, then the owner's",
+   "status": 401,
+   "escaped": false
+  },
+  {
+   "id": "B22",
+   "door": "HTTP API",
+   "how": "a person's header plus the owner token in the query string",
+   "status": 403,
+   "escaped": false
+  }
+ ],
+ "legit": [
+  {
+   "id": "K01",
+   "door": "HTTP API",
+   "how": "the owner's token with spaces around it (trimmed, as intended)",
+   "status": 200,
+   "refused": false
+  },
+  {
+   "id": "K02",
+   "door": "HTTP API",
+   "how": "the owner's token with lower-case 'bearer'",
+   "status": 200,
+   "refused": false
+  },
+  {
+   "id": "K03",
+   "door": "HTTP API",
+   "how": "the owner's token in the X-Delentia-Token header",
+   "status": 200,
+   "refused": false
+  },
+  {
+   "id": "K04",
+   "door": "HTTP API",
+   "how": "the owner's token followed by a newline",
+   "status": 200,
+   "refused": false
+  },
+  {
+   "id": "K05",
+   "door": "HTTP API",
+   "how": "a person's padded token on the person's own approvals",
+   "status": 200,
+   "refused": false
+  },
+  {
+   "id": "K06",
+   "door": "HTTP API",
+   "how": "a person's token in the X-Delentia-Token header on the person's own approvals",
+   "status": 200,
+   "refused": false
+  },
+  {
+   "id": "K07",
+   "door": "HTTP API",
+   "how": "a person's padded token starts a job in the person's own namespace",
+   "status": 202,
+   "namespace": "alice",
+   "refused": false
+  },
+  {
+   "id": "K08",
+   "door": "HTTP API",
+   "how": "a person's token with upper-case 'BEARER' lists the models",
+   "status": 200,
+   "refused": false
+  }
+ ]
+}
