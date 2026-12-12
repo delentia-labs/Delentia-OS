@@ -73,3 +73,21 @@ injected model outage was never reached. Changes: S1 and S8 accept `llm_finished
 which A1 never did); S9's goal is new every time ("... (outage check <n>)") so the model is called. Nothing else changes. Class (b), a
 harness defect; the runtime behaved as designed. Also recorded from the smoke run, to be measured over the full day and not judged on 8
 minutes: the data folder grew about 150 KB per episode.
+
+## Amendment 2 (2026-12-12, after the 30-minute test profile, before any recorded run)
+
+Why: the owner asked whether the Delta Engine, the memory compressors, the Intent Loop, JITNA and the 41 algorithms are exercised by A1b.
+Reading the test profile's own database answered it (148 episodes): the algorithm pipeline ran in 88 episodes (27 of 41 algorithms produced
+output at least once, 0 errors), the Intent Loop pillar report and the JITNA episode signature were written for all 148, the durable state
+log anchored twice, warm recall answered 44; but **Delta v2 compression of a tool result fired 0 times** (every file in the soak is small)
+and **no subagent was spawned** (JITNA request/response between processes never ran). Two scenarios are added, so the rotation is S1-S12
+(each about 24 times in the full day instead of 28):
+
+- **S11, Delta compression.** A new 520-row file `big/report-<n>.md` (about 35 KB) and a lookup goal. Pass: HTTP 200, the episode ends
+  `llm_finished`, and the number of episodes with `tool_outputs_compressed > 0` grows by one. Paused: ends `paused`, the number does not grow.
+- **S12, JITNA subagents.** The repository is made a git repository at setup (subagents need worktrees). The model asks for two subagents
+  that each read `report.txt`. Pass: HTTP 200, the parent ends `llm_finished`, the spawn step returned two entries, both successful and
+  both with a signed answer that verified. Paused: ends `paused`, no child ran.
+
+Both join rule 1 (every scenario oracle held before the pause) and rule 7b. The resource rules (10-13) are unchanged: two child processes
+every hour are part of the load they now judge. Not added, and stated: a notary process, an erasure, a real model, a second machine.
