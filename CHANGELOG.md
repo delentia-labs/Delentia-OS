@@ -5,13 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.4.6] - 2026-12-04
+## [2.4.6] - 2026-12-12
 
 The project's identity is now written down and enforced where the code can enforce it: **"AI may propose the future. The Architect governs what is allowed to become reality."** This release carries the Authority Contract, the first two autonomy modes, the person-data commands, and the README rewritten around that sentence. **Nothing here is a result that the runtime makes a model better at tasks.** The comparison with a plain agent that has the same approval step (PL1 U1) has not run. The stage label *Public Technical Preview 0.1* is still **not declared**.
 
 Release level: L0 and L1 of `docs/release/RELEASE_LEVELS.md`.
 
+This section was first dated 2026-12-04, but no tag was pushed then. It now also covers what merged up to 2026-12-12: rules that bind before the action, sending a message only after a person signs the exact draft, the Desk's inbox and status pages, and the inbound side of the gate (signed outside callers, a map of every way in, one policy judged the same way by the runtime and by Delentia Guard).
+
 ### Added
+- **Send after a signature** (the owner's decision of 2026-12-09).
+  - `delentia_send_email` only drafts. The loop always turns the call into a pending approval, and the digest covers the recipients, the subject and the body.
+  - The message is sent only after a signature, at most once: a ledger row is written before the SMTP call, and a connection cut mid-send stays `unknown` and is never resent by itself.
+  - Nothing is sent without mail settings or to a recipient outside the allow-list.
+  - There is still no tool that pays. (#376)
+- **`delentia demo run send --scripted`**: the agent drafts a reply, a person signs, and the demo's own SMTP receiver on 127.0.0.1 shows what it received, checked from the recipient's side. (#388)
+- **Signed outside callers**, `POST /v1/inbound/<name>` and `delentia inbound list|keygen`.
+  - Each registered program or agent signs every request with its own Ed25519 key over the name, the time, a nonce and the body's hash.
+  - Unknown keys, changed bodies, replays and requests older than 300 s are refused before the body is read.
+  - The owner's policy decides what each caller may cause. The work runs as a person's episode in `inbound-<name>` and starts as outside text. (#392)
+- **The Desk:**
+  - a "Waiting for you" inbox (#375);
+  - a rail with names under the icons and a context bar (#377);
+  - a Usage page from recorded episodes, with cost labelled as an estimate (#378);
+  - files and messages the agent made or proposed shown as cards (#379);
+  - help from the rail and settings you can search in Thai or English (#380);
+  - a Connect page that shows outside tools and how much each is trusted (#381);
+  - Status tiles, workflow templates whose gate labels are computed from the policy in force, and a Library that says whether a write followed outside text (#382);
+  - mail settings and the ledger of what was sent, with the password sealed like model keys (#389);
+  - the JITNA Team page, which shows what works today and what is coming (#370).
+- **Research:**
+  - a map of every inbound door and the tests that hold it; the build fails when a test disappears;
+  - 460 shared policy cases that the runtime and Delentia Guard must judge identically;
+  - an inbound attack set of 74 attacks and 30 legitimate requests, frozen before the run. 73 attacks were stopped and the one that passed used the owner's real token with extra spaces, so the pre-registered rule (E = 0) is **not met as written**. No legitimate request was refused. (#392)
+  - the FDIA A deep test: 47 scenarios with a scripted model that keeps trying to break out, 0 violations (#373);
+  - the repeat-message probe: inconclusive, nothing adopted (#391).
+- `NOTICE`, `TRADEMARKS.md` and a DCO sign-off section in CONTRIBUTING (#372).
 - **The Authority Contract** (`docs/reference/authority-contract.md`). One page says:
   - what A (the Architect's permission for one effect) is;
   - the order of the seven levels that decide;
@@ -38,6 +67,16 @@ Release level: L0 and L1 of `docs/release/RELEASE_LEVELS.md`.
   - `README_TH.md`, a condensed Thai README. (#360)
 
 ### Changed
+- **A constraint the person states binds before the action** (gap C2).
+  - Covered: "do not modify X", "ห้ามแก้ X", "leave X alone", and the tests or config as a whole.
+  - A matching write, patch or obviously changing shell command is refused before it runs and before any signature is offered (`intent_constraint_blocked`), quoting the person's words.
+  - There is no switch to turn this off. (#386)
+- **Every side-effect tool has a decision by name in the default starter** (gap C1).
+  - `delentia_remember` does not ask.
+  - `delentia_process_intent`, `delentia_check_reminders`, `delentia_cron_delete` and `delentia_export_session_state` ask for a signature. (#371)
+- **Thin evidence becomes a question in the default starter** (`thin_data_asks`). When 0 < F < threshold and A > 0, the call waits for a signature and shows D, I, F and what is missing. Before, it was refused at a cold start. F = 0 and A = 0 are still refusals. (#390)
+- **A shell command's effect kind is read from every part of it**, including `;`, `&&`, pipes, `$( )`, `find -exec` and `xargs`. For example, `ls; curl -X POST ...` is now seen as sending out. (#387)
+- **The release workflows check the version before any GitHub Release is created.** This is what made the empty 2.4.6 release of 2026-12-04. (#384)
 - **The README leads with the slogan.** It then gives:
   - a plain line saying what the software is, and a sentence defining the Architect;
   - three ideas: intelligence is not authority; you choose how much to delegate; evidence afterwards;
@@ -53,6 +92,11 @@ Release level: L0 and L1 of `docs/release/RELEASE_LEVELS.md`.
 - **The freeze records the autonomy-mode settings and `DELENTIA_EPISODE_MAX_TOKENS`.** (#357)
 
 ### Fixed
+- **The Governance row for A said "off" while the default starter was judging every call.** It now reads on, and names the starter. (#385)
+- Dependencies:
+  - cross-spawn 7.1.2 in three lockfiles (critical, command injection on Windows) (#368, #383);
+  - minimatch 11.0.8 and filelock 4.3.0 (#383).
+- The a11y check gives the headless browser 60 s to start (#374).
 - **A blank console window appeared at every logon on a host made with `scripts/local_host.py`, and came back when closed.**
   - **Cause:** the supervised server got its own console window. Closing it killed the server (exit 0xC000013A), and the supervisor restarted it in a new window.
   - **Fix:** the server now starts with no window. (#362)
@@ -73,8 +117,9 @@ Release level: L0 and L1 of `docs/release/RELEASE_LEVELS.md`.
 - Nobody else has installed it on a second computer yet.
 - No result with a strong model shows a benefit of the runtime.
 - RCT-7 and FDIA D^I have no measured benefit yet.
-- A constraint a person states is checked after the episode, not before the action.
-- Five side-effect tools run without a signature under the default starter when nothing tainted the episode.
+- Constraints a rule cannot read ("keep it short", "be polite") are still checked only after the episode.
+- The inbound attack set and the shared policy cases were written and run by the people who built the gate, with a scripted model. A caller's stolen key is that caller until the owner removes it.
+- The Cloudflare Workers still run the earlier TypeScript engine until they are redeployed.
 
 ## [2.4.5] - 2026-11-20
 
