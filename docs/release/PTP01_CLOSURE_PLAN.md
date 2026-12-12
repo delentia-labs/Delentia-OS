@@ -148,3 +148,41 @@ itself (flipping `declared` and `status`, section 9) is a later release.
 2. Record the evidence video from the published 2.4.5 with `scripts/video_demo/record_demo_video.py` (`docs/demo/VIDEO_90S_SCRIPT.md`); the owner watches it before it is posted.
 3. The owner runs INST-01 to INST-08 and the passkey check on the second computer with the 2.4.5 installer.
 4. Fill the 2.4.5 column of `PTP01_PROVENANCE_RECORD.md`, regenerate the readiness snapshot, run the claims checks; then the owner's GO or NO-GO.
+
+## 12. Update 2026-12-12 (read from GitHub and PyPI that day)
+
+### Owner decision (2026-12-12)
+The owner decided that **his own second computer counts as "a computer that is not the author's"** for item 3 of section 2, and as "someone other than the author" for G-evidence and G-operator.
+His words: "นับได้ เครื่องที่สองเป็นเครื่องของผมเอง". This settles the question left open in the G-evidence row. It is recorded here so that nobody later reads the preview as having been
+installed by a third person: it was not. What the second-computer run shows is that the build installs and works on a clean Windows machine that never held the source tree; it does not show
+that someone who has never seen the project can follow the guides. That stays an L2 question (G-pilot, G-people).
+
+### State
+| Item | Value | Source |
+|---|---|---|
+| Public release | `v2.4.6` (tag pushed by the owner on `84dc9458`, 2026-12-12); release run 48946485701 succeeded (GitHub Release, PyPI, Windows installer) | `gh release view v2.4.6` |
+| Release receipts | 11 of 11 pass from the installed 2.4.6 in an empty environment, DEMO-06 included; posted on issue #274 | `scripts/release_receipts.py` |
+| Release record | the 2.4.6 column of `PTP01_PROVENANCE_RECORD.md` is filled in (PR #400) | that file |
+| Code scanning alerts | 0 open | `gh api .../code-scanning/alerts` |
+| Dependabot alerts | 4 open, all development scope, none critical or high (triage below) | `gh api .../dependabot/alerts` |
+| Soak A1 (24 h, PL1) | running since 2026-12-12 10:54, ends about 10:55 on 2026-12-13 | `scripts/soak_24h.py` |
+| Soak A1b (24 h, 12 scenarios) | merged in #399 (`b00f2069`); the full run starts after A1 ends, never in parallel | `scripts/soak_24h_intensive.py` |
+
+### Written triage of the open development-scope alerts (item 2)
+| Alert | Package | Where | Why it does not block |
+|---|---|---|---|
+| #372, #374, #376 (medium, GHSA-c6wh-w8c3-cv3g) | `glob` 7.2.3 | `sdk-typescript` and its `rct-edge`, `fdia-wasm` lockfiles, pulled in by `jest` 29 (`@jest/reporters`, `jest-config`) | test tooling only; not in the wheel, the installer or any npm package we publish; the flaw needs an absolute `ignore` pattern and a working folder whose path contains braces, which our test runs never use; the fixed `glob` 14.0.6 is not accepted by `jest` 29, so the fix is a `jest` upgrade, planned after PTP 0.1 |
+| #377 (low, GHSA-3924-r96c-gp9w) | `minimatch` 11.0.8 | `apps/gui` lockfile, under `@typescript-eslint/typescript-estree` (lint only) | lint tooling only; the built Desk does not contain it; `npm update` did not move it (the parent pins the range), so it waits for the next `typescript-eslint` release |
+
+### Soak runs and GO
+Neither 24-hour soak is one of the six blocking items. A passing run is reported next to the declaration as evidence; **a failing run (a leak, a lost audit row, a gate that let something
+through) stops the declaration until it is fixed and the run repeated**, because a known defect cannot be declared away.
+
+### GO / NO-GO today
+Items 2 and 4 are met (item 4 when #400 merges). Items 1 and 5 are re-checked on the declaring release. Item 3 is the owner's run on his second computer (INST-01 to INST-08, SmartScreen as
+seen, one Windows Hello check), recorded either way. Item 6 is the owner's GO. State: **NO-GO until item 3 is recorded.**
+
+### Next actions, in order
+1. Soak A1 ends; Claude reads the report and registers it; then the A1b full run (24 h).
+2. The owner runs INST-01 to INST-08 and the passkey check with `Delentia-Setup-2.4.6.exe` on his second computer, and runs `scripts/evidence_kit.py` and `scripts/verify_evidence_kit.py` there.
+3. If everything passes: a declaring release (proposed 2.4.7) flips `declared` and `status`; Claude re-checks items 1, 4 and 5 on it; the owner pushes the tag and says GO.
