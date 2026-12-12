@@ -46,6 +46,26 @@ Pass: at least 300 shared cases, 100% agreement on both sides. Before any fix, e
 
 If agreement is below 100%, the report names each disagreement and says which side is wrong, measured against the owner's documented intent (Authority Contract). Fixing a side is a separate commit with a test that fails before the fix.
 
+### Note B2b (2026-12-12, written before any code change)
+
+Found while running the vectors against the deployed Workers: a policy with an EMPTY `rules` list is judged differently by the two engines,
+and the 460 vectors hold no such case. Python returns `default_fallback_A` (0 when absent: zero trust, `ZERO_TRUST_FALLBACK`). TypeScript
+falls into its legacy path and returns A = 1 (`POLICY_ALLOW_LEGACY`) for every name not on the forbidden list, even with
+`default_fallback_A: 0` written in the policy, so `{"rules": [], "default_fallback_A": 0}` given to Guard or to `configure_policy` allows
+`delete_repo`. Same class as the three B2 findings: the TypeScript engine looser than the policy.
+
+Rule, fixed before the change:
+
+1. A policy with no rules AND no `allowed_roles` map registers no action: both engines return `default_fallback_A` (default 0) with
+   `ZERO_TRUST_FALLBACK`. With 0 that is a refusal, not a question (nobody can sign for an unregistered action), as in Python today.
+2. A legacy policy that HAS an `allowed_roles` map keeps today's TypeScript behaviour (a permitted pattern for the role allows). This is
+   one-sided: the Python engine does not read that legacy map, and the difference is listed, not hidden.
+3. Forbidden patterns and dual sign-off stay first and final, as after B2.
+4. Tests that fail on the old code: TypeScript `{"rules": [], "default_fallback_A": 0}` -> `delete_repo`, `write_file`, `read_file` all A = 0;
+   `default_fallback_A: 1` -> A = 1; a legacy `allowed_roles` policy unchanged; Python pinned to the same three answers.
+5. The deployed Workers' bundled default policy has rules, so its answers do not change; the Workers are redeployed after the fix merges
+   and the empty-rules case is checked on them.
+
 ## B3: identity of an outside caller (G2, G3)
 
 Rules:
