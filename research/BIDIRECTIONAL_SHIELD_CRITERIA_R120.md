@@ -79,6 +79,15 @@ so the line is drawn by what the policy REGISTERS:
     still allows unforbidden names in TypeScript, while Python answers 0. Closing it needs the schema to keep whether `rules` was written;
     that is a separate change.
 
+**Second amendment to note B2b (2026-12-12, before any merge; it tightens amendment 2').** The "what a policy registers" line still broke a
+documented test (a threshold-only policy, all lists empty, meant to allow), because it looks exactly like `{"rules": []}` after validation.
+So the TypeScript schema now records, from what the owner actually WROTE, whether the policy is the blacklist schema: neither `rules` nor
+`default_fallback_A` written -> passthrough key `legacy_blacklist: true`, kept through storage and re-validation. Final rule:
+a policy in which the owner wrote `rules` or `default_fallback_A` is rule-based, and an empty rule list follows `default_fallback_A`
+(0 = zero trust) in both engines; the blacklist schema and legacy `allowed_roles` maps keep "allow what is not forbidden". This closes the
+one-sided difference listed in 2' (`{"rules": [], "blocked_action_patterns": [...], "default_fallback_A": 0}` is now 0 in both). The
+remaining one-sided part is only the blacklist schema itself, which the Python engine does not implement.
+
 ## B3: identity of an outside caller (G2, G3)
 
 Rules:
