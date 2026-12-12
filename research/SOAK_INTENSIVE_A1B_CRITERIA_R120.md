@@ -64,3 +64,12 @@ under this load; it does not say the system is secure, that a real model behaves
 Every failure is written in the report with its class: (a) a defect of the runtime, (b) of the soak harness or the scripted model,
 (c) of the environment (the computer, the network); only (a) counts against the runtime, and the classification is done by reading
 the logs, after the run, before any fix.
+
+## Amendment 1 (2026-12-12, after the 8-minute smoke run 1, before any recorded run)
+
+The smoke run is a test of the harness, not a result. It showed that S1 repeats one goal in one namespace, so after the first verified
+answer the runtime answers it from warm recall without calling the model (`stopped_reason: warm_recall`), and S9 used the same goal, so the
+injected model outage was never reached. Changes: S1 and S8 accept `llm_finished` or `warm_recall` (warm recall is then exercised all day,
+which A1 never did); S9's goal is new every time ("... (outage check <n>)") so the model is called. Nothing else changes. Class (b), a
+harness defect; the runtime behaved as designed. Also recorded from the smoke run, to be measured over the full day and not judged on 8
+minutes: the data folder grew about 150 KB per episode.
