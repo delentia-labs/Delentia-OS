@@ -3072,14 +3072,19 @@
 <td>If you want remembering to ask too, add a rule for <code>delentia_remember</code> in your own policy.</td>
 </tr>
 <tr>
-<td><strong>A constraint you state is checked after the episode, not before the action.</strong></td>
-<td>"Do not modify config.yaml" is read from your words and reported if it was broken, but it does not stop the write in advance. Today a write always needs a signature, so you are still asked; a mode that let small edits run on their own would write first and report afterwards.</td>
-<td>Stated constraints become an episode-scoped rule before dispatch (F4, planned).</td>
+<td><strong>Only constraints a rule can read bind before the action.</strong></td>
+<td>"Do not modify config.yaml", "ห้ามแก้ X", "do not modify the tests" or "do not change any file" refuse a matching write before it runs. A constraint about how to answer ("keep it short", "be polite") is only checked after the episode.</td>
+<td>A reader for more kinds, measured before it is used.</td>
 </tr>
 <tr>
 <td><strong>Pinned rules are advice, not permissions.</strong></td>
 <td>A rule you pin is shown to the model in every episode, and a model can ignore it. Your policy is what enforces.</td>
 <td>"Make this a rule": turn a pinned rule into a reviewed policy rule (F7, planned).</td>
+</tr>
+<tr>
+<td><strong>Outside callers are only as safe as their keys.</strong></td>
+<td>A program or agent you register at <code>/v1/inbound/&lt;name&gt;</code> signs each request, and your policy decides what it may cause. A stolen key is that caller until you remove it from the list; keys do not expire by themselves yet. Delentia Guard over a network has no key per caller yet. See <a href="https://github.com/delentia-labs/Delentia-OS/blob/main/research/INBOUND_THREATS.md"><code>research/INBOUND_THREATS.md</code></a>.</td>
+<td>Expiry and revocation for caller keys; Guard with a key per caller.</td>
 </tr>
 <tr>
 <td><strong>The autonomy modes are a first version.</strong></td>

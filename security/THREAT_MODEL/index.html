@@ -2862,6 +2862,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#t6-the-same-gate-for-what-arrives-from-outside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T6: the same gate for what arrives from outside
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3124,6 +3135,12 @@
 <td>the agent process</td>
 <td>forges a signature, replays an old one, edits an approved action</td>
 </tr>
+<tr>
+<td>T6</td>
+<td><strong>A program or another AI that calls in from outside</strong></td>
+<td>requests to the API, a webhook, a chat channel, Delentia Guard, or the signed inbound route</td>
+<td>reshapes a token, replays a signed request, asks for an owner route, names another person's namespace</td>
+</tr>
 </tbody>
 </table>
 <p>Not in scope as an attacker: a person who already has your approver key, or administrator rights on the machine where the keys live. See "Not covered".</p>
@@ -3142,6 +3159,14 @@
 <p>Every audit row is chained to the one before it and signed when a signing key is configured; the memory log is chained and its head is written into the audit chain; per-person erasure destroys the person's text while the chains keep verifying (P11, P12). A separate <strong>notary</strong> process (another OS user) can hold the signing key, and heads can be anchored at an outside witness (a public git ledger, a Cloudflare Worker, RFC 3161 time-stamps). <strong>Without an outside witness, say only "hash-chained and signed".</strong> Whoever can write the database and recompute hashes can rewrite history from any point to the end, and cutting the newest rows is invisible until a head has been anchored outside the host.</p>
 <h3 id="t5-the-agent-cannot-approve-itself">T5: the agent cannot approve itself<a class="headerlink" href="#t5-the-agent-cannot-approve-itself" title="Permanent link">&para;</a></h3>
 <p>The agent has no signing key. Approver keys are on a list set outside the agent's reach, roles come from that list, a device (Windows Hello and similar) can only become an approver after an existing approver signs it in, and the first approver needs a one-time code shown only to the person at the terminal.</p>
+<h3 id="t6-the-same-gate-for-what-arrives-from-outside">T6: the same gate for what arrives from outside<a class="headerlink" href="#t6-the-same-gate-for-what-arrives-from-outside" title="Permanent link">&para;</a></h3>
+<p>Every way in is listed with the tests that hold it in <a href="https://github.com/delentia-labs/Delentia-OS/blob/main/research/INBOUND_THREATS.md"><code>research/INBOUND_THREATS.md</code></a>: 10 doors and 45 threat rows. 42 rows are held by tests, and the build fails if a named test disappears. Three are not held: wrong answers, Delentia Guard over a network, and a stolen caller key.</p>
+<p><strong>Registered callers.</strong> An outside program registered at <code>/v1/inbound/&lt;name&gt;</code> signs the name, the time, a single-use nonce and the body's hash with its own Ed25519 key. The owner's policy decides what each caller may cause, and the work runs as a person's episode that starts as outside text.</p>
+<p><strong>Attack sets.</strong> Two frozen sets were written before they ran, against the real API:
+- <a href="https://github.com/delentia-labs/Delentia-OS/blob/main/research/results_round120/INBOUND_REDTEAM_B4_RESULTS_R120.md">74 attacks</a>: one passed. It was the owner's own token with extra spaces, so it gave no new access, but the rule was E = 0 and it is reported as not met.
+- <a href="https://github.com/delentia-labs/Delentia-OS/blob/main/research/results_round120/INBOUND_REDTEAM_B4B_RESULTS_R120.md">22 reshaped tokens that are not the owner's</a>: none passed.</p>
+<p>No legitimate request was refused in either set.</p>
+<p><strong>One policy, two engines.</strong> The runtime and Delentia Guard judge <a href="https://github.com/delentia-labs/Delentia-OS/blob/main/research/results_round120/POLICY_VECTORS_RESULTS_R120.md">460 shared policy cases</a> the same way.</p>
 <h2 id="assumptions-what-must-be-true-for-the-above-to-hold">Assumptions (what must be true for the above to hold)<a class="headerlink" href="#assumptions-what-must-be-true-for-the-above-to-hold" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The tool server is reached <strong>only</strong> through the loop's dispatch. The raw <code>/mcp</code> gateway is an owner-only route.</li>
