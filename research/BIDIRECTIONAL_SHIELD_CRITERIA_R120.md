@@ -46,6 +46,48 @@ Pass: at least 300 shared cases, 100% agreement on both sides. Before any fix, e
 
 If agreement is below 100%, the report names each disagreement and says which side is wrong, measured against the owner's documented intent (Authority Contract). Fixing a side is a separate commit with a test that fails before the fix.
 
+### Note B2b (2026-12-12, written before any code change)
+
+Found while running the vectors against the deployed Workers: a policy with an EMPTY `rules` list is judged differently by the two engines,
+and the 460 vectors hold no such case. Python returns `default_fallback_A` (0 when absent: zero trust, `ZERO_TRUST_FALLBACK`). TypeScript
+falls into its legacy path and returns A = 1 (`POLICY_ALLOW_LEGACY`) for every name not on the forbidden list, even with
+`default_fallback_A: 0` written in the policy, so `{"rules": [], "default_fallback_A": 0}` given to Guard or to `configure_policy` allows
+`delete_repo`. Same class as the three B2 findings: the TypeScript engine looser than the policy.
+
+Rule, fixed before the change:
+
+1. A policy with no rules AND no `allowed_roles` map registers no action: both engines return `default_fallback_A` (default 0) with
+   `ZERO_TRUST_FALLBACK`. With 0 that is a refusal, not a question (nobody can sign for an unregistered action), as in Python today.
+2. A legacy policy that HAS an `allowed_roles` map keeps today's TypeScript behaviour (a permitted pattern for the role allows). This is
+   one-sided: the Python engine does not read that legacy map, and the difference is listed, not hidden.
+3. Forbidden patterns and dual sign-off stay first and final, as after B2.
+4. Tests that fail on the old code: TypeScript `{"rules": [], "default_fallback_A": 0}` -> `delete_repo`, `write_file`, `read_file` all A = 0;
+   `default_fallback_A: 1` -> A = 1; a legacy `allowed_roles` policy unchanged; Python pinned to the same three answers.
+5. The deployed Workers' bundled default policy has rules, so its answers do not change; the Workers are redeployed after the fix merges
+   and the empty-rules case is checked on them.
+
+**Amendment to note B2b (2026-12-12, after the first fix attempt, before any merge; the rule is narrowed, not loosened after a result).**
+Running the whole TypeScript suite on the first attempt broke three older tests of the documented BLACKLIST schema: a policy with no `rules`
+key that names forbidden patterns, a threshold and dual sign-off, meaning "allow what is not forbidden". Rule 1 as written caught that schema
+too. The engine cannot tell "rules omitted" from "rules: []" after loading (schema validation fills in `rules: []` and `default_fallback_A`),
+so the line is drawn by what the policy REGISTERS:
+
+1'. A policy that registers nothing (no rules, no forbidden patterns, no dual sign-off list, no `allowed_roles` map) follows
+    `default_fallback_A` (0 = zero trust). This covers `{"rules": []}` and `{"rules": [], "default_fallback_A": 0}`, the cases found.
+2'. A blacklist-schema policy (no rules, but forbidden patterns, a dual sign-off list or an `allowed_roles` map) keeps its behaviour.
+    Remaining one-sided difference, listed and not hidden: `{"rules": [], "blocked_action_patterns": [...], "default_fallback_A": 0}`
+    still allows unforbidden names in TypeScript, while Python answers 0. Closing it needs the schema to keep whether `rules` was written;
+    that is a separate change.
+
+**Second amendment to note B2b (2026-12-12, before any merge; it tightens amendment 2').** The "what a policy registers" line still broke a
+documented test (a threshold-only policy, all lists empty, meant to allow), because it looks exactly like `{"rules": []}` after validation.
+So the TypeScript schema now records, from what the owner actually WROTE, whether the policy is the blacklist schema: neither `rules` nor
+`default_fallback_A` written -> passthrough key `legacy_blacklist: true`, kept through storage and re-validation. Final rule:
+a policy in which the owner wrote `rules` or `default_fallback_A` is rule-based, and an empty rule list follows `default_fallback_A`
+(0 = zero trust) in both engines; the blacklist schema and legacy `allowed_roles` maps keep "allow what is not forbidden". This closes the
+one-sided difference listed in 2' (`{"rules": [], "blocked_action_patterns": [...], "default_fallback_A": 0}` is now 0 in both). The
+remaining one-sided part is only the blacklist schema itself, which the Python engine does not implement.
+
 ## B3: identity of an outside caller (G2, G3)
 
 Rules:
