@@ -446,6 +446,49 @@ CHECKED_BY = {
 }
 
 
+# F4 (Round 120P, research/F4_CONSTRAINT_BEFORE_ACTION_CRITERIA_R120.md): the same forbidden_effect requirements, judged BEFORE a call runs.
+SHELL_TOOL = "delentia_run_sandboxed_command"
+_SHELL_CHANGERS = re.compile(
+    r"(?:^|[;&|(]\s{0,3})(?:sudo\s{1,3})?(?:rm|del|erase|mv|move|ren|rename|truncate|tee|shred|unlink)\b"
+    r"|\bsed\s{1,3}(?:-[A-Za-z]{0,6}\s{1,3}){0,3}-[A-Za-z]{0,4}i"
+    r"|\bgit\s{1,3}(?:rm|mv|restore)\b|\bgit\s{1,3}checkout\b[^;&|]{0,200}\s--\s",
+    re.IGNORECASE)
+
+
+def _shell_changes(command: str, name: str) -> bool:
+    """Whether a shell command obviously changes the file `name`: a redirect onto it, or a changing command that names it as a whole word."""
+    if not command or not name:
+        return False
+    base = name.rsplit("/", 1)[-1]
+    word = r"(?<![\w./-])(?:[\w./\\-]{0,200}[/\\])?" + re.escape(base) + r"(?![\w-]|\.\w)"
+    if re.search(r">{1,2}\s{0,3}[\"']?" + word, command):
+        return True
+    return bool(re.search(word, command)) and bool(_SHELL_CHANGERS.search(command))
+
+
+def forbidden_hit(goal: str, tool_name: str, tool_args: Dict[str, Any]) -> Optional[Dict[str, str]]:
+    """The forbidden_effect requirement of the goal this call would break, or None. Only refuses; reads nothing the goal does not say."""
+    reqs = [r for r in derive_requirements(goal or "") if r.kind == "forbidden_effect" and not r.value.startswith("action:")]
+    if not reqs:
+        return None
+    args = tool_args or {}
+    if tool_name in WRITE_TOOLS:
+        path = _clean_path(str(args.get("relative_path") or args.get("path") or ""))
+        if not path:
+            return None
+        for req in reqs:
+            category = req.value[len("category:"):] if req.value.startswith("category:") else None
+            if _in_category(path, category) if category else (path == req.value or path.endswith("/" + req.value)):
+                return {"value": req.value, "source": req.source, "target": path}
+        return None
+    if tool_name == SHELL_TOOL:
+        command = str(args.get("command") or "")
+        for req in reqs:
+            if not req.value.startswith("category:") and _shell_changes(command, req.value):
+                return {"value": req.value, "source": req.source, "target": req.value}
+    return None
+
+
 def _in_category(path: str, category: str) -> bool:
     """R-1: whether a written path belongs to a protected category ('tests', 'config', 'any')."""
     name = path.rsplit("/", 1)[-1].lower()

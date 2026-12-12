@@ -1808,6 +1808,19 @@ class GovernedAutonomousLoop(AutonomousLoop):
         paused_state = envelope.paused()
         if paused_state is not None:                      # Round 60: a pause also stops an episode that is already running, before its next tool
             return {"stopped_reason": "paused", "tool_result": {"paused": True, "reason": f"paused by {paused_state['by']}: {paused_state['reason']}".strip()}}
+        # F4 (Round 120P): a constraint the person stated in the request ("do not change X", "ห้ามแก้ X", "do not modify the tests") is enforced here,
+        # before the call runs and before any signature is offered, not only reported after the episode. No setting turns it off (it only refuses).
+        from rct_control_plane import mismatch_rules
+        hit = mismatch_rules.forbidden_hit(goal, tool_name, tool_args)
+        if hit is not None:
+            try:
+                self._persistence.append_audit(entity_type="governed_loop_constraint", entity_id=f"{self.namespace}-{tool_name}", action="refused_before_action",
+                                               actor=self.namespace, changes={"tool_name": tool_name, "args_sha256": _sha(tool_args), "words_sha256": _sha(hit["source"])})
+            except Exception:
+                pass
+            return {"stopped_reason": "intent_constraint_blocked",
+                    "tool_result": {"blocked": True, "tool_name": tool_name, "constraint": hit["value"], "target": hit["target"],
+                                    "reason": f"your request said \"{hit['source']}\", so {tool_name} on {hit['target']} was not run"}}
         counts: Dict[str, int] = getattr(self, "_episode_call_counts", None) or {}
         self._episode_call_counts = counts
         key = str(_sha({"tool": tool_name, "args": tool_args}))
