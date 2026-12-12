@@ -2049,6 +2049,20 @@ class ControlPlaneAPI:
             status, answer = await job_state["webhooks"].handle(route_name, dict(request.headers), body)
             return JSONResponse(answer, status_code=status)
 
+        @self.app.post("/v1/inbound/{caller_name}", tags=["Kernel"])
+        async def inbound_endpoint(caller_name: str, request: Request):
+            """Round 120 B3 (Bidirectional FDIA Shield): a registered outside caller asks for work, signed with its own Ed25519 key (inbound_callers.py).
+            Self-authenticated: the caller's signature, timestamp and nonce are checked before anything is parsed; then A is decided per caller."""
+            from fastapi.responses import JSONResponse
+
+            from rct_control_plane.inbound_callers import InboundService
+            from rct_control_plane.mcp_server import _kernel as shared_kernel
+            if job_state.get("inbound") is None:
+                job_state["inbound"] = InboundService(shared_kernel._persistence, _job_service())
+            body = await request.body()
+            status, answer = job_state["inbound"].handle(caller_name, dict(request.headers), body)
+            return JSONResponse(answer, status_code=status)
+
         @self.app.post("/v1/agent/tasks", tags=["Kernel"], status_code=201)
         async def create_agent_task(payload: Dict[str, Any], request: Request):
             """Round 60 (D5): a goal in steps that outlives one episode (task_board.py). The daemon advances it one governed episode at a time."""

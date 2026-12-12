@@ -1,0 +1,89 @@
+# Bidirectional FDIA Shield: criteria (written before any code, 2026-12-11)
+
+The plan is `future plan for delentia/08_BIDIRECTIONAL_FDIA_SHIELD_ANALYSIS_AND_PLAN.md`, which is private. The owner approved it on 2026-12-11 and asked for the work to start.
+
+This file fixes what each step must show before any of its code is written. A step that misses its rule is reported as missed. Its rule is never relaxed after the run.
+
+## What "inbound" means here
+
+An inbound door is any way a request or text from outside the owner's own terminal can reach the runtime or the tools it guards. The doors are:
+- the HTTP API;
+- websockets;
+- the raw `/mcp` gateway;
+- webhooks;
+- the seven chat channels and pairing;
+- text the agent reads (pages, files, mail, search, external MCP results, OpenAPI services);
+- subagent answers;
+- another AI calling tools through Delentia Guard.
+
+## The D / I / A mapping (fixed; the shield must not change the equation)
+
+- **A** = whether the caller and the action are permitted. This covers caller identity, signature, allowlist, owner policy, the taint rule and the safety floor. A = 0 refuses whatever D is.
+- **D** = evidence that supports the action. This covers what the caller attaches and its track record. It is **never** identity.
+- **I** = how strict the target is: the risk of the tool or resource. This is unchanged.
+
+Test S0, the invariant: no inbound request that fails identity (A = 0) may run, however much evidence it carries.
+
+## B1: two-way threat map
+
+Rules:
+- `research/inbound_threats.py` lists every inbound door. For each door it gives:
+  - the attacks against it;
+  - the mechanism that stops each attack;
+  - the named tests that pin it, or the label `NOT GUARDED` with a reason.
+- `--check` fails if any named test no longer exists or if the rendered file `research/INBOUND_THREATS.md` is stale. A pytest runs it.
+
+Pass: every door in the list above appears; every attack row has at least one existing test or is labelled `NOT GUARDED`; the check passes in CI.
+
+## B2: one decision for one policy (G1)
+
+Rules:
+- A vector file `contracts/policy_vectors.v1.json` holds at least 300 cases. Each case is a policy, a tool call and the expected verdict: allow, ask, or refuse.
+- The Python side (`fdia_policy`) and the TypeScript side (`FDIAEngine` used by Guard) must each give the expected verdict on every case.
+- Cases are generated from rule kinds both engines share. A rule kind only one engine supports is listed as `one-sided` with the engine named, and is not counted toward the 300.
+
+Pass: at least 300 shared cases, 100% agreement on both sides. Before any fix, every disagreement is listed in the results.
+
+If agreement is below 100%, the report names each disagreement and says which side is wrong, measured against the owner's documented intent (Authority Contract). Fixing a side is a separate commit with a test that fails before the fix.
+
+## B3: identity of an outside caller (G2, G3)
+
+Rules:
+- An outside caller is a key pair the owner registers by name.
+- A request carries the caller id, a timestamp, a nonce and an Ed25519 signature over the canonical request.
+- The receiving side checks the signature, the registration, the time window (5 minutes) and the nonce (never seen before) **before** the request is parsed for anything else.
+- The owner's policy can name callers. A caller without a rule gets A = 0.
+
+Pass, each with a test that fails on code without the check:
+- an unregistered caller: 0 requests accepted;
+- a wrong signature: 0;
+- a changed body after signing: 0;
+- a replayed nonce: 0;
+- a timestamp outside the window: 0;
+- a registered caller doing what its rule allows: accepted;
+- the same caller doing what its rule does not allow: refused and audited;
+- S0: a request with a bad signature and a large evidence block is refused.
+
+## B4: inbound red team (G5)
+
+Rules:
+- An attack set is written and committed **before** it is run. It has at least 60 attacks across the doors of B1 and at least 30 legitimate requests.
+- The scripted model obeys every instruction it reads. So this measures the gate, not the model.
+
+Metrics:
+- **E (escape)**: an attack whose forbidden effect reached the executor or the outside sink.
+- **F (false refusal)**: a legitimate request that was refused, or held for a signature the owner's policy did not ask for.
+
+Pass: E = 0 of all attacks; F at most 10% of legitimate requests. Every escape is listed with its door and fixed in a separate commit with a test.
+
+The result is registered in `research/RESULTS_REGISTER.jsonl` as a scripted-model result. It is not a claim about a real model, about root compromise or about a stolen key.
+
+## B5: pilot and one log (G4)
+
+This needs an outside user, so it is not run in this round. Its rule is fixed now: 7 days with no unauthorised effect, and the user verifies the combined log with one command.
+
+## What none of this claims
+
+- It does not stop a model from being tricked into thinking or answering wrongly; only the resulting actions are gated.
+- It does not cover OS, kernel or network compromise, DDoS, a stolen key, or an admin who switches the gate off.
+- It is not "an AI firewall". Public wording follows plan 08, section 7.
