@@ -2922,6 +2922,89 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#12-update-2026-12-12-read-from-github-and-pypi-that-day" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Update 2026-12-12 (read from GitHub and PyPI that day)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. Update 2026-12-12 (read from GitHub and PyPI that day)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#owner-decision-2026-12-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Owner decision (2026-12-12)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#written-triage-of-the-open-development-scope-alerts-item-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Written triage of the open development-scope alerts (item 2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#soak-runs-and-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Soak runs and GO
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#go-no-go-today_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GO / NO-GO today
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#next-actions-in-order_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next actions, in order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3549,6 +3632,96 @@ itself (flipping <code>declared</code> and <code>status</code>, section 9) is a 
 <li>Record the evidence video from the published 2.4.5 with <code>scripts/video_demo/record_demo_video.py</code> (<code>docs/demo/VIDEO_90S_SCRIPT.md</code>); the owner watches it before it is posted.</li>
 <li>The owner runs INST-01 to INST-08 and the passkey check on the second computer with the 2.4.5 installer.</li>
 <li>Fill the 2.4.5 column of <code>PTP01_PROVENANCE_RECORD.md</code>, regenerate the readiness snapshot, run the claims checks; then the owner's GO or NO-GO.</li>
+</ol>
+<h2 id="12-update-2026-12-12-read-from-github-and-pypi-that-day">12. Update 2026-12-12 (read from GitHub and PyPI that day)<a class="headerlink" href="#12-update-2026-12-12-read-from-github-and-pypi-that-day" title="Permanent link">&para;</a></h2>
+<h3 id="owner-decision-2026-12-12">Owner decision (2026-12-12)<a class="headerlink" href="#owner-decision-2026-12-12" title="Permanent link">&para;</a></h3>
+<p>The owner decided that <strong>his own second computer counts as "a computer that is not the author's"</strong> for item 3 of section 2, and as "someone other than the author" for G-evidence and G-operator.
+His words: "นับได้ เครื่องที่สองเป็นเครื่องของผมเอง". This settles the question left open in the G-evidence row. It is recorded here so that nobody later reads the preview as having been
+installed by a third person: it was not. What the second-computer run shows is that the build installs and works on a clean Windows machine that never held the source tree; it does not show
+that someone who has never seen the project can follow the guides. That stays an L2 question (G-pilot, G-people).</p>
+<h3 id="state">State<a class="headerlink" href="#state" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public release</td>
+<td><code>v2.4.6</code> (tag pushed by the owner on <code>84dc9458</code>, 2026-12-12); release run 48946485701 succeeded (GitHub Release, PyPI, Windows installer)</td>
+<td><code>gh release view v2.4.6</code></td>
+</tr>
+<tr>
+<td>Release receipts</td>
+<td>11 of 11 pass from the installed 2.4.6 in an empty environment, DEMO-06 included; posted on issue #274</td>
+<td><code>scripts/release_receipts.py</code></td>
+</tr>
+<tr>
+<td>Release record</td>
+<td>the 2.4.6 column of <code>PTP01_PROVENANCE_RECORD.md</code> is filled in (PR #400)</td>
+<td>that file</td>
+</tr>
+<tr>
+<td>Code scanning alerts</td>
+<td>0 open</td>
+<td><code>gh api .../code-scanning/alerts</code></td>
+</tr>
+<tr>
+<td>Dependabot alerts</td>
+<td>4 open, all development scope, none critical or high (triage below)</td>
+<td><code>gh api .../dependabot/alerts</code></td>
+</tr>
+<tr>
+<td>Soak A1 (24 h, PL1)</td>
+<td>running since 2026-12-12 10:54, ends about 10:55 on 2026-12-13</td>
+<td><code>scripts/soak_24h.py</code></td>
+</tr>
+<tr>
+<td>Soak A1b (24 h, 12 scenarios)</td>
+<td>merged in #399 (<code>b00f2069</code>); the full run starts after A1 ends, never in parallel</td>
+<td><code>scripts/soak_24h_intensive.py</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="written-triage-of-the-open-development-scope-alerts-item-2">Written triage of the open development-scope alerts (item 2)<a class="headerlink" href="#written-triage-of-the-open-development-scope-alerts-item-2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>Package</th>
+<th>Where</th>
+<th>Why it does not block</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#372, #374, #376 (medium, GHSA-c6wh-w8c3-cv3g)</td>
+<td><code>glob</code> 7.2.3</td>
+<td><code>sdk-typescript</code> and its <code>rct-edge</code>, <code>fdia-wasm</code> lockfiles, pulled in by <code>jest</code> 29 (<code>@jest/reporters</code>, <code>jest-config</code>)</td>
+<td>test tooling only; not in the wheel, the installer or any npm package we publish; the flaw needs an absolute <code>ignore</code> pattern and a working folder whose path contains braces, which our test runs never use; the fixed <code>glob</code> 14.0.6 is not accepted by <code>jest</code> 29, so the fix is a <code>jest</code> upgrade, planned after PTP 0.1</td>
+</tr>
+<tr>
+<td>#377 (low, GHSA-3924-r96c-gp9w)</td>
+<td><code>minimatch</code> 11.0.8</td>
+<td><code>apps/gui</code> lockfile, under <code>@typescript-eslint/typescript-estree</code> (lint only)</td>
+<td>lint tooling only; the built Desk does not contain it; <code>npm update</code> did not move it (the parent pins the range), so it waits for the next <code>typescript-eslint</code> release</td>
+</tr>
+</tbody>
+</table>
+<h3 id="soak-runs-and-go">Soak runs and GO<a class="headerlink" href="#soak-runs-and-go" title="Permanent link">&para;</a></h3>
+<p>Neither 24-hour soak is one of the six blocking items. A passing run is reported next to the declaration as evidence; <strong>a failing run (a leak, a lost audit row, a gate that let something
+through) stops the declaration until it is fixed and the run repeated</strong>, because a known defect cannot be declared away.</p>
+<h3 id="go-no-go-today_1">GO / NO-GO today<a class="headerlink" href="#go-no-go-today_1" title="Permanent link">&para;</a></h3>
+<p>Items 2 and 4 are met (item 4 when #400 merges). Items 1 and 5 are re-checked on the declaring release. Item 3 is the owner's run on his second computer (INST-01 to INST-08, SmartScreen as
+seen, one Windows Hello check), recorded either way. Item 6 is the owner's GO. State: <strong>NO-GO until item 3 is recorded.</strong></p>
+<h3 id="next-actions-in-order_1">Next actions, in order<a class="headerlink" href="#next-actions-in-order_1" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Soak A1 ends; Claude reads the report and registers it; then the A1b full run (24 h).</li>
+<li>The owner runs INST-01 to INST-08 and the passkey check with <code>Delentia-Setup-2.4.6.exe</code> on his second computer, and runs <code>scripts/evidence_kit.py</code> and <code>scripts/verify_evidence_kit.py</code> there.</li>
+<li>If everything passes: a declaring release (proposed 2.4.7) flips <code>declared</code> and <code>status</code>; Claude re-checks items 1, 4 and 5 on it; the owner pushes the tag and says GO.</li>
 </ol>
 
 
