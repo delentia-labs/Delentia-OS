@@ -22,6 +22,7 @@ _NAME = re.compile(
     r"|.*_secrets?(?:\..*)?|.*secrets?\.(?:json|ya?ml|toml|txt|ini)"
     r"|credentials(?:\.json)?|vault_master\.key|approvers\.json"
     r"|model_keys\.dat|\.model_keys-[A-Za-z0-9_]{1,16}"               # the model keys the person chose to keep (secret_store), wherever the data folder is
+    r"|mail_password\.dat|\.mail_password-[A-Za-z0-9_]{1,16}"         # Round 120P DS6: the sealed mail password (mail_settings), same treatment
     r"|id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?"
     r"|.*\.(?:pem|key|p12|pfx|jks|keystore|kdbx|ppk|asc|gpg)"
     r"|.*\.(?:db|sqlite|sqlite3|db-wal|db-shm|db-journal)"          # the runtime's own stores hold every person's memory, goals and approvals

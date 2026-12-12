@@ -1657,6 +1657,50 @@ def build_desk_router(daemon_state: Callable[[], Dict[str, Any]]) -> APIRouter:
         from rct_control_plane import desk_connect
         return await asyncio.to_thread(desk_connect.build, _kernel()._persistence, _skills().db_path)
 
+    # Round 120P DS6 (research/DESK_MAIL_DS6_CRITERIA_R120.md): mail settings for sending after a signature, and what was sent. Owner routes; no password ever leaves.
+    @router.get("/mail")
+    async def mail_view(limit: int = Query(50, ge=1, le=500)) -> Dict[str, Any]:
+        from rct_control_plane import mail_settings, outbound_send
+        view = await asyncio.to_thread(mail_settings.view)
+        view["ledger"] = await asyncio.to_thread(outbound_send.ledger, _kernel()._persistence, limit)
+        return view
+
+    def _mail_audit(action: str, changes: Dict[str, Any]) -> None:
+        try:
+            _kernel()._persistence.append_audit(entity_type="mail_settings", entity_id="mail", action=action, actor="desk", changes=changes)
+        except Exception:  # noqa: BLE001 - the audit row must not decide whether the save worked
+            pass
+
+    @router.post("/mail")
+    async def mail_save(payload: Dict[str, Any]) -> Dict[str, Any]:
+        from rct_control_plane import mail_settings
+        try:
+            result = await asyncio.to_thread(mail_settings.save, payload)
+        except mail_settings.MailSettingsError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _mail_audit("saved", {"changed": result["changed"]})
+        return mail_settings.view()
+
+    @router.post("/mail/password")
+    async def mail_password(payload: Dict[str, Any]) -> Dict[str, Any]:
+        from rct_control_plane import mail_settings
+        value = payload.get("password")
+        if not isinstance(value, str):
+            raise HTTPException(status_code=400, detail="'password' must be a string")
+        try:
+            await asyncio.to_thread(mail_settings.save_password, value)
+        except mail_settings.MailSettingsError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _mail_audit("password_saved", {"field": "password"})
+        return mail_settings.view()
+
+    @router.post("/mail/password/forget")
+    async def mail_password_forget() -> Dict[str, Any]:
+        from rct_control_plane import mail_settings
+        had = await asyncio.to_thread(mail_settings.forget_password)
+        _mail_audit("password_forgotten", {"had_one": had})
+        return mail_settings.view()
+
     @router.get("/usage")
     async def usage(days: str = "30") -> Dict[str, Any]:
         """Round 120O (D3): tokens, calls and the meter's estimated cost per model and per day, from the episodes already recorded. Read only."""

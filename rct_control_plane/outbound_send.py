@@ -215,3 +215,20 @@ def send(args: Dict[str, Any], *, approval_id: str, persistence: Any, smtp_facto
     with persistence._connect() as conn:
         conn.execute("UPDATE outbound_messages SET status = 'sent', sent_at = ? WHERE key = ?", (sent_at, key))
     return _summary(d, sent=True, message_id=message_id, sent_at=sent_at)
+
+
+def ledger(persistence: Any, limit: int = 100) -> List[Dict[str, Any]]:
+    """Round 120P DS6: what was sent, newest first. Subject and body exist only as hashes in the ledger, so none is returned."""
+    limit = max(1, min(int(limit), 500))
+    with persistence._connect() as conn:
+        conn.executescript(SCHEMA)
+        rows = conn.execute("SELECT approval_id, channel, recipients, status, message_id, created_at, sent_at, error FROM outbound_messages "
+                            "ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+    out = []
+    for r in rows:
+        try:
+            to = json.loads(r[2])
+        except (TypeError, ValueError):
+            to = []
+        out.append({"approval_id": r[0], "channel": r[1], "to": to, "status": r[3], "message_id": r[4], "created_at": r[5], "sent_at": r[6], "error": r[7]})
+    return out
