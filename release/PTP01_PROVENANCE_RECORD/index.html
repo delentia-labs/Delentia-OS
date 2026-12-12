@@ -2907,7 +2907,8 @@ from the GitHub release page and the PyPI JSON of that version; nothing here is 
 <tr>
 <th>Field</th>
 <th>2.4.4 (published 2026-11-12)</th>
-<th>2.4.5 (not yet released)</th>
+<th>2.4.5 (released 2026-11-22; not recorded here)</th>
+<th>2.4.6 (published 2026-12-12)</th>
 </tr>
 </thead>
 <tbody>
@@ -2915,66 +2916,79 @@ from the GitHub release page and the PyPI JSON of that version; nothing here is 
 <td>Git tag / commit</td>
 <td><code>v2.4.4</code> on <code>6cfff4b671342e6ab69c628daa6735e98ca07cb3</code></td>
 <td></td>
+<td><code>v2.4.6</code> on <code>84dc945827be6de2b4f96ee6867a2c0728b9f353</code> (tag object <code>969d5bcc</code>), pushed by the owner</td>
 </tr>
 <tr>
 <td>Release workflow run</td>
 <td>43154541084 (success)</td>
 <td></td>
+<td>48946485701 (success; it also built, silently installed, checked and uninstalled the installer on a clean GitHub Windows runner before attaching it)</td>
 </tr>
 <tr>
 <td>Wheel (<code>delentia_os-&lt;v&gt;-py3-none-any.whl</code>) SHA-256</td>
 <td><code>e6d456ebc24cb1bc4de12181ae741af4407875ce29b89ea4aebdc2b79cd5652e</code> (the same value on PyPI and on the release page)</td>
 <td></td>
+<td><code>51cf198f45737b970ff5ab3d88f5c2958fca0ece88b1b2b023900e56ad8689e5</code> (equal on PyPI and on the release page)</td>
 </tr>
 <tr>
 <td>Source archive SHA-256</td>
 <td><code>979b6679e7e1a3a35a2720110e2e1c89f667edb4c14fa74969930b5a37952e53</code></td>
 <td></td>
+<td><code>0e682e773a43baf2cf18484872ca6575e78ea86c9448e117e607f27779246a77</code></td>
 </tr>
 <tr>
 <td>Windows installer SHA-256 (<code>Delentia-Setup-&lt;v&gt;.exe</code>, also published as <code>Delentia-Setup.exe</code>)</td>
 <td><code>1ea32000f42f297253f8cbd6e7356f4dc4a7d40c4f2d65e8a11bf7e8e7fb9d17</code> (15,239,522 bytes)</td>
 <td></td>
+<td><code>1416a58c28c70aa873cc1cf58c0b03453609e651d1a1f3ece85d23e8cce07fc6</code> (15,395,834 bytes; equal to its line in <code>SHA256SUMS.txt</code>, recomputed from the download)</td>
 </tr>
 <tr>
 <td><code>SHA256SUMS.txt</code> SHA-256</td>
 <td><code>9bcf8523d415c31ca7b6f579a22da9068335d1ca2886ec7df1944c71d9db6e3c</code></td>
 <td></td>
+<td><code>f07617ce200ca0e1e9ae63ae40e48182e3e6c9dbe5f7b4e26b1c5c2eb1915a52</code></td>
 </tr>
 <tr>
 <td>Installer clean-runner workflow</td>
 <td>not read (the two runs found on 2026-11-20 are for other commits; to be read from the tag)</td>
 <td></td>
+<td>inside release run 48946485701 (success)</td>
 </tr>
 <tr>
 <td>CI run on the tagged commit</td>
 <td></td>
 <td></td>
+<td>48928048612 (success; Python 3.12: 10,686 passed, 62 skipped, 0 failed, 92.30%); CodeQL 48928048441 success; Docs 48928048544 success</td>
 </tr>
 <tr>
 <td>Installed-package receipts (<code>scripts/release_receipts.py</code>)</td>
 <td>11 of 11 pass, recorded on issue #274</td>
 <td></td>
+<td>11 of 11 pass (INSTALL, WHEEL-SHA, DEMO-01..06, GITHUB-ASSETS, GITHUB-TAG, SOURCE-EVIDENCE-KIT), read 2026-12-12 from PyPI in an empty venv</td>
 </tr>
 <tr>
 <td>Installer run on another person's computer</td>
 <td>not done</td>
 <td></td>
+<td>not done</td>
 </tr>
 <tr>
 <td>Real Windows Hello check</td>
 <td>not done</td>
 <td></td>
+<td>not done</td>
 </tr>
 <tr>
 <td>Code signing</td>
 <td>none (SmartScreen will warn)</td>
 <td></td>
+<td>none (SmartScreen will warn)</td>
 </tr>
 <tr>
 <td>Result of the <code>check_versions.py</code> rules at release</td>
 <td>pass</td>
 <td></td>
+<td>pass (<code>--tag v2.4.6 --registry</code> on <code>84dc9458</code> before the tag)</td>
 </tr>
 </tbody>
 </table>
