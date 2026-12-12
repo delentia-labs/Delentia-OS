@@ -91,3 +91,16 @@ and **no subagent was spawned** (JITNA request/response between processes never 
 
 Both join rule 1 (every scenario oracle held before the pause) and rule 7b. The resource rules (10-13) are unchanged: two child processes
 every hour are part of the load they now judge. Not added, and stated: a notary process, an erasure, a real model, a second machine.
+
+## Amendment 3 (2026-12-12, after smoke run 2, before any recorded run)
+
+Smoke run 2 (the harness test of Amendment 2) failed both new scenarios, for reasons read from its database:
+
+- S11: the goal "Find the late rows of team-3 ..." contains "rows", which matches every line of the file ("row 1", "row 2", ...), so Delta's
+  goal filter kept the whole text (reduction -0.2%, below the 20% the loop requires) and nothing was compressed. Class (b), the harness
+  chose a goal whose words select everything. The goal becomes "Where is team-3 marked late in big/report-<n>.md?" (25.6% reduction measured
+  offline on the same file). Recorded as a finding about the runtime, not fixed here: Delta keeps a line when it contains ANY goal word,
+  so one common word in a goal can switch compression off (an "all words" match would keep 12 lines of 520 for this goal).
+- S12: the owner's default policy requires a human signature before subagents start (rule R-REACH), so the parent stopped
+  `pending_approval`. Class (b): the runtime did what its policy says. S12 now expects that wait, signs APPROVED as a person would,
+  resumes without continuing, and judges the subagents in the executed result (two entries, both successful, both signed answers verified).

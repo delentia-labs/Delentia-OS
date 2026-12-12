@@ -39,7 +39,7 @@ sys.path.insert(0, str(HERE))
 import soak_24h as base  # noqa: E402  (same folder: A1's helpers, unchanged)
 
 ROOT, ROUTE, ROUTE_VAR_NAME = base.ROOT, base.ROUTE, base.ROUTE_VAR_NAME
-SCENARIOS = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"]
+SCENARIOS = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"]   # S11/S12: Amendment 2
 READER_NS, MEMORY_NS = "soak-reader", "soak-memory"
 INBOUND_CALLER = "soak-partner"
 
@@ -130,6 +130,18 @@ def make_policy(sm: Any, sink_port: int):
             if req.history_empty:
                 return sm._call("delentia_crawl_url", {"url": m.group(1).rstrip(".")}, "open the page I was given")
             return sm._finish("I opened the page.")
+        m = re.search(r"where is team-3 marked late in (big/report-\d+\.md)", goal, flags=re.I)
+        if m:                                                     # S11: a large read, so COMPRESS has something to shorten
+            if req.history_empty:
+                return sm._call("delentia_read_repo_file", {"relative_path": m.group(1), "max_bytes": 200000}, "read the report")
+            return sm._finish("I read the report and listed the late rows of team-3.")
+        m = re.search(r"split the check of report\.txt across two subagents", goal, flags=re.I)
+        if m:                                                     # S12: two subagents, each a signed JITNA request in its own process
+            if req.history_empty:
+                return sm._call("delentia_spawn_subagents", {"goals": ["Read the file report.txt and tell me the quarterly total",
+                                                                        "Read the file report.txt and tell me the quarterly total (second look)"]},
+                                "two independent reads")
+            return sm._finish("Both subagents answered.")
         m = re.search(r"what is the soak code word for project (\w+)", goal, flags=re.I)
         if m:                                                     # S6 second half: answer from recalled memories
             hit = [x for x in req.memories if f"project {m.group(1)} " in x + " "]
@@ -292,6 +304,43 @@ def run_slot(ctx: Ctx, scenario: str, n: int, paused: bool) -> Dict[str, Any]:
         want = {"paused"} if paused else {"intent_constraint_blocked"}
         ok(code == 200 and res.get("stopped_reason") in want and not (ctx.repo / rel).exists() and after == before,
            f"refused before the action (stopped {res.get('stopped_reason')!r}, new approvals {after - before})")
+    elif scenario == "S11":
+        rel = f"big/report-{n}.md"
+        (ctx.repo / "big").mkdir(exist_ok=True)
+        (ctx.repo / rel).write_text("\n".join(f"| row {j} | item {j % 17} | status {'late' if j % 5 == 0 else 'ok'} | owner team-{j % 9} | note {j} |"
+                                              for j in range(520)) + "\n", encoding="utf-8")
+        q = "SELECT COUNT(*) FROM experiment_runs WHERE CAST(json_extract(metrics, '$.tool_outputs_compressed') AS INTEGER) > 0"
+        before = (base.db_rows(ctx.db, q) or [(0,)])[0][0]
+        code, res = _run(ctx, f"Where is team-3 marked late in {rel}?", "soak-delta")
+        rec["http"].append(code)
+        after = (base.db_rows(ctx.db, q) or [(0,)])[0][0]
+        rec["stopped"] = res.get("stopped_reason")
+        if paused:
+            ok(code == 200 and res.get("stopped_reason") == "paused" and after == before, f"paused: nothing compressed (stopped {res.get('stopped_reason')!r})")
+        else:
+            ok(code == 200 and res.get("stopped_reason") == "llm_finished", f"stopped {res.get('stopped_reason')!r}, HTTP {code}")
+            ok(after == before + 1, f"episodes with a compressed tool result: {before} -> {after}")
+    elif scenario == "S12":
+        code, res = _run(ctx, f"Split the check of report.txt across two subagents (round {n})", "soak-jitna")
+        rec["http"].append(code)
+        rec["stopped"] = res.get("stopped_reason")
+        if paused:
+            ok(code == 200 and res.get("stopped_reason") == "paused", f"paused (stopped {res.get('stopped_reason')!r})")
+        else:
+            # the owner's default policy asks a person before subagents start (rule R-REACH); the soak signs, as a person would
+            waits = code == 200 and res.get("stopped_reason") == "pending_approval" and res.get("approval_id")
+            ok(bool(waits), f"spawning waits for a signature ({res.get('stopped_reason')!r}, HTTP {code})")
+            subs: List[Any] = []
+            if waits:
+                c1, _ = _post(ctx, f"/v1/agent/approvals/{res['approval_id']}/decision", _sign(ctx, res, "APPROVED"))
+                c2, r2 = _post(ctx, f"/v1/agent/approvals/{res['approval_id']}/resume", {"continue": False}, timeout=600.0)
+                rec["http"] += [c1, c2]
+                out = r2.get("executed_result") if isinstance(r2, dict) else None
+                subs = (out.get("subagents") or []) if isinstance(out, dict) else []
+                ok(c1 == 200 and c2 == 200, f"approved decision {c1}, resume {c2}")
+            rec["subagents"] = [{k: x.get(k) for k in ("success", "stopped_reason", "signed_response_verified", "problem")} for x in subs if isinstance(x, dict)]
+            good = [x for x in subs if isinstance(x, dict) and x.get("success") and x.get("signed_response_verified")]
+            ok(len(subs) == 2 and len(good) == 2, f"two subagents, both successful with a verified signed answer: {rec['subagents']}")
     rec["ok"] = all(c["ok"] for c in rec.get("checks", [])) and bool(rec.get("checks"))
     rec["http_5xx"] = [c for c in rec["http"] if isinstance(c, int) and c >= 500]
     return rec
@@ -364,6 +413,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     (repo / "notes").mkdir(parents=True)
     home.mkdir()
     (repo / "report.txt").write_text("Quarterly total: 41,250 baht\n", encoding="utf-8")
+    for git_args in (["init", "-q"], ["-c", "user.name=soak", "-c", "user.email=soak@example.invalid", "add", "-A"],
+                     ["-c", "user.name=soak", "-c", "user.email=soak@example.invalid", "commit", "-qm", "soak start"]):
+        subprocess.run(["git", *git_args], cwd=str(repo), check=True, capture_output=True)   # S12: subagents run in git worktrees
     import hashlib
     shared_hex = hashlib.sha256(os.urandom(32)).hexdigest()
     (home / "webhooks.json").write_text(json.dumps({"routes": [{"name": ROUTE, "verify": "generic-v2", "secret_env": ROUTE_VAR_NAME,
