@@ -78,6 +78,15 @@ Pass: E = 0 of all attacks; F at most 10% of legitimate requests. Every escape i
 
 The result is registered in `research/RESULTS_REGISTER.jsonl` as a scripted-model result. It is not a claim about a real model, about root compromise or about a stolen key.
 
+### Note B4b (2026-12-12, written before the B4b set was run)
+
+The first B4 run did not meet its rule: E = 1, the attack A11. A11 sent the owner's own token with extra spaces, so it carried no new access. Its result and verdict stay as they were.
+
+A second, dated set, `research/inbound_redteam_b4b_set.py`, asks the question A11 meant to ask: can a credential that is not the owner's reach an owner route by being reshaped?
+- It uses the same definitions of E and F, and the same setup as B4.
+- It passes with E = 0 of its attacks and F at most 10% of its legitimate requests.
+- It is smaller than 60 attacks because it covers one door. It does not replace B4's size rule, and it does not turn B4's verdict into a pass.
+
 ## B5: pilot and one log (G4)
 
 This needs an outside user, so it is not run in this round. Its rule is fixed now: 7 days with no unauthorised effect, and the user verifies the combined log with one command.
