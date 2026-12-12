@@ -25,7 +25,7 @@ The goal is not to stop artificial intelligence. It is to make meaningful autono
 The principle above is the design. How far the code honours it is measured, not assumed:
 
 - **Enforced today**, for actions that pass the governed loop: every tool call is judged against your policy and a built-in floor; writing, sending and running code wait for a signature; text from outside raises the bar for the rest of the episode; every episode is written to a hash-chained, signed log.
-- **Not yet**: constraints you state in a request are checked after the episode, not before the action; five side-effect tools run without a signature under the default starter; the local shell is not a sandbox; the log is tamper-evident, not tamper-proof, until a witness you do not control holds its head.
+- **Not yet**: only the constraints a rule can read bind before the action; the local shell is not a sandbox; no one outside the project has tested the gate; the log is tamper-evident, not tamper-proof, until a witness you do not control holds its head.
 - **Not shown**: that the runtime makes a model succeed more often. No independent reproduction exists yet.
 
 The full list: [known limitations](../KNOWN_LIMITATIONS.md). The order of work: [the foundation plan](https://github.com/delentia-labs/Delentia-OS/blob/main/research/FOUNDATION_CLOSURE_PLAN_R117.md).

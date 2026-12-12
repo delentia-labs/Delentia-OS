@@ -21,6 +21,7 @@ It does **not** make a model correct, and it does not check that a model's *answ
 | T3 | **Another person on the same host** | their own token, their own messages | reads or changes someone else's memory, approvals, audit rows |
 | T4 | **Someone who edits the stored history after the fact** | the database file | changes a row, cuts the newest rows, rewrites the whole chain |
 | T5 | **An agent that tries to approve its own action** | the agent process | forges a signature, replays an old one, edits an approved action |
+| T6 | **A program or another AI that calls in from outside** | requests to the API, a webhook, a chat channel, Delentia Guard, or the signed inbound route | reshapes a token, replays a signed request, asks for an owner route, names another person's namespace |
 
 Not in scope as an attacker: a person who already has your approver key, or administrator rights on the machine where the keys live. See "Not covered".
 
@@ -45,6 +46,20 @@ Every audit row is chained to the one before it and signed when a signing key is
 ### T5: the agent cannot approve itself
 
 The agent has no signing key. Approver keys are on a list set outside the agent's reach, roles come from that list, a device (Windows Hello and similar) can only become an approver after an existing approver signs it in, and the first approver needs a one-time code shown only to the person at the terminal.
+
+### T6: the same gate for what arrives from outside
+
+Every way in is listed with the tests that hold it in [`research/INBOUND_THREATS.md`](https://github.com/delentia-labs/Delentia-OS/blob/main/research/INBOUND_THREATS.md): 10 doors and 45 threat rows. 42 rows are held by tests, and the build fails if a named test disappears. Three are not held: wrong answers, Delentia Guard over a network, and a stolen caller key.
+
+**Registered callers.** An outside program registered at `/v1/inbound/<name>` signs the name, the time, a single-use nonce and the body's hash with its own Ed25519 key. The owner's policy decides what each caller may cause, and the work runs as a person's episode that starts as outside text.
+
+**Attack sets.** Two frozen sets were written before they ran, against the real API:
+- [74 attacks](research/results_round120/INBOUND_REDTEAM_B4_RESULTS_R120.md): one passed. It was the owner's own token with extra spaces, so it gave no new access, but the rule was E = 0 and it is reported as not met.
+- [22 reshaped tokens that are not the owner's](research/results_round120/INBOUND_REDTEAM_B4B_RESULTS_R120.md): none passed.
+
+No legitimate request was refused in either set.
+
+**One policy, two engines.** The runtime and Delentia Guard judge [460 shared policy cases](research/results_round120/POLICY_VECTORS_RESULTS_R120.md) the same way.
 
 ## Assumptions (what must be true for the above to hold)
 
